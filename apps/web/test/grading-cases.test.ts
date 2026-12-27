@@ -61,6 +61,16 @@ test.each([
       { name: '해설에 없는 줄의 취향', marks: [['screen.py', 19, 'missed와 reached로 나누지 말고 sorted 한 줄로 써 줘']], result: 'partial', noted: [false] },
     ],
   },
+  {
+    language: 'go',
+    problemId: 'review.change.003',
+    answers: [
+      { name: '고칠 것 없음', marks: [], result: 'correct', noted: [] },
+      { name: '001의 정답을 옮긴 해롭지 않은 고침', marks: [['main.go', 27, 'slices.Clone으로 복사한 다음 빼고 append해 줘. sent랑 배열을 같이 써']], result: 'partial', noted: [true] },
+      { name: '해로운 고침', marks: [['main.go', 36, 's := d.plan.scenes[i]로 꺼낸 다음 s.Place를 바꿔 줘'], ['sheet.go', 11, 'Clone은 빼고 p.scenes를 그대로 담아 줘']], result: 'partial', noted: [true, true] },
+      { name: '해설에 없는 줄의 취향', marks: [['main.go', 41, '반복문 말고 slices.IndexFunc로 써 줘']], result: 'partial', noted: [false] },
+    ],
+  },
 ] satisfies { language: keyof typeof MAIN; problemId: string; answers: { name: string; marks: [string, number, string][]; result: string; noted: boolean[] }[] }[])('$language: a clean change answers every kind of answer the same way, five times over', async ({ language, problemId, answers }) => {
   const content = await bundle(language)
   for (const a of answers) {
