@@ -1,13 +1,12 @@
-from dataclasses import dataclass
+def shelters_for(
+    needs: list[str], places: dict[str, set[str]], beds: dict[str, int | None]
+) -> list[str]:
+    fit = places.get(needs[0], set())
+    for need in needs[1:]:
+        fit = fit & places.get(need, set())
 
-
-@dataclass
-class Door:
-    name: str
-    allowed: list[str] | None
-
-
-def opens_for(door: Door, employee: str) -> bool:
-    if door.allowed is None:
-        return True
-    return employee in door.allowed
+    lines: list[str] = []
+    for name in sorted(fit):
+        left = beds[name]
+        lines.append(f"{name}: {'not counted' if left is None else left}")
+    return lines
