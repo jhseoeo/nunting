@@ -283,6 +283,27 @@
     }
   }
   /* 줄 끝 글자: 잡았다 도장, 놓친 곳 */
+  /* 문법 설명을 여는 ?. 줄 오른쪽 끝에 겹쳐 둔다 */
+  .code-hint {
+    position: absolute;
+    top: 50%;
+    right: 0.75rem;
+    width: 1.375rem;
+    height: 1.375rem;
+    transform: translateY(-50%);
+    border: 1px solid var(--c-rule);
+    border-radius: 4px;
+    background: var(--c-surface);
+    color: var(--c-graphite);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .code-hint:hover,
+  .code-hint[aria-expanded="true"] {
+    border-color: var(--c-graphite);
+    color: var(--c-ink);
+  }
   .line-note {
     align-self: center;
     margin-left: auto;

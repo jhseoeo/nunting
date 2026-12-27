@@ -8,7 +8,7 @@ import type { BundledProblem } from './build.ts'
 import { pickText } from './text.ts'
 
 export type ProblemView =
-  | { id: string; type: 'card'; prompt: string; example: CodeFileView[]; expectedOutput: string }
+  | { id: string; type: 'card'; prompt: string; example: CodeFileView[]; expectedOutput: string; predict?: { choices: string[]; answer: number } }
   | { id: string; type: 'quiz'; prompt: string; code: CodeFileView[]; choices: string[]; answer: number; explanation: string }
   | {
       id: string
@@ -37,6 +37,13 @@ async function highlightFiles(files: SourceFile[] = []): Promise<CodeFileView[]>
   return Promise.all(files.map(async (f) => ({ name: f.name, lines: await highlightCode(f.name, f.content) })))
 }
 
+// 배우는 사람이 읽는 코드에 그 문제의 문법 설명(hints)을 붙인다.
+function withHints(p: BundledProblem, files: CodeFileView[], locale: Locale): CodeFileView[] {
+  const { hints } = p
+  if (!hints) return files
+  return files.map((f, i) => ({ ...f, hints: hints.filter((h) => (h.file ? h.file === f.name : i === 0)).map((h) => ({ line: h.line, text: pickText(h.text, locale) })) }))
+}
+
 // 변경 리뷰의 파일: 바뀌기 전과 비교해 새 줄과 없어진 줄을 붙인다.
 async function changedFiles(before: SourceFile[], after: SourceFile[]): Promise<CodeFileView[]> {
   const files = await highlightFiles(after)
@@ -58,12 +65,18 @@ export async function toProblemView(p: BundledProblem, locale: Locale): Promise<
   const base = { id: p.id, prompt: pickText(p.prompt, locale) }
   switch (p.type) {
     case 'card':
-      return { ...base, type: 'card', example: await highlightFiles(p.files.example), expectedOutput: p.card.expectedOutput }
+      return {
+        ...base,
+        type: 'card',
+        example: withHints(p, await highlightFiles(p.files.example), locale),
+        expectedOutput: p.card.expectedOutput,
+        ...(p.card.choices && p.card.answer !== undefined && { predict: { choices: p.card.choices, answer: p.card.answer } }),
+      }
     case 'quiz':
       return {
         ...base,
         type: 'quiz',
-        code: await highlightFiles(p.files.code),
+        code: withHints(p, await highlightFiles(p.files.code), locale),
         choices: p.quiz.choices,
         answer: p.quiz.answer,
         explanation: pickText(p.quiz.explanation, locale),
@@ -87,7 +100,7 @@ export async function toProblemView(p: BundledProblem, locale: Locale): Promise<
           answer: p.review.summary.answer,
           explanation: pickText(p.review.summary.explanation, locale),
         },
-        code: await (p.files.before ? changedFiles(p.files.before, p.files.code ?? []) : highlightFiles(p.files.code)),
+        code: withHints(p, await (p.files.before ? changedFiles(p.files.before, p.files.code ?? []) : highlightFiles(p.files.code)), locale),
         files: p.files.code ?? [],
         tests: p.files.tests ?? [],
         testCode: await highlightFiles(p.files.tests),

@@ -9,6 +9,7 @@
     },
     "localeSwitcher": "Language",
     "skipToMain": "Skip to main content",
+    "hint": "Explain the syntax on line {line}",
     "logout": "Log out",
     "dex": "Field guide"
   },
@@ -82,7 +83,6 @@
     "fixed": "then fixed",
     "optional": {
       "title": "Write a function yourself (optional)",
-      "body": "The lesson is done. This one is only for people who want to try writing {language} by hand.",
       "open": "Try it",
       "note": "This one is optional. The lesson is already done.",
       "back": "Back to the end screen"
@@ -145,7 +145,6 @@
       "both": "{mismatch}, {practice}",
       "hidden": "Find what's off"
     },
-    "howTo": "Click each line that doesn't match the request or is worth fixing and write the one-line instruction you'd send the AI.",
     "howToHidden": "For each line that doesn't match the request or is worth fixing, write the instruction you'd send the AI. You'll see how many are left after you submit. If the code is fine, press \"Nothing to fix\".",
     "instructionPlaceholder": "{language, select, typescript {e.g. Return an empty array instead of null when nothing matches} python {e.g. Return an empty list instead of None when there is no result} other {e.g. Return an empty list instead of nil when nothing matches}}",
     "visibleTests": "visible tests",
@@ -186,7 +185,7 @@
       "missed": "Missed"
     },
     "modelInstruction": "Tell the AI something like",
-    "railEmpty": "Click a line to open a box for your instruction to the AI right under it.",
+    "railEmpty": "Click a line that is off to open a box for your instruction to the AI right under it.",
     "railLocked": "Answer <link>{question}</link> on the right first, then you can mark lines.",
     "instructionLabel": "Line {line} instruction",
     "revealError": "Could not load the answer. Please press it again.",

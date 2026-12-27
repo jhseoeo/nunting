@@ -30,6 +30,7 @@ export const IssueSchema = z.strictObject({
   lines: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
   alsoLines: z.array(z.strictObject({ file: z.string().min(1).optional(), line: z.number().int().min(1), why: z.string().min(1) })).optional(), // lines 밖에서 받아 줄 줄. file이 없으면 issue의 파일이다. why는 문제를 쓰는 사람의 메모라 화면에 싣지 않는다
   explanation: TextSchema,
+  shown: TextSchema.optional(), // 화면에 explanation 대신 보여 줄 한두 문장. 채점기는 그대로 explanation을 읽는다
   gradingNote: TextSchema.optional(), // 고친 것으로 치지 않을 반쪽 고침. 채점기에만 해설 뒤에 이어 보낸다(graderExplanation). 화면에 싣지 않는다
   instruction: TextSchema,
   // 이 어긋난 곳 때문에 code/가 잘못 도는 때 하나. file은 examples/의 파일이고 단계마다 "> 출력"을 한 줄씩 찍는다. out은 검증기만 본다
@@ -43,6 +44,9 @@ export const CleanNoteSchema = z.strictObject({ file: z.string().min(1), lines: 
 
 export const ConditionSchema = z.strictObject({ pitfall: id, text: TextSchema, explanation: TextSchema, gradingNote: IssueSchema.shape.gradingNote })
 
+// 문법을 모르는 사람만 그 줄의 ?를 눌러 보는 한 줄 설명. file이 없으면 첫 파일이다.
+export const HintSchema = z.strictObject({ file: z.string().min(1).optional(), line: z.number().int().min(1), text: TextSchema })
+
 const common = {
   id,
   status: z.enum(['candidate', 'approved']),
@@ -50,13 +54,14 @@ const common = {
   pitfalls: ids,
   prereqs: ids,
   prompt: TextSchema,
+  hints: z.array(HintSchema).min(1).optional(),
   revision: z.number().int().min(2).optional(), // 같은 id에서 코드나 어긋난 곳을 바꾼 횟수 + 1. 없으면 1이다 (progress/results.ts의 answersNow)
   generated: z.strictObject({ model: z.string(), at: z.string() }).optional(),
 }
 
 // type마다 그 유형의 spec 키 하나만 있다.
 export const ProblemSchema = z.discriminatedUnion('type', [
-  z.strictObject({ ...common, type: z.literal('card'), card: z.strictObject({ expectedOutput: z.string() }) }),
+  z.strictObject({ ...common, type: z.literal('card'), card: z.strictObject({ expectedOutput: z.string(), choices: z.array(z.string()).min(2).max(6).optional(), answer: z.number().int().min(0).optional() }) }), // choices가 있으면 출력을 먼저 고르게 하고, 고른 뒤에 결과와 prompt를 보여 준다
   z.strictObject({
     ...common,
     type: z.literal('quiz'),

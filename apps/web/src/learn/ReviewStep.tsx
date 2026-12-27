@@ -391,7 +391,8 @@ export function ReviewStep({
       )}
       <SummaryQuestion ref={questionRef} summary={view.summary} picked={summaryPick} open={over} change={change} onPick={pickSummary} />
       {/* 개수를 숨긴 복습은 채점하면 이 자리를 걷는다. 결과가 남은 수를 제목으로 보여 준다 */}
-      {!(hideCounts && result) && (
+      {/* 레슨에서는 질문에 답한 뒤에 나온다. 무엇을 하면 되는지는 코드 위 한 줄이 말한다 */}
+      {!(hideCounts ? result : !unlocked) && (
         <div className="space-y-1">
           <p data-counts={hideCounts ? 'hidden' : 'shown'} className="text-headline-md tabular-nums">
             {hideCounts
@@ -400,7 +401,7 @@ export function ReviewStep({
                 ? t('counts.both', { mismatch: t('counts.mismatch', { n: view.counts.mismatch }), practice: t('counts.practice', { n: view.counts.practice }) })
                 : t('counts.mismatch', { n: view.counts.mismatch })}
           </p>
-          {unlocked && !result && <p className="text-sm text-graphite">{t(hideCounts ? 'howToHidden' : 'howTo')}</p>}
+          {unlocked && !result && hideCounts && <p className="text-sm text-graphite">{t('howToHidden')}</p>}
         </div>
       )}
       {/* 채점하면 버튼 줄을 통째로 걷는다. 다시 제출은 결과 자리에 있다 */}

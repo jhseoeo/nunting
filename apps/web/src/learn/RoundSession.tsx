@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ProblemView } from '@/content/views'
-import { languageName } from '@/languages'
 import { dexPath, learnPath } from '@/paths'
 import { completeRoundAction, saveStepAction } from '@/progress/actions'
 import { mergeOutcome, type StepOutcome } from '@/progress/results'
@@ -16,8 +15,9 @@ import { useLanguage } from './LanguageProvider'
 import { stepIndex, stepNumber } from './stepNumber'
 
 // label: 어느 문제인지 떠올릴 한 줄. opened: 새로고침하기 전에 답을 열었다. names: 답이 열렸을 때 적을 밑구조나 개념 이름.
+// predict: 출력을 먼저 고르는 설명 카드. 고르기 전에는 다음이 주 버튼이 아니다.
 // extra: 스케줄러가 덧붙인 복습 문제 (설계 3.6)
-export type RoundStep = { id: string; type: ProblemView['type']; label: string; names: string[]; opened: boolean; node: ReactNode; extra?: boolean }
+export type RoundStep = { id: string; type: ProblemView['type']; label: string; names: string[]; opened: boolean; node: ReactNode; predict?: boolean; extra?: boolean }
 
 // 회차 진행: 카드 → 실습 → 평가. 모든 단계를 마운트해 두고 현재 것만 보인다
 // (뒤로 가도 쓰기 문제의 편집 내용이 남는다).
@@ -157,7 +157,7 @@ export function RoundSession({
   // 쓰기는 실패하면 고쳐서 다시 채점하는 것이 먼저라 통과한 뒤에만. 리뷰와 조건 쓰기도 고쳐 쓰는 중(open)에는 다시 제출이 주 버튼이다.
   const solved = currentResult?.result
   const nextIsPrimary =
-    current?.type === 'card' ||
+    (current?.type === 'card' && !current.predict) ||
     (current?.type === 'write' ? solved === 'correct' : currentResult?.open === undefined ? solved !== undefined || current?.opened : !currentResult.open)
   return (
     <div className="flex h-[calc(100dvh-var(--spacing-header))] flex-col">
@@ -228,7 +228,6 @@ export function RoundSession({
               {optional.map((s, i) => (
                 <div key={s.id} data-optional={s.id} className="space-y-3 border-t border-rule pt-6">
                   <h3 className="text-headline-md">{t('round.optional.title')}</h3>
-                  <p className="text-graphite">{t('round.optional.body', { language: languageName(language) })}</p>
                   <div className="flex items-center gap-4">
                     <button type="button" onClick={() => go(steps.length + 1 + i)} className="btn">
                       {t('round.optional.open')}

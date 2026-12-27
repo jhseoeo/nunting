@@ -83,7 +83,7 @@ export function reviewKey(content: ContentBundle, problem: PreparedReview['probl
       lines: i.lines,
       pitfallId: i.pitfall,
       pitfallName: pitfall ? pickText(pitfall.name, locale) : i.pitfall,
-      explanation: pickText(i.explanation, locale),
+      explanation: pickText(i.shown ?? i.explanation, locale),
       instruction: pickText(i.instruction, locale),
     }
   })

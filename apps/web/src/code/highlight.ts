@@ -6,7 +6,8 @@ export type Token = { content: string; style?: Record<string, string> } // color
 export type HighlightedLine = { tokens: Token[] }
 // change: 변경 리뷰에서 이 파일이 어떻게 바뀌었는지. new는 새 파일(added는 비운다), removed는 at번 줄 바로 위에 있던 없어진 줄.
 export type FileChange = { status: 'new' | 'changed' | 'same'; added: number[]; removed: { at: number; line: HighlightedLine }[] }
-export type CodeFileView = { name: string; lines: HighlightedLine[]; change?: FileChange }
+// hints: 문법을 모르는 사람만 줄 끝의 ?를 눌러 보는 한 줄 설명.
+export type CodeFileView = { name: string; lines: HighlightedLine[]; change?: FileChange; hints?: { line: number; text: string }[] }
 
 const GRAMMARS: Record<string, string> = { ts: 'typescript', py: 'python' }
 
