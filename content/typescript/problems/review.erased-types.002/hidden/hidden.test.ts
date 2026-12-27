@@ -1,11 +1,9 @@
 import { expect, test } from "vitest";
-import { interviewJson } from "./main";
+import { stops } from "./main";
 
-test("each card has only the name, the role and the portfolio", () => {
-  const applicants = [
-    { name: "mina", role: "design", portfolio: "mina.example", expectedPay: 1 },
-  ];
-  expect(JSON.parse(interviewJson(applicants, "design"))).toEqual([
-    { name: "mina", role: "design", portfolio: "mina.example" },
-  ]);
+test("the floor the driver is on comes first", () => {
+  const body =
+    '[{"floor": 2, "boxes": "1"}, {"floor": 15, "boxes": "3"}, {"floor": 7, "boxes": "2"}, {"floor": 15, "boxes": "1"}]';
+  expect(stops(body, 7)).toEqual(["7F: 2", "2F: 1", "15F: 4"]);
+  expect(stops(body, 15)).toEqual(["15F: 4", "2F: 1", "7F: 2"]);
 });

@@ -1,23 +1,15 @@
-interface Applicant {
-  name: string;
-  role: string;
-  portfolio: string;
-  expectedPay: number;
+interface Parcel {
+  floor: number;
+  boxes: string;
 }
 
-interface ApplicantCard {
-  name: string;
-  role: string;
-  portfolio: string;
-}
-
-export function interviewJson(applicants: Applicant[], role: string): string {
-  const cards: ApplicantCard[] = applicants
-    .filter((applicant) => applicant.role === role)
-    .map((applicant) => ({
-      name: applicant.name,
-      role: applicant.role,
-      portfolio: applicant.portfolio,
-    }));
-  return JSON.stringify(cards);
+export function stops(body: string, now: number): string[] {
+  const counts: Record<number, number> = {};
+  for (const parcel of JSON.parse(body) as Parcel[]) {
+    counts[parcel.floor] = (counts[parcel.floor] ?? 0) + Number(parcel.boxes);
+  }
+  const floors = Object.keys(counts).map(Number);
+  const rank = (floor: number) => (floor === now ? -Infinity : floor);
+  floors.sort((a, b) => rank(a) - rank(b));
+  return floors.map((floor) => `${floor}F: ${counts[floor] ?? 0}`);
 }

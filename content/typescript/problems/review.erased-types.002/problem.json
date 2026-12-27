@@ -2,6 +2,7 @@
   "id": "review.erased-types.002",
   "type": "review",
   "status": "candidate",
+  "revision": 2,
   "concepts": [
     "types"
   ],
@@ -12,27 +13,27 @@
     "types"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `applicants: Applicant[]`는 지원자 배열을 받는다는 뜻이다.\n- `===`는 두 값이 같은지 본다.\n- `ApplicantCard`의 필드가 다 있으면 다른 필드가 더 있어도 `ApplicantCard` 자리에 넣을 수 있다."
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `counts`는 층으로 상자 수를 찾는 object다. 필드 이름은 문자열이라 `counts[3]`은 `counts[\"3\"]`이다.\n- `Object.keys`는 필드 이름을 모은다. `sort`는 `rank`가 작은 층을 앞에 놓는다."
   },
   "review": {
     "request": {
-      "ko": "면접관 화면에 보낼 지원자 목록을 JSON으로 만들어 줘. 지원한 직무가 `role`인 사람만 넣어. 한 사람마다 이름, 직무, 포트폴리오 주소만 보내."
+      "ko": "택배 배달 목록을 만들어 줘. `body`는 JSON이고, 묶음 하나는 `{\"floor\": 3, \"boxes\": \"2\"}`처럼 생겼어. 상자 수만 문자열이야. 층마다 상자 수를 더해서 `3F: 5`처럼 한 줄씩 적어 줘. 묶음이 없는 층은 빼. 지금 있는 층(`now`)부터 적고, 나머지는 낮은 층부터 적어 줘. 기사가 이 순서대로 배달할 거야."
     },
     "summary": {
       "choices": [
         {
-          "ko": "지원자를 직무별로 묶어서 묶음마다 JSON을 만든다."
+          "ko": "층마다 상자 수를 더하고, 층을 순서대로 놓아 한 줄씩 적는다."
         },
         {
-          "ko": "직무가 맞는 지원자를 골라 그 배열을 JSON으로 바꾼다."
+          "ko": "상자가 많은 층부터 상자 수를 한 줄씩 적는다."
         },
         {
-          "ko": "지원자를 포트폴리오 주소 순서로 세워 JSON으로 바꾼다."
+          "ko": "기사가 있는 층의 상자를 빼고 나머지 층만 적는다."
         }
       ],
-      "answer": 1,
+      "answer": 0,
       "explanation": {
-        "ko": "`filter`로 직무가 `role`과 같은 지원자만 남기고 `JSON.stringify`로 JSON을 만든다. 순서는 받은 그대로다."
+        "ko": "`counts`에는 층마다 더한 상자 수가 들어 있다. `rank`는 순서를 정할 때 쓴다. 지금 층에 가장 작은 `-Infinity`를 줘서 맨 앞에 놓으려고 한다."
       }
     },
     "issues": [
@@ -41,26 +42,30 @@
         "pitfall": "erased-types",
         "file": "main.ts",
         "lines": [
-          14,
-          17
+          11,
+          11
         ],
         "alsoLines": [
           {
-            "line": 18,
-            "why": "JSON으로 바꾸는 줄이다. 여기서 `name`, `role`, `portfolio`만 골라 JSON으로 바꾸라고 적으면 고쳐진다."
+            "line": 12,
+            "why": "지금 층인지 비교하는 줄이다. `floor`를 `Number`로 바꿔 비교하라고 여기에 적을 만하다."
+          },
+          {
+            "line": 13,
+            "why": "순서를 정하는 줄이다. `rank`에 넣기 전에 숫자로 바꾸라고 여기에 적을 만하다."
           }
         ],
         "explanation": {
-          "ko": "`cards`의 타입은 `ApplicantCard[]`지만 `filter`는 받은 지원자를 그대로 골라 담는다. 타입에 `expectedPay`가 없어도 object에는 남아 있다. `JSON.stringify`는 타입을 모르고 있는 필드를 모두 적는다. 면접관이 지원자의 희망 연봉을 보게 된다. 보이는 테스트는 이름과 포트폴리오만 확인해서 통과한다.\n\n보낼 필드만 적어 새 object를 만든다. `=>` 뒤에 object를 바로 적을 때는 괄호로 감싼다.\n\n```ts\n.map((applicant) => ({\n  name: applicant.name,\n  role: applicant.role,\n  portfolio: applicant.portfolio,\n}));\n```\n\n`as ApplicantCard[]`를 붙이거나 필드를 모두 옮겨 담는 `{ ...applicant }`로 복사하면 희망 연봉도 따라간다."
+          "ko": "`Object.keys(counts)`는 층을 `\"3\"` 같은 문자열로 준다. `as unknown as number[]`는 검사기에게 숫자로 여기라고 할 뿐이고 값은 문자열 그대로다. 그래서 12번 줄은 `\"3\" === 3`을 묻는 셈이라 늘 `false`다. 더 낮은 층에 상자가 있으면 기사가 있는 층이 맨 앞에 오지 않는다. 기사는 다른 층에 갔다가 그 층으로 돌아와야 한다. 뺄셈은 문자열을 숫자로 바꿔 계산해서 나머지 층은 낮은 층부터 맞게 놓인다. 보이는 테스트는 기사가 있는 층이 가장 낮거나 그 층에 상자가 없어서 통과한다.\n\n타입만 바꾸지 말고 값을 숫자로 바꾼다.\n\n```ts\nconst floors = Object.keys(counts).map(Number);\n```\n\n`body`에서 읽은 `floor`는 이미 숫자다. 하지만 `counts`의 필드 이름으로 쓰면 문자열이 된다."
         },
         "gradingNote": {
-          "ko": "`name`과 `portfolio`만 담아도 틀린다. 희망 연봉은 안 나가지만 면접관이 볼 직무까지 사라진다.\n\n직무로 고르는 `filter`를 빼도 틀린다. 다른 직무 지원자까지 나간다."
+          "ko": "층을 숫자로 바꿔 `now`와 비교해야 고친 것이다. `now`를 문자열로 바꿔 비교하거나, `==`로 비교하거나, 층을 숫자 그대로 담는 Map이나 Set을 써도 맞다. `Object.entries`나 `Array.from`으로 바꾸는 것은 층이 문자열 그대로라서 틀린다. 타입만 `string[]`으로 바꾸거나 `now`를 `Number`로 바꿔도 틀린다. `body`에서 읽을 때 `floor`를 `Number`로 바꿔도 필드 이름이 되면서 다시 문자열이 되어 틀린다. 13번 줄의 뺄셈만 `Number(rank(a)) - Number(rank(b))`로 감싸도 틀린다. 상자 수를 `Number`로 바꾸라는 지시는 이미 되어 있는 일이라 고쳐지지 않는다."
         },
         "instruction": {
-          "ko": "고른 지원자마다 `name`, `role`, `portfolio`만 넣은 새 object를 만들어서 JSON으로 바꿔 줘. 지금은 타입만 좁혀 놔서 `expectedPay`까지 나가."
+          "ko": "`Object.keys(counts)`로 얻은 층은 문자열이야. `as`로 타입만 바꾸지 말고 `Number`로 값을 숫자로 바꿔 줘. 그래야 `now`와 같은 층을 찾아서 맨 앞에 놓을 수 있어."
         },
         "hiddenTests": [
-          "each card has only the name, the role and the portfolio"
+          "the floor the driver is on comes first"
         ]
       }
     ]
