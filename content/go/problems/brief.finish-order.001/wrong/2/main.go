@@ -1,21 +1,29 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"sync"
+)
 
-func menuNames(dishes []string, translate func(dish string) string) []string {
-	results := make(chan string)
-	for _, dish := range dishes {
-		go func() { results <- translate(dish) }()
+func survey(drones []string, fly func(drone string) string) (photos, landed []string) {
+	var (
+		wg sync.WaitGroup
+		mu sync.Mutex
+	)
+	for _, drone := range drones {
+		wg.Go(func() {
+			photo := fly(drone)
+			mu.Lock()
+			defer mu.Unlock()
+			photos = append(photos, photo)
+			landed = append(landed, drone)
+		})
 	}
-	names := make([]string, 0, len(dishes))
-	for range dishes {
-		names = append(names, <-results)
-	}
-	return names
+	wg.Wait()
+	return photos, landed
 }
 
 func main() {
-	english := map[string]string{"naengmyeon": "cold noodles", "galbijjim": "braised ribs"}
-	names := menuNames([]string{"naengmyeon", "galbijjim"}, func(dish string) string { return english[dish] })
-	fmt.Println(len(names), "dishes")
+	photos, landed := survey([]string{"red", "blue"}, func(drone string) string { return drone + ".jpg" })
+	fmt.Println(len(photos), "photos,", len(landed), "drones back")
 }

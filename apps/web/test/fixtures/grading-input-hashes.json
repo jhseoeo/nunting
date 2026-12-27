@@ -1,7 +1,7 @@
 {
   "go brief.defer-timing.001": "cccef8342b55a36d094032bc2446c6dfc4df133b6d750b80fefb3cef4b8eb2c6",
   "go brief.error-wrap.001": "e58ee3de1f92cbbef5494f804e9ec9bf58f0bc5c3c05afdf536ea03978daf567",
-  "go brief.finish-order.001": "a724f191ef686c3011b545fb9989b319cc4ab76f4d1a915bd3dc8e29f4317039",
+  "go brief.finish-order.001": "6e078a5415f1e39924362264fd772484cbc90f5b44644719718bcb1ea3e45fae",
   "go brief.slice-window.001": "63481fba16a564a8fac5e4da049d82721558d636763f9e71a8788516b105003a",
   "go brief.value-copy.001": "7d6f540a0c35e3eaf0be82ada71466a9893a552bee1cf40ffb8074122777b314",
   "go review.change.001": "041471ef3e0a89cc071f504fdc7794a1f4cd0c4a12681b3c58e80a204182ec91",

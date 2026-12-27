@@ -6,32 +6,36 @@ import (
 	"testing/synctest"
 )
 
-func TestNamesLineUpWithThePrices(t *testing.T) {
+func TestPhotosFromTheTopAndDronesAsTheyLand(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
-		dishes := []string{"naengmyeon", "galbijjim", "bibimbap"}
+		drones := []string{"red", "blue", "green", "white"}
 		gates := map[string]chan bool{}
-		for _, dish := range dishes {
-			gates[dish] = make(chan bool)
+		for _, drone := range drones {
+			gates[drone] = make(chan bool)
 		}
-		started := make(chan string, len(dishes))
-		var names []string
+		flying := make(chan string, len(drones))
+		var photos, landed []string
 		go func() {
-			names = menuNames(dishes, func(dish string) string {
-				started <- dish
-				<-gates[dish]
-				return "hot " + dish
+			photos, landed = survey(drones, func(drone string) string {
+				flying <- drone
+				<-gates[drone]
+				return drone + ".jpg"
 			})
 		}()
 		synctest.Wait()
-		if len(started) != len(dishes) {
-			t.Errorf("%d dishes were sent together, want %d", len(started), len(dishes))
+		if len(flying) != len(drones) {
+			t.Errorf("%d drones fly together, want %d", len(flying), len(drones))
 		}
-		for _, dish := range []string{"bibimbap", "naengmyeon", "galbijjim"} {
-			close(gates[dish])
+		back := []string{"green", "red", "white", "blue"}
+		for _, drone := range back {
+			close(gates[drone])
 			synctest.Wait()
 		}
-		if want := []string{"hot naengmyeon", "hot galbijjim", "hot bibimbap"}; !slices.Equal(names, want) {
-			t.Errorf("names = %v, want %v", names, want)
+		if want := []string{"red.jpg", "blue.jpg", "green.jpg", "white.jpg"}; !slices.Equal(photos, want) {
+			t.Errorf("photos = %v, want %v", photos, want)
+		}
+		if !slices.Equal(landed, back) {
+			t.Errorf("landed = %v, want %v", landed, back)
 		}
 	})
 }

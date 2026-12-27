@@ -5,11 +5,14 @@ import (
 	"testing"
 )
 
-func TestMenuNames(t *testing.T) {
-	english := map[string]string{"naengmyeon": "cold noodles", "galbijjim": "braised ribs"}
-	names := menuNames([]string{"naengmyeon", "galbijjim"}, func(dish string) string { return english[dish] })
-	slices.Sort(names)
-	if want := []string{"braised ribs", "cold noodles"}; !slices.Equal(names, want) {
-		t.Errorf("names = %v, want %v", names, want)
+func TestSurvey(t *testing.T) {
+	photos, landed := survey([]string{"red", "blue"}, func(drone string) string { return drone + ".jpg" })
+	slices.Sort(photos)
+	slices.Sort(landed)
+	if want := []string{"blue.jpg", "red.jpg"}; !slices.Equal(photos, want) {
+		t.Errorf("photos = %v, want %v", photos, want)
+	}
+	if want := []string{"blue", "red"}; !slices.Equal(landed, want) {
+		t.Errorf("landed = %v, want %v", landed, want)
 	}
 }
