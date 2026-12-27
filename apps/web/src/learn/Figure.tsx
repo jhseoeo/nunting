@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl'
 import type { ReactNode } from 'react'
 import type { FigureView } from '@/content/figure'
 
@@ -38,6 +39,7 @@ function Arrow({ x1, x2, y }: { x1: number; x2: number; y: number }) {
 // map에서 키를 찾는 그림. 줄마다 왼쪽은 읽는 식, 가운데는 map의 그 칸, 오른쪽은 나온 값이다. 없는 키는 map 밖의 점선 칸이다.
 // cases: 같은 식을 서로 다른 map에서 읽는다(map마다 상자 하나와 그 위에 누구의 것인지).
 function MapFigure({ f }: { f: Exclude<FigureView, { kind: 'slice' }> }) {
+  const t = useTranslations('figure')
   const cases = f.kind === 'cases'
   const rows = cases
     ? f.cases.map((c) => ({ key: f.key, value: c.value, out: c.out, expr: '', label: c.label }))
@@ -98,7 +100,7 @@ function MapFigure({ f }: { f: Exclude<FigureView, { kind: 'slice' }> }) {
             {!cases && !missing && i > 0 && <line x1={left} y1={at + 0.5} x2={boxR} y2={at + 0.5} className="fig-rule" />}
             {missing ? (
               <text x={left + (keyW + valueW) / 2} y={mid} dy="0.35em" textAnchor="middle" className="fig-note">
-                {f.missing}
+                {t('missing')}
               </text>
             ) : (
               <>

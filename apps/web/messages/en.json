@@ -298,5 +298,8 @@
     "progressLabel": "Caught {count} of {needed}",
     "structure": "Structures",
     "idiom": "{language} idioms"
+  },
+  "figure": {
+    "missing": "no key"
   }
 }

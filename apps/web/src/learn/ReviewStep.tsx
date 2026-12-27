@@ -69,6 +69,13 @@ function Lines({ file, lines: [from, to], onOpen, edited = false }: { file: stri
   )
 }
 
+// 레슨에서 어긋난 곳이 몇 개인지.
+export function SpotCount({ counts }: { counts: Extract<ProblemView, { type: 'review' }>['counts'] }) {
+  const t = useTranslations('review.counts')
+  const mismatch = t('mismatch', { n: counts.mismatch })
+  return counts.practice > 0 ? t('both', { mismatch, practice: t('practice', { n: counts.practice }) }) : mismatch
+}
+
 // 리뷰 문제 (설계 구조·지시 4.1): 요청을 읽고, 코드가 무엇을 하는지 고른 뒤에(①) 요청과 어긋난 줄을 눌러
 // AI에게 보낼 지시를 한 줄씩 쓴다(②). 보이는 테스트는 언제든 돌려 볼 수 있다(늘 통과한다).
 // 채점 뒤에는 판정과 피드백만 보여 주고, 틀림·거의인 지시를 그 자리에서 고쳐 다시 낸다. 모범 지시와 해설(key)은
@@ -420,11 +427,7 @@ export function ReviewStep({
       {!(hideCounts ? result : !unlocked || over) && (
         <div className="space-y-1">
           <p data-counts={hideCounts ? 'hidden' : 'shown'} className="text-headline-md tabular-nums">
-            {hideCounts
-              ? t('counts.hidden')
-              : view.counts.practice > 0
-                ? t('counts.both', { mismatch: t('counts.mismatch', { n: view.counts.mismatch }), practice: t('counts.practice', { n: view.counts.practice }) })
-                : t('counts.mismatch', { n: view.counts.mismatch })}
+            {hideCounts ? t('counts.hidden') : <SpotCount counts={view.counts} />}
           </p>
           {unlocked && !result && hideCounts && <p className="text-sm text-graphite">{t('howToHidden')}</p>}
         </div>

@@ -118,7 +118,14 @@ content/go/
 - `generated`: 생성 출처 (`model`, `at` — RFC 3339). 사람이 쓴 문제에는 없다.
 - `card` / `quiz` / `write` / `review` / `brief` 중 `type`과 같은 이름의 spec이 정확히 하나만 있어야 한다.
 
+- `hints`: 문법에서 막힌 사람만 눌러 보는 한 줄. `{"file", "line", "text"}`의 목록이고 없으면 뺀다. 그 줄 끝에 `?`로 나온다. 본문에서는 문법을 설명하지 않는다.
+- `figure`: 답을 고른 뒤에 나오는 그림의 값과 이름(`card`, `quiz`). 리뷰는 issue에 둔다. 색과 자리는 앱(`learn/Figure.tsx`)에만 있다.
+  - `kind`: `map`(map 하나에서 키를 읽는다) | `cases`(같은 식을 서로 다른 map에서 읽는다) | `slice`(배열 하나를 slice 둘이 본다). 항목은 `apps/web/src/content/schema.ts`의 `FigureSchema`.
+  - 이름과 값은 코드에 있는 그대로 적는다. **검증기는 그림의 값이 실행 결과와 같은지 보지 않는다.** 코드를 바꾸면 그림도 손으로 맞춘다.
+  - `alt`: 낭독기가 읽을 한 줄 (`Text`).
+
 ### CardSpec
+- `choices`, `answer`: 있으면 글보다 먼저 출력을 고르게 한다. 규칙은 QuizSpec과 같다. 글(`prompt`)은 고른 뒤에 나온다. 둘 다 있거나 둘 다 없어야 한다.
 - `expectedOutput`: `example/` 실행의 표준 출력 전체. 마지막 줄바꿈까지 바이트 단위로 같아야 한다
   (`fmt.Println`으로 끝나면 `"...\n"`).
 
@@ -160,6 +167,8 @@ content/go/
     - 넣기 전에 그 줄에 적을 지시를 써 보고, 지시에 적힌 것만 고친 `code/`가 그 issue의 `hiddenTests`를 통과하는지 돌려 본다.
       지시에 없는 변경을 덧붙여야 통과하면 적지 않는다.
     - 두 issue의 지시를 다 적을 만한 줄이면 그 줄에 더 자연스러운 쪽 하나에만 적고, 고르기 어려우면 적지 않는다.
+  - `shown`: 답을 연 뒤 `explanation` 대신 화면에 나오는 한두 문장 (`Text`). 없으면 `explanation`이 나온다. 채점하는 모델은 늘 `explanation`을 읽으니, 화면의 글만 줄일 때는 이것을 쓴다.
+  - `figure`: 답을 연 뒤에 나오는 그림. 위의 `figure`와 같다.
   - `gradingNote`: 채점하는 모델에만 주는 글 (`Text`). 없으면 뺀다. 앱은 채점할 때 `explanation` 뒤에 빈 줄을 두고 이어 보낸다.
     학습자에게는 답을 연 뒤에도 보이지 않는다(`apps/web/test/grading-note.test.ts`). 저장소가 공개라 파일로는 볼 수 있다.
     - 적는 것: 고친 것으로 치지 않을 반쪽 고침과 그 까닭, 무엇까지 되어야 고친 것인지. 맞지만 해설에 넣으면 길어지는 다른 고침도 여기에 적는다. 모두 그대로 고친 코드로 숨은 테스트를 돌려 보고 적는다.

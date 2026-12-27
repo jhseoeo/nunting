@@ -57,7 +57,9 @@ test.each([
       toBrowser.push(attempts, saved)
 
       const json = JSON.stringify(toBrowser)
-      expect(json, p.id).toContain(JSON.stringify(keys[0]!.explanation[locale] ?? keys[0]!.explanation.ko).slice(1, -1)) // 답을 열었으니 해설은 있다
+      const first = keys[0]!
+      const shown = ('shown' in first && first.shown) || first.explanation // 화면에 따로 보여 줄 글이 있으면 그것이 나간다
+      expect(json, p.id).toContain(JSON.stringify(shown[locale] ?? shown.ko).slice(1, -1)) // 답을 열었으니 해설은 있다
       expect(json).not.toContain('gradingNote')
       for (const line of notes.flatMap((n) => n.split('\n')).filter(Boolean)) expect(json, p.id).not.toContain(JSON.stringify(line).slice(1, -1))
     }

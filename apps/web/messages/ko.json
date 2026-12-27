@@ -298,5 +298,8 @@
     "progressLabel": "{needed}번 중 {count}번 잡음",
     "structure": "밑구조",
     "idiom": "{language} 관례"
+  },
+  "figure": {
+    "missing": "키 없음"
   }
 }
