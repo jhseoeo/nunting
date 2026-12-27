@@ -1,21 +1,30 @@
-interface Poster {
-  size: string;
-  paper: string;
-  copies: number;
+export interface Animal {
+  name: string;
+  age: number | null;
 }
 
-interface PosterChoice {
-  size?: string;
-  paper?: string;
-  copies?: number;
+export interface Shelter {
+  rooms: string[];
+  animals: Record<string, Animal | undefined>;
 }
 
-const STANDARD: Poster = { size: "A2", paper: "matte", copies: 1 };
+export function takeIn(shelter: Shelter, animal: Animal): string {
+  const free = shelter.rooms.find(
+    (room) => shelter.animals[room] === undefined,
+  );
+  if (free === undefined) return "full";
+  shelter.animals[free] = animal;
+  return free;
+}
 
-export function posterOrder(choice: PosterChoice): Poster {
-  return {
-    size: choice.size ?? STANDARD.size,
-    paper: choice.paper ?? STANDARD.paper,
-    copies: choice.copies ?? STANDARD.copies,
-  };
+export function leave(shelter: Shelter, room: string): void {
+  shelter.animals[room] = undefined;
+}
+
+export function screen(shelter: Shelter): string[] {
+  return shelter.rooms.map((room) => {
+    const animal = shelter.animals[room];
+    if (animal === undefined) return `${room}: empty`;
+    return `${room}: ${animal.name}, age ${animal.age ?? "unknown"}`;
+  });
 }
