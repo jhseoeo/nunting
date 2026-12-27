@@ -5,7 +5,7 @@ import type { BriefWork } from '../brief/rewrite.ts'
 import type { BriefGradeResult, BriefKey, BriefVerdict } from '../brief/types.ts'
 import type { BundledProblem, ContentBundle } from '../content/build.ts'
 import type { Locale } from '../i18n/locale.ts'
-import { firstRow, solvedKeys, type AttemptRow } from '../progress/results.ts'
+import { answersNow, firstRow, solvedKeys, type AttemptRow } from '../progress/results.ts'
 import { cleanNotes } from '../review/grade.ts'
 import type { WorkMark } from '../review/rewrite.ts'
 import { openReviewKey } from '../review/service.ts'
@@ -18,7 +18,8 @@ export type SavedQuiz = { type: 'quiz'; picked: number }
 export type SavedAnswer = SavedReview | SavedBrief | SavedQuiz
 export type BriefAnswer = { lines: string[]; work: BriefWork[] | null }
 
-export async function savedAnswer(content: ContentBundle, problem: BundledProblem, rows: AttemptRow[], locale: Locale): Promise<SavedAnswer | undefined> {
+export async function savedAnswer(content: ContentBundle, problem: BundledProblem, all: AttemptRow[], locale: Locale): Promise<SavedAnswer | undefined> {
+  const rows = answersNow(problem, all)
   const row = firstRow(rows)
   if (!row) return undefined
   const d = row.detail

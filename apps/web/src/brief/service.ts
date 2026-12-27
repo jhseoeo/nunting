@@ -114,7 +114,7 @@ export async function revealBriefForUser(
 ): Promise<OpenedBrief> {
   const problem = findBrief(content, problemId)
   if (!(await revealAnswer(db, userId, language, problem.id))) throw new BriefInputError()
-  const withheld = (await getWithheld(db, userId, language, problem.id)).flatMap((d) =>
+  const withheld = (await getWithheld(db, userId, language, problem)).flatMap((d) =>
     (d.conditions ?? []).flatMap((c, condition) => (c.withheld ? [{ condition, lines: d.lines ?? [], feedback: c.withheld }] : [])),
   )
   return { key: await openBriefKey(content, problem, locale), withheld }

@@ -50,6 +50,7 @@ const common = {
   pitfalls: ids,
   prereqs: ids,
   prompt: TextSchema,
+  revision: z.number().int().min(2).optional(), // 같은 id에서 코드나 어긋난 곳을 바꾼 횟수 + 1. 없으면 1이다 (progress/results.ts의 answersNow)
   generated: z.strictObject({ model: z.string(), at: z.string() }).optional(),
 }
 

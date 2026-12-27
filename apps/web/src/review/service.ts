@@ -108,7 +108,7 @@ export async function revealReviewForUser(
 ): Promise<OpenedReview> {
   const problem = findReview(content, problemId)
   if (!(await revealAnswer(db, userId, language, problem.id))) throw new Error('E_BAD_INPUT')
-  const withheld = (await getWithheld(db, userId, language, problem.id)).flatMap((d) =>
+  const withheld = (await getWithheld(db, userId, language, problem)).flatMap((d) =>
     (d.marks ?? []).flatMap((m) => (m.withheld ? [{ file: m.file ?? '', line: m.line ?? 0, reason: m.reason ?? '', feedback: m.withheld }] : [])),
   )
   return { key: await openReviewKey(content, problem, locale), withheld }

@@ -175,6 +175,7 @@ func TestCheckRefsRules(t *testing.T) {
 			p.Type, p.Quiz, p.Card = "card", nil, &content.CardSpec{}
 		}, "quiz.maps.001 E_SCHEMA"},
 		{"bad status", func(c *content.Catalog) { prob(c, "quiz.maps.001").Status = "draft" }, "quiz.maps.001 E_SCHEMA"},
+		{"revision 1", func(c *content.Catalog) { prob(c, "quiz.maps.001").Revision = 1 }, "quiz.maps.001 E_SCHEMA"},
 		{"review pitfalls differ from issues", func(c *content.Catalog) {
 			prob(c, "review.nil-map-write.001").Pitfalls = []string{"goroutine-leak"}
 		}, "review.nil-map-write.001 E_SCHEMA"},

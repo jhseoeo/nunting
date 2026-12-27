@@ -7,7 +7,7 @@ import type { Db } from '../db/client.ts'
 import type { LanguageId } from '../languages.ts'
 import { attempt, roundExtras, roundProgress, skill } from '../db/schema.ts'
 import type { AttemptResult } from '../progress/repo.ts'
-import { isFirstAnswer, stepOutcome, type AnswerDetail, type AttemptRow, type StepOutcome } from '../progress/results.ts'
+import { answersNow, isFirstAnswer, stepOutcome, type AnswerDetail, type AttemptRow, type StepOutcome } from '../progress/results.ts'
 import { applyOutcome, MASTERY, outcomesFor, type SkillEvent, type SkillKind, type SkillState } from './rules.ts'
 import { nextReviewAt, pickExtras, pickReview } from './schedule.ts'
 
@@ -58,13 +58,13 @@ export async function revealAnswer(db: Db, userId: string, language: LanguageId,
 }
 
 // 이 문제에 낸 답의 기록 (오래된 것부터). 숨긴 피드백이 들어 있으니 답을 연 뒤에만 부른다.
-export async function getWithheld(db: Db, userId: string, language: LanguageId, problemId: string): Promise<AnswerDetail[]> {
+export async function getWithheld(db: Db, userId: string, language: LanguageId, problem: { id: string; revision?: number }): Promise<AnswerDetail[]> {
   const rows = await db
     .select({ detail: attempt.detail })
     .from(attempt)
-    .where(and(eq(attempt.userId, userId), eq(attempt.language, language), eq(attempt.problemId, problemId)))
+    .where(and(eq(attempt.userId, userId), eq(attempt.language, language), eq(attempt.problemId, problem.id)))
     .orderBy(asc(attempt.id))
-  return rows.flatMap((r) => (r.detail ? [r.detail as AnswerDetail] : []))
+  return answersNow(problem, rows as { detail: AnswerDetail | null }[]).flatMap((r) => r.detail ?? [])
 }
 
 export async function recordAndLearn(
@@ -77,7 +77,8 @@ export async function recordAndLearn(
   now = new Date(),
 ): Promise<SkillEvent[]> {
   const outcomes = a.retry ? [] : outcomesFor(problem, a.result, a.keyResults)
-  const detail = a.retry ? { ...a.detail, retry: true } : (a.detail ?? null)
+  const noted = a.retry ? { ...a.detail, retry: true } : (a.detail ?? null)
+  const detail = problem.revision ? { ...noted, revision: problem.revision } : noted
   return db.transaction(async (tx) => {
     // 사용자마다 한 번에 하나씩. 아직 없는 skill 행은 FOR UPDATE로 잠글 수 없어서, 탭 두 개에서 동시에 처음 기록하면
     // 한쪽 갱신이 사라질 수 있다.
@@ -248,7 +249,7 @@ export function outcomesOf(content: ContentBundle, attempts: Map<string, Attempt
   for (const [id, of] of attempts) {
     const p = Object.hasOwn(content.problems, id) ? content.problems[id] : undefined
     if (!p) continue
-    const o = stepOutcome(of, p.type === 'review' ? p.review.issues.length : p.type === 'brief' ? p.brief.conditions.length : 0)
+    const o = stepOutcome(answersNow(p, of), p.type === 'review' ? p.review.issues.length : p.type === 'brief' ? p.brief.conditions.length : 0)
     if (o) outcomes[id] = isClean(p) ? { ...o, clean: true } : o
   }
   return outcomes

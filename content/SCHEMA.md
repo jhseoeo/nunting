@@ -113,6 +113,8 @@ content/go/
 - `concepts`, `pitfalls`, `prereqs`는 항상 배열이다. 비어 있으면 `[]`이고 `null`은 쓰지 않는다.
 - `pitfalls`: 관련 함정 id. review 문제는 `review.issues`가, brief 문제는 `brief.conditions`가 가리키는 함정 집합과 정확히 같아야 한다.
 - `prompt`: 지문 또는 카드 본문 (Markdown, `Text`).
+- `revision`: 같은 id로 코드, 어긋난 곳, 보기를 바꿀 때마다 올리는 번호. 처음 낸 문제에는 없고(1로 본다) 처음 바꾸면 `2`다.
+  답을 낼 때 그때의 번호를 함께 저장하고, 번호가 다른 옛 답은 화면에 되살리지 않는다. 진도와 복습 날짜는 그대로다. 글만 다듬을 때는 올리지 않는다.
 - `generated`: 생성 출처 (`model`, `at` — RFC 3339). 사람이 쓴 문제에는 없다.
 - `card` / `quiz` / `write` / `review` / `brief` 중 `type`과 같은 이름의 spec이 정확히 하나만 있어야 한다.
 

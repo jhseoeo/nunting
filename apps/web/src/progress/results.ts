@@ -14,6 +14,13 @@ export type AnswerDetail = {
   lines?: string[]
   conditions?: { verdict: string; line?: number | null; feedback?: string; withheld?: string }[]
   picked?: number
+  revision?: number // 답한 문제의 판 (mastery/repo.ts가 쓴다). 없으면 1
+}
+
+// 지금 화면에 되살릴 답. 문제를 같은 id로 바꾸면 옛 답의 줄 번호와 판정은 새 코드와 맞지 않아서 뺀다.
+// 진도와 복습 날짜는 round_progress와 skill에 따로 있어 그대로다.
+export function answersNow<T extends { detail: AnswerDetail | null }>(problem: { revision?: number }, rows: T[]): T[] {
+  return rows.filter((r) => (r.detail?.revision ?? 1) === (problem.revision ?? 1))
 }
 
 // AI가 채점하지 못한 답은 첫 답으로 치지 않는다. 줄 위치만으로 틀렸다고 알려 준 답은 첫 답이다.

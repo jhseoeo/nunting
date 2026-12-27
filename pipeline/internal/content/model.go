@@ -48,8 +48,9 @@ type Provenance struct {
 
 type Problem struct {
 	ID        string      `json:"id"`
-	Type      string      `json:"type"`   // "card" | "quiz" | "write" | "review" | "brief"
-	Status    string      `json:"status"` // "candidate" | "approved"
+	Type      string      `json:"type"`               // "card" | "quiz" | "write" | "review" | "brief"
+	Status    string      `json:"status"`             // "candidate" | "approved"
+	Revision  int         `json:"revision,omitempty"` // 2, 3, ... after the code or the issues changed under the same id
 	Concepts  []string    `json:"concepts"`
 	Pitfalls  []string    `json:"pitfalls"` // for review: the pitfall set of issues; for brief: of conditions
 	Prereqs   []string    `json:"prereqs"`  // prerequisite concept ids

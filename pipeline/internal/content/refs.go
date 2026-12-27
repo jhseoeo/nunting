@@ -135,6 +135,9 @@ func checkProblem(p *Problem, concepts, pitfalls map[string]bool, add func(where
 	if p.Status != "candidate" && p.Status != "approved" {
 		add(p.ID, "E_SCHEMA", "status %q not candidate|approved", p.Status)
 	}
+	if p.Revision < 0 || p.Revision == 1 {
+		add(p.ID, "E_SCHEMA", "revision %d: leave it out for the first version, then 2, 3, ...", p.Revision)
+	}
 	for _, id := range p.Concepts {
 		if !concepts[id] {
 			add(p.ID, "E_REF", "unknown concept %q", id)

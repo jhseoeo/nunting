@@ -7,7 +7,7 @@ import { problemLabel } from '@/content/label'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
 import { openedNames, savedAnswer } from '@/learn/savedAnswer'
-import { getReviewAttempts, getSkills, openReview } from '@/mastery/repo'
+import { getReviewAttempts, getSkills, openReview, outcomesOf } from '@/mastery/repo'
 import type { AnswerDetail, AttemptRow } from '@/progress/results'
 import { fakeGrader } from '@/review/fake'
 import { gradeReviewForUser, revealReviewForUser } from '@/review/service'
@@ -81,6 +81,31 @@ test('records from before feedback was kept still read as they did', async () =>
   const old = (m: object) => row('review', 'wrong', { mode: 'ai', revealed: true, marks: [{ verdict: 'wrong', issue: 0, file: 'main.go', line: 18, reason: 'x', ...m }] })
   expect(await savedAnswer(content, problem, [old({ feedback: '' })], 'ko')).toMatchObject({ first: [{ graded: { feedback: '' } }] })
   expect(await savedAnswer(content, problem, [old({})], 'ko')).toMatchObject({ first: [{ reason: 'x', graded: { verdict: 'wrong' } }], key: [{}] })
+})
+
+// 같은 id로 문제를 바꾸면 revision을 올린다. 옛 답의 줄 번호는 새 코드와 맞지 않아서 안 푼 것처럼 보여 주고, 기록과 복습 날짜는 둔다.
+test('answers to an earlier version of a problem are not shown, and nothing is lost', async () => {
+  const attempts = async () => getReviewAttempts(db, 'u1', 'go')
+  const changed = { ...content, problems: { ...content.problems, [REVIEW]: { ...content.problems[REVIEW]!, revision: 2 } } } as ContentBundle
+  const now2 = async () => savedAnswer(changed, changed.problems[REVIEW]!, (await attempts()).get(REVIEW) ?? [], 'ko')
+  const again = (reason: string) => gradeReviewForUser({ ...deps(), content: changed, grader: fakeGrader }, 'u1', { problemId: REVIEW, marks: [{ file: 'main.go', line: 18, reason }] }, 'ko')
+  await review('[wrong][quiet] old')
+  await revealReviewForUser(deps(), 'u1', REVIEW, 'ko')
+  const skills = await getSkills(db, 'u1', 'go')
+
+  expect(await saved(REVIEW)).toMatchObject({ first: [{ reason: '[wrong][quiet] old' }], key: [{}] })
+  expect(outcomesOf(content, await attempts())).toHaveProperty([REVIEW])
+  expect(await now2()).toBeUndefined()
+  expect(outcomesOf(changed, await attempts())).toEqual({})
+  expect((await attempts()).get(REVIEW)).toHaveLength(1)
+  expect(await getSkills(db, 'u1', 'go')).toEqual(skills)
+
+  // 새 코드에 낸 답은 되살린다. 옛 답에서 숨긴 피드백은 섞지 않는다.
+  await again('[ok] new')
+  expect(await now2()).toMatchObject({ first: [{ reason: '[ok] new', graded: { verdict: 'correct' } }] })
+  expect(outcomesOf(changed, await attempts())).toMatchObject({ [REVIEW]: { result: 'correct', settled: true } })
+  expect((await revealReviewForUser({ ...deps(), content: changed }, 'u1', REVIEW, 'ko')).withheld).toEqual([])
+  expect(await getSkills(db, 'u1', 'go')).toEqual(skills) // 하루가 지나기 전에 다시 낸 답은 전처럼 복습 날짜를 바꾸지 않는다
 })
 
 test('a quiz keeps the picked choice; older rows only know it when it was right', async () => {
