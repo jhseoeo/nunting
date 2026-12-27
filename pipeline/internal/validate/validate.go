@@ -95,7 +95,41 @@ func ValidateProblem(ctx context.Context, env Env, p *content.Problem) Result {
 	default:
 		r.Findings = schema(p, "unknown problem type %q", p.Type)
 	}
+	r.Findings = append(r.Findings, checkHints(env, p)...)
 	return r
+}
+
+// checkHints requires every hint to be on a line of the code the learner reads.
+func checkHints(env Env, p *content.Problem) []Finding {
+	if len(p.Hints) == 0 {
+		return nil
+	}
+	dir := map[string]string{"card": "example", "quiz": "code", "review": "code"}[p.Type]
+	if dir == "" {
+		return schema(p, "hints: a %s problem has no line to put them on", p.Type)
+	}
+	files, err := gotool.ReadDir(filepath.Join(p.Dir, dir), env.lang().ext())
+	if err != nil || len(files) == 0 {
+		return nil // the type's own checks report it
+	}
+	var fs []Finding
+	seen := map[string]bool{}
+	for i, h := range p.Hints {
+		name := h.File
+		if name == "" {
+			name = sortedKeys(files)[0]
+		}
+		src, ok := files[name]
+		if n := lineCount(src); !ok || h.Line < 1 || h.Line > n {
+			fs = append(fs, Finding{p.ID, "E_LINES_RANGE", fmt.Sprintf("hints[%d]: line %d outside 1..%d of %s/%s", i, h.Line, n, dir, name)})
+		}
+		key := fmt.Sprintf("%s:%d", name, h.Line)
+		if seen[key] {
+			fs = append(fs, schema(p, "hints[%d]: %s already has a hint", i, key)...)
+		}
+		seen[key] = true
+	}
+	return fs
 }
 
 func schema(p *content.Problem, format string, args ...any) []Finding {

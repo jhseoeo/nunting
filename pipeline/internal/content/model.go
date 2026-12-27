@@ -55,6 +55,7 @@ type Problem struct {
 	Pitfalls  []string    `json:"pitfalls"` // for review: the pitfall set of issues; for brief: of conditions
 	Prereqs   []string    `json:"prereqs"`  // prerequisite concept ids
 	Prompt    Text        `json:"prompt"`   // passage or card body (Markdown)
+	Hints     []Hint      `json:"hints,omitempty"`
 	Generated *Provenance `json:"generated,omitempty"`
 	Card      *CardSpec   `json:"card,omitempty"`
 	Quiz      *QuizSpec   `json:"quiz,omitempty"`
@@ -64,10 +65,21 @@ type Problem struct {
 	Dir       string      `json:"-"` // filled on load
 }
 
+// Hint explains the syntax of one line, for a learner who asks. File is the
+// first file of the code the learner reads when empty.
+type Hint struct {
+	File string `json:"file,omitempty"`
+	Line int    `json:"line"`
+	Text Text   `json:"text"`
+}
+
 // CardSpec: running example/main.go must print ExpectedOutput exactly,
-// final newline included.
+// final newline included. With Choices the learner predicts the output first and
+// Prompt is shown after the pick; Choices and Answer follow the rules of QuizSpec.
 type CardSpec struct {
-	ExpectedOutput string `json:"expectedOutput"`
+	ExpectedOutput string   `json:"expectedOutput"`
+	Choices        []string `json:"choices,omitempty"`
+	Answer         *int     `json:"answer,omitempty"`
 }
 
 // QuizSpec: running code/main.go must print Choices[Answer], compared after
@@ -125,6 +137,9 @@ type SummarySpec struct {
 // GradingNote says which half fixes are still wrong. Only the grading model
 // reads it, appended to Explanation as further paragraphs; learners never see it.
 //
+// Shown replaces Explanation on the learner's screen; the grading model still
+// reads Explanation.
+//
 // Trace is a situation to follow through the code, shown to a learner whose
 // wrong instruction got feedback that told the answer and so was withheld. It
 // asks what happens and does not say it.
@@ -135,6 +150,7 @@ type Issue struct {
 	Lines       [2]int     `json:"lines"`               // [start, end], 1-based, inclusive
 	AlsoLines   []AlsoLine `json:"alsoLines,omitempty"` // lines outside Lines where the right instruction also fits
 	Explanation Text       `json:"explanation"`
+	Shown       *Text      `json:"shown,omitempty"`
 	GradingNote *Text      `json:"gradingNote,omitempty"`
 	Instruction Text       `json:"instruction"` // what a good instruction to the AI must contain (grading rubric)
 	Example     *Example   `json:"example,omitempty"`

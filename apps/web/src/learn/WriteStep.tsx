@@ -1,38 +1,21 @@
 'use client'
 
-import { go } from '@codemirror/lang-go'
+import { useSyntax } from '@/code/editorSyntax'
 import { editorHighlight } from '@/code/editorTheme'
 import type { RunOutcome, SourceFile, TestOutcome } from '@prolang/runner'
-import CodeMirror, { type Extension } from '@uiw/react-codemirror'
+import CodeMirror from '@uiw/react-codemirror'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import type { ProblemView } from '@/content/views'
-import type { LanguageId } from '@/languages'
 import { Markdown } from '@/markdown/Markdown'
 import { recordAttemptAction } from '@/progress/actions'
 import { useCombo } from './combo'
+import { useRunKey } from '@/runner/useRunKey'
 import { ShownPanel, type Shown } from './OutcomePanel'
 import { PrepareStatus } from '@/runner/PrepareStatus'
 import { useRunner } from '@/runner/RunnerProvider'
 import { useLanguage } from './LanguageProvider'
 import { Workspace } from './Workspace'
-
-const GO = go()
-
-// 편집기의 문법. Go 말고는 압축해 30KB쯤씩이라 그 언어를 여는 사람만 받는다. 오기 전에는 색 없이 쓸 수 있다.
-const GRAMMARS: Partial<Record<LanguageId, () => Promise<Extension>>> = {
-  typescript: () => import('@codemirror/lang-javascript').then((m) => m.javascript({ typescript: true })),
-  python: () => import('@codemirror/lang-python').then((m) => m.python()),
-}
-
-function useSyntax(language: LanguageId): Extension {
-  const [loaded, setLoaded] = useState<Extension>([])
-  const load = GRAMMARS[language]
-  useEffect(() => {
-    load?.().then(setLoaded, (e: unknown) => console.warn('editor grammar not loaded', e))
-  }, [load])
-  return load ? loaded : GO
-}
 
 // 쓰기 문제: 브라우저에서 실행하고 숨긴 테스트로 채점한다 (설계 3.4, 4.3).
 export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write' }> }) {
@@ -87,11 +70,14 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
     }
   }
 
+  const root = useRef<HTMLDivElement>(null)
+  useRunKey(root, () => void (busyRef.current || start(() => runner.run(files))))
+
   const file = files[active] ?? files[0]
   return (
     <Workspace
       code={
-        <div translate="no" className="overflow-hidden rounded-md border border-rule bg-screen">
+        <div ref={root} translate="no" className="overflow-hidden rounded-md border border-rule bg-screen">
           {/* 파일이 하나면 읽기 화면의 코드 패널과 같은 파일 이름 줄, 여럿일 때만 탭 */}
           {files.length === 1 ? (
             <p className="border-b border-rule px-3 py-1 font-mono text-code-sm text-graphite">{files[0]!.name}</p>

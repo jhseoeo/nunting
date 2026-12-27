@@ -13,6 +13,9 @@ type NamedText struct {
 // "quiz.explanation", "write.explanation", "review.issues[0].instruction", "brief.conditions[0].text".
 func ProblemTexts(p *Problem) []NamedText {
 	out := []NamedText{{"prompt", &p.Prompt}}
+	for i := range p.Hints {
+		out = append(out, NamedText{fmt.Sprintf("hints[%d].text", i), &p.Hints[i].Text})
+	}
 	if p.Quiz != nil {
 		out = append(out, NamedText{"quiz.explanation", &p.Quiz.Explanation})
 	}
@@ -30,6 +33,9 @@ func ProblemTexts(p *Problem) []NamedText {
 			out = append(out,
 				NamedText{fmt.Sprintf("review.issues[%d].explanation", i), &r.Issues[i].Explanation},
 				NamedText{fmt.Sprintf("review.issues[%d].instruction", i), &r.Issues[i].Instruction})
+			if s := r.Issues[i].Shown; s != nil {
+				out = append(out, NamedText{fmt.Sprintf("review.issues[%d].shown", i), s})
+			}
 			if note := r.Issues[i].GradingNote; note != nil {
 				out = append(out, NamedText{fmt.Sprintf("review.issues[%d].gradingNote", i), note})
 			}

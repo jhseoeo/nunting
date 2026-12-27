@@ -1,8 +1,6 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
 import { Fragment, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
-import { InlineMarkdown } from '@/markdown/Markdown'
 import type { CodeFileView, HighlightedLine } from './highlight'
 
 const TAB = 4 // 탭 폭. 써 보기 편집기와 같다
@@ -17,7 +15,6 @@ export type LineState = 'none' | 'selected' | 'correct' | 'partial' | 'wrong' | 
 // 4칸 들여쓰기에는 없는 깊이라 Python에서도 새 블록으로 읽히지 않는다. 탭을 쓰는 Go는 여덟 칸이다(탭 폭의 배수가 아니면 탭 자리가 밀린다).
 // onSide가 있으면(변경 리뷰) 줄이 Tab 한 번에 하나로 묶인다: ↑↓로 줄을 옮기고 ←→로 onSide를 부른다. 파일이 여럿이라 줄마다 Tab을 누를 수 없다.
 // file.change가 있으면 새 줄에 +와 세로줄을, 없어진 줄에 −를 붙인다. 없어진 줄은 번호가 없고 누를 수 없다. 이름은 탭에 있어 적지 않는다.
-// file.hints가 있는 줄에는 끝에 ?가 붙는다. 눌러야 문법 설명이 그 줄 밑에 나온다. 줄 버튼과 따로라 표시가 생기지 않는다. 판정 글자가 붙은 줄에는 두지 않는다.
 // 코드는 자동 번역에서 뺀다 (translate="no").
 export function CodeView({
   file,
@@ -27,6 +24,7 @@ export function CodeView({
   onSide,
   after,
   wrap = false,
+  bare = false,
   ref,
 }: {
   file: CodeFileView
@@ -36,11 +34,10 @@ export function CodeView({
   onSide?: (step: 1 | -1) => void
   after?: (line: number) => ReactNode
   wrap?: boolean
+  bare?: boolean // 테두리와 파일 이름 없이 줄만 (편집기가 뜨기 전의 자리, LiveCode)
   ref?: Ref<HTMLElement>
 }) {
   const { change } = file
-  const t = useTranslations('common')
-  const [hint, setHint] = useState<number | null>(null) // 펼친 문법 설명의 줄
   const [current, setCurrent] = useState(1) // onSide가 있을 때 Tab으로 들어가는 줄
   const codeClass = `pr-4 ${wrap ? 'min-w-0 flex-1 whitespace-pre-wrap wrap-anywhere' : 'whitespace-pre'}`
   const hangBy = file.name.endsWith('.go') ? 2 * TAB : 6
@@ -71,11 +68,11 @@ export function CodeView({
   return (
     <figure
       ref={ref}
-      data-testid="code-view"
+      data-testid={bare ? undefined : 'code-view'}
       translate="no"
-      className="min-w-0 overflow-hidden rounded-lg border border-rule bg-surface"
+      className={bare ? 'min-w-0' : 'min-w-0 overflow-hidden rounded-lg border border-rule bg-surface'}
     >
-      {!change && <figcaption className="border-b border-rule px-3 py-1 font-mono text-code-sm text-graphite">{file.name}</figcaption>}
+      {!change && !bare && <figcaption className="border-b border-rule px-3 py-1 font-mono text-code-sm text-graphite">{file.name}</figcaption>}
       <div style={{ tabSize: TAB }} className={`py-2 font-mono text-[14px] leading-[1.75] ${wrap ? '' : 'overflow-x-auto'}`}>
         {file.lines.map((line, i) => {
           const n = i + 1
@@ -119,25 +116,10 @@ export function CodeView({
               {content}
             </div>
           )
-          const help = file.hints?.find((h) => h.line === n)
           return (
             <Fragment key={n}>
               {removed(n)}
-              {help && !note ? (
-                <div className="relative">
-                  {row}
-                  <button type="button" data-hint-line={n} aria-expanded={hint === n} aria-label={t('hint', { line: n })} title={t('hint', { line: n })} onClick={() => setHint(hint === n ? null : n)} className="code-hint">
-                    ?
-                  </button>
-                </div>
-              ) : (
-                row
-              )}
-              {help && hint === n && (
-                <p data-hint-text className="py-1 pr-12 pl-10 font-sans text-sm text-graphite">
-                  <InlineMarkdown source={help.text} />
-                </p>
-              )}
+              {row}
               {extra && (
                 <div data-rail-item={n} className="space-y-2 border-y border-rule bg-surface py-3 pr-4 pl-10 font-sans text-[15px] leading-normal">
                   {extra}

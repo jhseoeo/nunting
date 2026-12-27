@@ -9,7 +9,6 @@
     },
     "localeSwitcher": "Language",
     "skipToMain": "Skip to main content",
-    "hint": "Explain the syntax on line {line}",
     "logout": "Log out",
     "dex": "Field guide"
   },
@@ -122,6 +121,21 @@
     "exitCode": "Exit code {code}",
     "rawOutput": "Program output"
   },
+  "live": {
+    "run": "Run",
+    "stop": "Stop",
+    "reset": "Back to the original",
+    "runKey": "⌘/Ctrl + Enter",
+    "running": "Running…",
+    "output": "Output",
+    "original": "original",
+    "outputEdited": "Output of your edited code",
+    "outputOriginal": "Output of the original code",
+    "testsEdited": "Results for your edited code",
+    "editor": "{file} code editor. Press Esc to move to the Run button.",
+    "mark": "Write an instruction for line {line}",
+    "hint": "Explain the syntax on line {line}"
+  },
   "runner": {
     "preparing": "Downloading the {language} environment {percent}%",
     "retry": "Try again",
@@ -185,9 +199,10 @@
       "missed": "Missed"
     },
     "modelInstruction": "Tell the AI something like",
-    "railEmpty": "Click a line that is off to open a box for your instruction to the AI right under it.",
+    "railEmpty": "Click the number of a line that is off to write your instruction to the AI.",
     "railLocked": "Answer <link>{question}</link> on the right first, then you can mark lines.",
     "instructionLabel": "Line {line} instruction",
+    "instructionLabelEdited": "Original line {line} instruction",
     "revealError": "Could not load the answer. Please press it again.",
     "rewrite": {
       "submit": "Submit again",

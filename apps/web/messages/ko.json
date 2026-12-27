@@ -9,7 +9,6 @@
     },
     "localeSwitcher": "화면 언어",
     "skipToMain": "본문으로 건너뛰기",
-    "hint": "{line}번 줄 문법 보기",
     "logout": "로그아웃",
     "dex": "도감"
   },
@@ -104,7 +103,7 @@
     "run": "실행",
     "grade": "채점",
     "stop": "중지",
-    "reset": "코드 초기화",
+    "reset": "처음 코드로",
     "showExplanation": "해설 보기",
     "hideExplanation": "해설 닫기",
     "running": "실행 중…",
@@ -121,6 +120,21 @@
     "stderr": "표준 오류",
     "exitCode": "종료 코드 {code}",
     "rawOutput": "실행 출력"
+  },
+  "live": {
+    "run": "실행",
+    "stop": "중지",
+    "reset": "처음 코드로",
+    "runKey": "⌘/Ctrl + Enter",
+    "running": "실행 중…",
+    "output": "실행 결과",
+    "original": "처음 코드",
+    "outputEdited": "고친 코드 실행 결과",
+    "outputOriginal": "처음 코드 실행 결과",
+    "testsEdited": "고친 코드로 돌린 결과",
+    "editor": "{file} 코드 편집기. Esc를 누르면 실행 버튼으로 나가요.",
+    "mark": "{line}번 줄에 지시 달기",
+    "hint": "{line}번 줄 문법 보기"
   },
   "runner": {
     "preparing": "{language} 실행 환경을 받는 중 {percent}%",
@@ -185,9 +199,10 @@
       "missed": "놓침"
     },
     "modelInstruction": "AI에게는 이렇게 말하면 돼요.",
-    "railEmpty": "어긋난 줄을 누르면 그 줄 밑에 AI에게 보낼 지시 칸이 열려요.",
+    "railEmpty": "어긋난 줄의 번호를 누르면 AI에게 보낼 지시 칸이 열려요.",
     "railLocked": "오른쪽 질문 <link>{question}</link>에 먼저 답하면 줄을 누를 수 있어요.",
     "instructionLabel": "{line}번 줄 지시",
+    "instructionLabelEdited": "처음 코드 {line}번 줄 지시",
     "revealError": "답을 불러오지 못했어요. 다시 눌러 주세요.",
     "rewrite": {
       "submit": "다시 제출",

@@ -175,6 +175,12 @@
     color: var(--c-graphite);
     cursor: not-allowed;
   }
+  /* 코드 패널 머리에 얹는 작은 버튼 */
+  .btn-sm {
+    min-height: 1.75rem;
+    padding: 0.125rem 0.625rem;
+    font-size: 13px;
+  }
   .btn-primary {
     border-color: var(--c-highlighter);
     background: var(--c-highlighter);
@@ -283,14 +289,10 @@
     }
   }
   /* 줄 끝 글자: 잡았다 도장, 놓친 곳 */
-  /* 문법 설명을 여는 ?. 줄 오른쪽 끝에 겹쳐 둔다 */
+  /* 문법 설명을 여는 ? */
   .code-hint {
-    position: absolute;
-    top: 50%;
-    right: 0.75rem;
     width: 1.375rem;
     height: 1.375rem;
-    transform: translateY(-50%);
     border: 1px solid var(--c-rule);
     border-radius: 4px;
     background: var(--c-surface);
@@ -549,6 +551,78 @@
     font-family: var(--font-mono) !important;
     font-size: 14px;
     line-height: 1.75 !important;
+  }
+}
+
+@layer components {
+  /* 바로 고치는 코드 (LiveCode). 읽기 화면(CodeView)과 글꼴, 줄 높이, 번호 자리가 같다 */
+  .cm-live .cm-editor {
+    background: transparent;
+  }
+  .cm-live .cm-editor.cm-focused {
+    outline: none;
+  }
+  .cm-live .cm-scroller {
+    font-family: var(--font-mono) !important;
+    font-size: 14px;
+    line-height: 1.75 !important;
+  }
+  .cm-live .cm-content {
+    padding: 0.5rem 0;
+    color: var(--c-ink);
+    caret-color: var(--c-highlighter);
+  }
+  .cm-live .cm-line {
+    padding: 0 1rem 0 0 !important;
+  }
+  .cm-live .cm-line ::selection,
+  .cm-live .cm-line::selection {
+    background: var(--c-highlighter-tint);
+  }
+  .cm-live .cm-gutters {
+    border: 0 !important;
+    background: transparent !important;
+    color: var(--c-graphite) !important;
+  }
+  .cm-live .cm-gutterElement {
+    display: flex;
+    width: 2.5rem;
+  }
+  .live-number {
+    width: 100%;
+    height: 1.75em;
+    padding-right: 0.75rem;
+    font: inherit;
+    text-align: right;
+    user-select: none;
+  }
+  button.live-number {
+    color: var(--c-ink);
+    cursor: pointer;
+  }
+  button.live-number:hover,
+  button.live-number[aria-pressed="true"] {
+    background: var(--c-highlighter);
+    color: var(--c-on-highlighter);
+  }
+  button.live-number:focus-visible {
+    outline-offset: -2px;
+  }
+  .live-end {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: flex;
+    height: 1.75em;
+    align-items: center;
+    font-size: 14px;
+  }
+  .live-end > .code-hint {
+    margin-right: 0.75rem;
+  }
+  .live-block {
+    white-space: normal;
+    cursor: default;
   }
 }
 

@@ -17,33 +17,9 @@ func validateQuiz(ctx context.Context, env Env, p *content.Problem) []Finding {
 		return fs
 	}
 	q := p.Quiz
-	schemaBad := false
-	if n := len(q.Choices); n < 2 || n > 6 {
-		fs = append(fs, schema(p, "quiz has %d choices, want 2..6", n)...)
-		schemaBad = true
-	}
-	seen := map[string]int{}
-	for i, c := range q.Choices {
-		switch {
-		case c == "":
-			fs = append(fs, schema(p, "choice %d is empty", i)...)
-			schemaBad = true
-		case strings.HasSuffix(c, "\n"):
-			fs = append(fs, schema(p, "choice %d ends in a newline; store choices without the final newline", i)...)
-			schemaBad = true
-		}
-		key := trimOutput(c)
-		if j, dup := seen[key]; dup {
-			fs = append(fs, schema(p, "choices %d and %d are identical: %q", j, i, key)...)
-			schemaBad = true
-		}
-		seen[key] = i
-	}
-	if q.Answer < 0 || q.Answer >= len(q.Choices) {
-		fs = append(fs, schema(p, "answer index %d out of range for %d choices", q.Answer, len(q.Choices))...)
-		schemaBad = true
-	}
-	if schemaBad || rejected(fs) {
+	cs, seen := checkChoices(p, q.Choices, q.Answer)
+	fs = append(fs, cs...)
+	if rejected(fs) {
 		return fs
 	}
 	out, f := runMain(ctx, env, p, "code", files)
@@ -58,6 +34,32 @@ func validateQuiz(ctx context.Context, env Env, p *content.Problem) []Finding {
 		fs = append(fs, Finding{p.ID, "E_OUTPUT_MISMATCH", msg})
 	}
 	return fs
+}
+
+// checkChoices checks the choices of an output question. seen maps each choice to
+// its index.
+func checkChoices(p *content.Problem, choices []string, answer int) (fs []Finding, seen map[string]int) {
+	if n := len(choices); n < 2 || n > 6 {
+		fs = append(fs, schema(p, "%s has %d choices, want 2..6", p.Type, n)...)
+	}
+	seen = map[string]int{}
+	for i, c := range choices {
+		switch {
+		case c == "":
+			fs = append(fs, schema(p, "choice %d is empty", i)...)
+		case strings.HasSuffix(c, "\n"):
+			fs = append(fs, schema(p, "choice %d ends in a newline; store choices without the final newline", i)...)
+		}
+		key := trimOutput(c)
+		if j, dup := seen[key]; dup {
+			fs = append(fs, schema(p, "choices %d and %d are identical: %q", j, i, key)...)
+		}
+		seen[key] = i
+	}
+	if answer < 0 || answer >= len(choices) {
+		fs = append(fs, schema(p, "answer index %d out of range for %d choices", answer, len(choices))...)
+	}
+	return fs, seen
 }
 
 // trimOutput drops trailing newlines: quiz choices are compared and shown

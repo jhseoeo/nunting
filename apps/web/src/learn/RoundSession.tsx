@@ -63,13 +63,9 @@ export function RoundSession({
     (id: string, p: { result?: ComboResult } & StepProgress) => setResults((m) => ({ ...m, [id]: { ...m[id], ...p } })),
     [],
   )
-  // 선택 문제는 열었을 때만 실행기를 받는다. 안 푸는 사람이 툴체인을 내려받지 않게 한다.
-  const hasWrite = steps.some((s) => s.type === 'write') || index > steps.length
 
-  // 설계 4.3: 학습자가 카드를 읽는 동안 실행기를 미리 받는다.
-  useEffect(() => {
-    if (hasWrite) prepare()
-  }, [hasWrite, prepare])
+  // 설계 4.3: 학습자가 첫 화면을 읽는 동안 실행기를 미리 받는다. 어느 화면에서나 코드를 돌릴 수 있다.
+  useEffect(() => prepare(), [prepare])
 
   // 진도 저장 (웹 앱 2). 실패해도 학습은 막지 않는다.
   function save(to: number) {

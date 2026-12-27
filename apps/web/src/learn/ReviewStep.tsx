@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { CodeView, type LineState } from '@/code/CodeView'
 import type { CodeFileView } from '@/code/highlight'
+import { LiveCode } from '@/code/LiveCode'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { gradeReview, revealReview } from '@/review/actions'
@@ -54,8 +55,10 @@ function ReviewFile({
 }
 
 // onOpen이 있으면(변경 리뷰) 눌러서 그 파일의 그 줄로 간다.
-function Lines({ file, lines: [from, to], onOpen }: { file: string; lines: [number, number]; onOpen?: (file: string, line: number) => void }) {
-  const text = `${file}:${from === to ? from : `${from}-${to}`}`
+// edited: 왼쪽 코드를 고쳐 놓았으면 줄 번호가 처음 코드의 것이라고 적는다.
+function Lines({ file, lines: [from, to], onOpen, edited = false }: { file: string; lines: [number, number]; onOpen?: (file: string, line: number) => void; edited?: boolean }) {
+  const t = useTranslations('live')
+  const text = `${edited ? `${t('original')} ` : ''}${file}:${from === to ? from : `${from}-${to}`}`
   const look = 'font-mono text-sm font-normal text-graphite'
   if (!onOpen) return <span className={look}>{text}</span>
   return (
@@ -99,6 +102,7 @@ export function ReviewStep({
   const [summaryPick, setSummaryPick] = useState<number | null>(null)
   const { report, update } = useCombo()
   const tests = useVisibleTests(view.files, view.tests)
+  const [edited, setEdited] = useState<string | null>(null) // 왼쪽에서 고친 코드. 채점에는 쓰지 않는다: 지시는 받은 코드의 줄에 단다
   const testCode = useVisibleTestCode(view.testCode)
   const clean = result?.clean ?? null // 고칠 것 없는 코드의 해설
   const over = key !== null || clean !== null // 답이 열려서 더 낼 수 없다
@@ -168,8 +172,17 @@ export function ReviewStep({
     // 줄이 맞은 표시는 지우지 않고 지시 칸으로 옮긴다.
     if (i >= 0 && !removable(marks[i]!)) document.getElementById(inputId(marks[i]!))?.focus()
     else if (i >= 0) setMarks((ms) => ms.filter((_, j) => j !== i))
-    else if (marks.length < MAX_MARKS) setMarks((ms) => [...ms, { file, line, reason: '' }])
+    else if (marks.length < MAX_MARKS) {
+      setMarks((ms) => [...ms, { file, line, reason: '' }])
+      setOpened(`${view.id}-${file}-${line}`)
+    }
   }
+
+  // 번호를 누르면 열린 지시 칸에 바로 쓸 수 있게 한다.
+  const [opened, setOpened] = useState<string | null>(null)
+  useEffect(() => {
+    if (opened) document.getElementById(opened)?.focus()
+  }, [opened])
 
   const removable = (m: WorkMark) => !over && (!m.graded || (m.graded.verdict === 'wrong' && m.graded.issue === undefined))
 
@@ -308,7 +321,7 @@ export function ReviewStep({
       <>
         <div className="flex items-center justify-between gap-2">
           <label htmlFor={id} className="min-w-0 truncate text-sm text-graphite">
-            {t('instructionLabel', { line: m.line })}
+            {t(edited === null ? 'instructionLabel' : 'instructionLabelEdited', { line: m.line })}
           </label>
           {removable(m) && (
             <button type="button" disabled={submitting} onClick={() => toggle(m.file, m.line)} className="text-sm text-graphite underline underline-offset-4 hover:text-ink">
@@ -355,6 +368,15 @@ export function ReviewStep({
   const examples = result?.examples?.filter((e) => !solved.has(e.issue)) ?? []
   const left = [...(openIssues.size > 0 ? [t('rewrite.open', { n: openIssues.size })] : []), ...(notFound > 0 ? [t('rewrite.notFound', { n: notFound })] : [])]
 
+  const items = (f: CodeFileView) => new Map(marks.flatMap((m, i) => (m.file === f.name ? [[m.line, markItem(m, i)] as const] : [])))
+  // 파일이 하나면 그 자리에서 고치고 돌린다. 지시는 줄 번호를 눌러 단다.
+  const live = (f: CodeFileView) => (
+    <div className="space-y-3">
+      {marks.length === 0 && !over && <p className="text-sm text-graphite">{unlocked ? t('railEmpty') : locked}</p>}
+      <LiveCode file={f} onEdit={setEdited} review={{ lineState: lineState(f.name), lineNote: lineNote(f.name), items: items(f), onLine: over || !unlocked ? undefined : (n) => toggle(f.name, n) }} />
+    </div>
+  )
+
   const codeFile = (f: CodeFileView) => (
     <ReviewFile
       key={f.name}
@@ -365,7 +387,7 @@ export function ReviewStep({
       // 무엇을 하는 코드인지 고르기 전에는 줄이 버튼이 아니다(눌러도 아무 일 없다).
       onLineClick={over || !unlocked ? undefined : (n) => toggle(f.name, n)}
       onSide={change ? (step) => sideFile(f.name, step) : undefined}
-      items={new Map(marks.flatMap((m, i) => (m.file === f.name ? [[m.line, markItem(m, i)] as const] : [])))}
+      items={items(f)}
     />
   )
 
@@ -376,6 +398,8 @@ export function ReviewStep({
           <ChangeFiles id={view.id} files={view.code} open={openFile} onOpen={setPicked} note={fileNote} empty={t('change.pick')}>
             {codeFile}
           </ChangeFiles>
+        ) : view.code.length === 1 ? (
+          live(view.code[0]!)
         ) : (
           view.code.map(codeFile)
         )
@@ -391,8 +415,8 @@ export function ReviewStep({
       )}
       <SummaryQuestion ref={questionRef} summary={view.summary} picked={summaryPick} open={over} change={change} onPick={pickSummary} />
       {/* 개수를 숨긴 복습은 채점하면 이 자리를 걷는다. 결과가 남은 수를 제목으로 보여 준다 */}
-      {/* 레슨에서는 질문에 답한 뒤에 나온다. 무엇을 하면 되는지는 코드 위 한 줄이 말한다 */}
-      {!(hideCounts ? result : !unlocked) && (
+      {/* 레슨에서는 질문에 답한 뒤에 나오고 답이 열리면 걷는다. 무엇을 하면 되는지는 코드 위 한 줄이 말한다 */}
+      {!(hideCounts ? result : !unlocked || over) && (
         <div className="space-y-1">
           <p data-counts={hideCounts ? 'hidden' : 'shown'} className="text-headline-md tabular-nums">
             {hideCounts
@@ -416,14 +440,14 @@ export function ReviewStep({
               {t('nothing')}
             </button>
           )}
-          <button type="button" disabled={tests.busy} onClick={tests.run} className="btn">
+          <button type="button" disabled={tests.busy} onClick={() => tests.run(edited === null ? null : [{ name: view.files[0]!.name, content: edited }])} className="btn">
             {t('runTests')}
           </button>
           <GradeAlerts failed={failed} expiredNext={expiredNext} />
         </div>
       )}
       {testCode.code}
-      <VisibleTestResults busy={tests.busy} shown={tests.shown} />
+      <VisibleTestResults busy={tests.busy} shown={tests.shown} edited={tests.edited} />
       {result && (
         <div ref={outcomeRef} data-outcome role="status" className="scroll-mt-6 space-y-4">
           {clean && (
@@ -454,7 +478,7 @@ export function ReviewStep({
             <div key={k} className="space-y-3 border-t border-rule pt-4">
               <div className="space-y-1">
                 <p className="font-semibold">
-                  {is.pitfallName} <Lines {...is} onOpen={change ? showLine : undefined} />
+                  {is.pitfallName} <Lines {...is} edited={edited !== null} onOpen={change ? showLine : undefined} />
                 </p>
                 {/* 정답 줄 밖에 적었는데 이곳을 고치는 지시로 채점받았으면, 판정이 붙은 줄과 위의 줄 번호가 왜 다른지 알려 준다. */}
                 {outside(is, k).length > 0 && (

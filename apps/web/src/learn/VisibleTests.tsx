@@ -43,12 +43,21 @@ export function useTestRun() {
 // 늘 통과한다. 통과하는데도 요청과 어긋난다는 것이 이 문제의 핵심이다. 채점·시도 기록과는 상관없다.
 export function useVisibleTests(files: SourceFile[], tests: SourceFile[]) {
   const { busy, run } = useTestRun()
-  const [shown, setShown] = useState<Shown>(null)
-  return { busy, shown, run: async () => setShown((await run(files, tests)) ?? shown) }
+  const [last, setLast] = useState<{ shown: Shown; edited: boolean }>({ shown: null, edited: false })
+  // edited: 배우는 사람이 고친 코드. 고친 것이 없으면 받은 코드로 돌린다.
+  return {
+    busy,
+    ...last,
+    run: async (edited: SourceFile[] | null) => {
+      const shown = await run(edited ?? files, tests)
+      if (shown) setLast({ shown, edited: edited !== null })
+    },
+  }
 }
 
-export function VisibleTestResults({ busy, shown }: { busy: boolean; shown: Shown }) {
+export function VisibleTestResults({ busy, shown, edited }: { busy: boolean; shown: Shown; edited: boolean }) {
   const t = useTranslations('write')
+  const live = useTranslations('live')
   const ref = useRef<HTMLDivElement>(null)
   // 버튼 아래가 화면 밖일 때가 많다. 누르면 받는 상태가 보이게 내리고, 그 자리에 나올 결과나 오류의 몫만큼 아래를 비워 둔다.
   useEffect(() => {
@@ -59,6 +68,7 @@ export function VisibleTestResults({ busy, shown }: { busy: boolean; shown: Show
       {/* 실행기 받는 상태는 학습자가 테스트를 돌릴 때만 보여 준다(회차가 미리 받는 중일 수 있다). */}
       {busy && <PrepareStatus />}
       {busy && <p className="text-sm text-graphite">{t('running')}</p>}
+      {shown && edited && <p className="text-sm text-graphite">{live('testsEdited')}</p>}
       <ShownPanel shown={shown} />
     </div>
   )
