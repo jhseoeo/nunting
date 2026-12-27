@@ -3933,6 +3933,18 @@
       ]
     },
     {
+      "name": "그림책 반쪽, 반복문 안에서 기다리기",
+      "problem": "review.finish-order.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 19,
+          "reason": "wg.Wait()를 반복문 안으로 옮겨 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
       "name": "그림책 막연",
       "problem": "review.finish-order.001",
       "marks": [
