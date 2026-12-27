@@ -1,5 +1,9 @@
-def staff_sheet(songs: list[str], encore: list[str]) -> str:
-    title = "staff only"
-    title += f": {len(encore)} encore"
-    songs = songs + encore
-    return title + "\n" + "\n".join(songs)
+def all_canceled(canceled: list[str], needs: dict[str, str]) -> list[str]:
+    out = list(canceled)
+    while True:
+        before = list(out)
+        for event, needed in needs.items():
+            if needed in out and event not in out:
+                out.append(event)
+        if out == before:
+            return out

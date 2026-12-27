@@ -2,6 +2,7 @@
   "id": "review.names-not-copies.002",
   "type": "review",
   "status": "candidate",
+  "revision": 2,
   "concepts": [
     "names-not-copies"
   ],
@@ -12,27 +13,27 @@
     "names-not-copies"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `f\": {len(encore)} encore\"`는 `{}` 자리에 값을 넣어 만든 문자열이다. `len(encore)`는 list에 든 값의 개수다.\n- `\"\\n\"`은 줄바꿈이고, `\"\\n\".join(songs)`는 곡을 한 줄에 하나씩 이어 준다."
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `dict[str, str]`는 문자열로 문자열을 찾는 표다. `needs.items()`는 키와 값을 한 쌍씩 꺼낸다.\n- `while True`는 `return`을 만날 때까지 되풀이한다."
   },
   "review": {
     "request": {
-      "ko": "공연 스태프에게 보낼 글을 만들어 줘. 첫 줄에는 앙코르가 몇 곡인지 적고, 그 아래에 본공연 곡(`songs`)과 앙코르 곡(`encore`)을 부르는 순서대로 한 줄에 하나씩 적어. 관객이 보는 앱은 공연 내내 이 `songs`로 다음 곡을 알려 줘. 앙코르는 부르기 전까지 관객에게 비밀이야."
+      "ko": "비가 와서 취소된 축제 행사가 `canceled`에 있어. 이 행사가 없으면 할 수 없는 행사도 취소할 거야. `needs[\"parade\"]`가 `\"band\"`면 밴드 공연이 취소될 때 퍼레이드도 취소야. 이미 취소된 행사까지 모두 돌려줘. 그 행사의 입장권을 산 사람에게 환불해 줄 거야. `canceled`는 안내 방송에서도 쓰니까 바꾸지 마."
     },
     "summary": {
       "choices": [
         {
-          "ko": "앙코르가 몇 곡인지 적고 본공연 곡과 앙코르 곡을 이어서 적은 글을 만든다."
+          "ko": "취소된 행사에 딸린 행사를 찾아서, 취소할 행사에 하나씩 더한다."
         },
         {
-          "ko": "본공연에서 부른 곡을 앙코르 곡에서 뺀 글을 만든다."
+          "ko": "취소된 행사를 `needs`에서 빼고, 그대로 열 수 있는 행사를 돌려준다."
         },
         {
-          "ko": "관객에게 보여 줄 다음 곡 하나를 글로 적는다."
+          "ko": "취소된 행사마다 딸린 행사가 몇 개인지 센다."
         }
       ],
       "answer": 0,
       "explanation": {
-        "ko": "`title` 아래에 `songs`와 `encore`의 곡이 한 줄에 하나씩 이어진다."
+        "ko": "`out`은 취소할 행사다. `needs`를 한 바퀴 돌며 행사를 더하고, 더할 것이 없으면 끝내려고 한다."
       }
     },
     "issues": [
@@ -46,36 +47,26 @@
         ],
         "alsoLines": [
           {
-            "line": 1,
-            "why": "`songs`를 받는 줄이다. 받은 list를 복사해서 쓰라고 적으면 고쳐진다."
+            "line": 7,
+            "why": "행사를 더하는 줄이다. `out = out + [event]`로 새 list를 만들라고 여기에 적을 만하다."
           },
           {
-            "line": 5,
-            "why": "글로 잇는 줄이다. `songs`는 그대로 두고 여기서 두 list를 이으라고 적으면 고쳐진다."
+            "line": 8,
+            "why": "끝낼지 정하는 줄이다. 이번 바퀴에 더한 행사가 없을 때만 끝내라고 여기에 적을 만하다."
           }
         ],
         "explanation": {
-          "ko": "list의 `+=`는 있던 list의 뒤에 값을 더한다. 함수 안의 `songs`는 관객 앱이 쓰는 list와 같은 list다. 스태프에게 보낼 글을 만드는 순간 앙코르 곡이 관객 앱의 목록에도 들어간다. 보이는 테스트는 돌려받은 글만 본다.\n\n`+`로 이으면 새 list가 생긴다.\n\n```python\nsongs = songs + encore\n```\n\n이제 `songs`는 새 list를 가리키고, 넘겨받은 list는 그대로다. 3번 줄도 `+=`지만 문자열이라 새로 만들어진다."
+          "ko": "4번 줄은 list를 복사하지 않는다. `before`는 `out`의 다른 이름이 된다. `out`에 행사를 더하면 `before`도 똑같이 늘어나서 8번 줄은 늘 참이다. 그래서 `needs`를 한 바퀴만 돌고 끝난다. 퍼레이드에는 밴드가, 밴드에는 무대가 있어야 하는데 `needs`에 퍼레이드가 밴드보다 먼저 있다고 하자. 무대가 취소되어도 퍼레이드를 볼 때는 밴드가 아직 취소되지 않았다. 퍼레이드는 빠지고, 퍼레이드 입장권을 산 사람은 환불받지 못한다. 보이는 테스트는 밴드가 퍼레이드보다 먼저 있어서 한 바퀴로 끝난다.\n\n한 바퀴 돌기 전의 list를 복사해 둔다.\n\n```python\nbefore = list(out)\n```\n\n`len(out)`을 적어 두고 개수를 비교해도 된다. `return list(out)`으로 바꾸는 것은 소용이 없다. 그때는 이미 한 바퀴만 돌고 끝난 뒤다."
         },
         "gradingNote": {
-          "ko": "글에는 본공연 곡 다음에 앙코르 곡이 나오고, 넘겨받은 `songs`와 `encore`는 둘 다 그대로여야 고친 것이다. `songs.extend(encore)`나 반복문에서 `append`로 바꾸라는 지시는 여전히 `songs`를 고치므로 틀린다. `encore += songs`로 바꾸라는 지시는 순서가 뒤집히고 `encore`가 바뀌므로 틀린다. `encore`를 복사하라는 지시, 더한 다음에 `songs`를 복사하라는 지시는 `songs`가 이미 늘었으므로 틀린다. 앙코르를 글에서 빼라는 지시도 틀린다. 3번 줄의 `title +=`는 문자열이라 고칠 것이 없다. `songs`를 먼저 복사하라는 지시, 두 list를 따로 이어 글을 만들라는 지시는 맞다."
+          "ko": "더할 행사가 없을 때까지 되풀이해야 고친 것이다. `copy()`나 `[:]`로 복사하거나, 개수를 적어 두고 비교하거나, 이번 바퀴에 더한 것이 있는지 따로 적어 두거나, 7번 줄을 `out = out + [event]`로 바꿔도 맞다. 새로 취소된 행사에 딸린 행사까지 끝까지 찾아가라는 지시도 맞다. `is`로 비교하거나 `return list(out)`으로 돌려주는 것은 한 바퀴만 도는 것이 그대로라서 틀린다. 두 바퀴만 돌게 해도 더 길게 이어지면 빠져서 틀린다. `canceled`를 복사하라는 지시는 이미 되어 있는 일이라 고쳐지지 않는다."
         },
         "instruction": {
-          "ko": "`songs += encore` 대신 `songs + encore`로 새 list를 만들어서 써 줘. 지금은 관객 앱이 쓰는 `songs`에도 앙코르 곡이 들어가."
-        },
-        "example": {
-          "file": "test_example.py",
-          "steps": [
-            {
-              "does": {
-                "ko": "본공연 곡은 River와 Snow고 앙코르 곡은 Home이다. 스태프에게 글을 보낸 다음 관객이 보는 앱에서 곡 목록을 연다."
-              },
-              "out": "River, Snow, Home"
-            }
-          ]
+          "ko": "`before = out`으로 이름만 붙이지 말고 `before = list(out)`으로 복사해 줘. 한 바퀴 돌면서 `out`에 더한 행사가 있으면 `needs`를 처음부터 다시 봐야 해."
         },
         "hiddenTests": [
-          "test_the_audience_does_not_see_the_encore"
+          "test_an_event_is_listed_before_the_one_it_needs",
+          "test_two_events_are_canceled"
         ]
       }
     ]

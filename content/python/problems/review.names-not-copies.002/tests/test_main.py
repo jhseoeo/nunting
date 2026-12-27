@@ -1,10 +1,12 @@
-from main import staff_sheet
+from main import all_canceled
 
 
-def test_encore_songs_come_last() -> None:
-    sheet = staff_sheet(["River", "Snow"], ["Home"])
-    assert sheet == "staff only: 1 encore\nRiver\nSnow\nHome"
+def test_the_parade_needs_the_band() -> None:
+    canceled = ["stage"]
+    needs = {"band": "stage", "parade": "band", "raffle": "tent"}
+    assert sorted(all_canceled(canceled, needs)) == ["band", "parade", "stage"]
+    assert canceled == ["stage"]
 
 
-def test_a_show_without_an_encore() -> None:
-    assert staff_sheet(["River"], []) == "staff only: 0 encore\nRiver"
+def test_nothing_needs_the_canceled_event() -> None:
+    assert all_canceled(["fireworks"], {"parade": "band"}) == ["fireworks"]
