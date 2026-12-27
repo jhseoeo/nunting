@@ -85,7 +85,7 @@ test('feedback dropped for telling the answer is replaced by fixed guidance', as
   await open(page)
   await lineInput(page, 1).fill('[partial] [quiet] 조심해 줘')
   await submit(page)
-  await expect(box(page, 1).locator('[data-feedback]')).toHaveText('이 말만으로는 AI가 무엇을 지켜야 할지 알 수 없어요. 무엇을 어떻게 해 달라고 적어 주세요.')
+  await expect(box(page, 1).locator('[data-feedback]')).toHaveText('이 말만으로는 AI가 요청과 다르게 짤 수 있어요. 무엇을 어떻게 해 달라고 더 적어 주세요.')
 })
 
 test('show the answer: missed conditions are marked missed', async ({ page }) => {
