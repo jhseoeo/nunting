@@ -36,7 +36,7 @@ const WRONG: [problem: string, line: number, reasons: string[], file?: string][]
   ['review.value-copy.004', 27, ['횟수를 줄이기 전에 pass를 passes[id]에 다시 넣어 줘', 'passes[id]에 다시 넣지는 말아 줘', 'passes[id]']],
   ['review.value-copy.005', 29, ['addItem을 부른 다음에 item.Gift = true를 해 줘', 'item.Gift']],
   ['review.zero-value.001', 10, ['def, ok := defaults[name]의 ok로 확인해 줘', 'ok는 쓰지 말고 그대로 둬', 'ok']],
-  ['review.zero-value.002', 13, ['처음 보는 관측소면 highs에 0을 넣고 비교해 줘', 'highs']],
+  ['review.zero-value.002', 21, ['price, ok := prices[o.Item]의 ok로 확인해 줘', 'rows에 이름이 없으면 0을 넣어 줘', 'ok는 쓰지 말고 그대로 둬', 'ok']],
   ['review.zero-value.003', 16, ['Unmarshal을 한 다음에 updated := current를 해 줘', 'current']],
   ['review.zero-value.004', 40, ['Memo를 ID에 넣어 줘', 'Memo는 옮기지 말아 줘', 'Memo']],
   ['review.zero-value.004', 22, ['slices.Contains(tables, table)로 확인해 줘', '테이블을 돌려준 다음에 slices.Contains(taken, table)로 확인해 줘', 'slices.Contains는 쓰지 말고 그대로 둬', 'slices.Contains']],

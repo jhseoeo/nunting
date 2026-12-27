@@ -1,26 +1,32 @@
 package main
 
 import (
-	"maps"
+	"slices"
 	"testing"
 )
 
-func TestDailyHighs(t *testing.T) {
-	got := dailyHighs([]Reading{
-		{Station: "harbor", Celsius: 4.5},
-		{Station: "airport", Celsius: -3.0},
-		{Station: "harbor", Celsius: 7.2},
-		{Station: "airport", Celsius: 2.1},
-		{Station: "harbor", Celsius: 5.8},
+func TestSplitBill(t *testing.T) {
+	prices := map[string]int{"songpyeon": 8000, "injeolmi": 6000, "sikhye": 0}
+	bills, unknown := splitBill(prices, []Order{
+		{Name: "hana", Item: "songpyeon"},
+		{Name: "joon", Item: "injeolmi"},
+		{Name: "joon", Item: "yakgwa"},
+		{Name: "sora", Item: "sikhye"},
+		{Name: "joon", Item: "songpyeon"},
+		{Name: "minho", Item: "yakgwa"},
 	})
-	want := map[string]float64{"harbor": 7.2, "airport": 2.1}
-	if !maps.Equal(got, want) {
-		t.Errorf("dailyHighs = %v, want %v", got, want)
+	wantBills := []Bill{{Name: "hana", Won: 8000}, {Name: "joon", Won: 14000}, {Name: "sora", Won: 0}, {Name: "minho", Won: 0}}
+	if !slices.Equal(bills, wantBills) {
+		t.Errorf("bills = %v, want %v", bills, wantBills)
+	}
+	if want := []string{"yakgwa", "yakgwa"}; !slices.Equal(unknown, want) {
+		t.Errorf("unknown = %q, want %q", unknown, want)
 	}
 }
 
-func TestDailyHighsNoReadings(t *testing.T) {
-	if got := dailyHighs(nil); len(got) != 0 {
-		t.Errorf("dailyHighs(nil) = %v, want an empty map", got)
+func TestSplitBillNoOrders(t *testing.T) {
+	bills, unknown := splitBill(map[string]int{"songpyeon": 8000}, nil)
+	if len(bills) != 0 || len(unknown) != 0 {
+		t.Errorf("splitBill with no orders = %v, %q, want nothing", bills, unknown)
 	}
 }

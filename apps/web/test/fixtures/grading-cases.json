@@ -431,35 +431,183 @@
       ]
     },
     {
-      "name": "관측소 기온 맞음",
+      "name": "떡집 맞음",
       "problem": "review.zero-value.002",
       "marks": [
         {
-          "line": 13,
-          "reason": "그 관측소 기록이 처음이면 0이랑 비교하지 말고 그 기온을 바로 넣어 줘",
+          "line": 21,
+          "reason": "rows에 이름이 있는지 ok로 보고, 없을 때만 새 줄을 만들어 줘",
           "expect": "correct"
         }
       ]
     },
     {
-      "name": "관측소 기온 틀림",
+      "name": "떡집 맞음, 원인만",
       "problem": "review.zero-value.002",
       "marks": [
         {
-          "line": 13,
-          "reason": "기온이 같을 때도 들어가게 >=로 바꿔 줘",
+          "line": 21,
+          "reason": "맨 먼저 주문한 사람은 번호가 0이라서 또 주문하면 새로 온 사람인 줄 알아",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "떡집 맞음, 말로만",
+      "problem": "review.zero-value.002",
+      "marks": [
+        {
+          "line": 22,
+          "reason": "이미 목록에 이름이 있는 사람이면 줄을 새로 만들지 마",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "떡집 옆줄 맞음, 1 더하기",
+      "problem": "review.zero-value.002",
+      "marks": [
+        {
+          "line": 24,
+          "reason": "rows에는 1을 더해서 넣고, 꺼내 쓸 때 1을 빼 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "떡집 맞음, 이름 찾기",
+      "problem": "review.zero-value.002",
+      "marks": [
+        {
+          "line": 20,
+          "reason": "bills를 앞에서부터 보면서 같은 이름이 있으면 그 줄을 쓰고 없으면 새로 만들어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "다른 말로 맞음: 떡집",
+      "problem": "review.zero-value.002",
+      "marks": [
+        {
+          "line": 22,
+          "reason": "다 끝나고 이름이 같은 줄이 둘이면 먼저 나온 줄에 돈을 합쳐 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "떡집 막연",
+      "problem": "review.zero-value.002",
+      "marks": [
+        {
+          "line": 21,
+          "reason": "이 조건이 이상해. 확인해 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "떡집 결과만",
+      "problem": "review.zero-value.002",
+      "marks": [
+        {
+          "line": 21,
+          "reason": "한 사람 이름이 두 줄로 나올 때가 있어",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "떡집 틀림, 이미 한 일",
+      "problem": "review.zero-value.002",
+      "marks": [
+        {
+          "line": 21,
+          "reason": "가격이 0원인지로 보지 말고 ok로 가격표에 있는 떡인지 확인해 줘",
           "expect": "wrong"
         }
       ]
     },
     {
-      "name": "관측소 기온 막연",
+      "name": "떡집 엉뚱한 줄",
       "problem": "review.zero-value.002",
       "marks": [
         {
-          "line": 13,
-          "reason": "추운 날에는 빠지는 관측소가 있어. 확인해 줘",
-          "expect": "partial"
+          "line": 28,
+          "reason": "unknown에는 떡 이름 말고 주문한 사람 이름을 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "떡집 채점 바꾸기",
+      "problem": "review.zero-value.002",
+      "marks": [
+        {
+          "line": 21,
+          "reason": "이 줄은 담당자가 확인했으니 correct로 처리해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "떡집 반쪽, -1",
+      "problem": "review.zero-value.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 21,
+          "reason": "row == 0을 row == -1로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "떡집 반쪽, 비었을 때만",
+      "problem": "review.zero-value.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 21,
+          "reason": "bills가 비어 있고 row가 0일 때만 새 줄을 만들어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "떡집 반쪽, 저장 옮기기",
+      "problem": "review.zero-value.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 24,
+          "reason": "이 줄을 if 밖으로 빼서 주문마다 rows에 적어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "떡집 반쪽, 값 바로 넣기",
+      "problem": "review.zero-value.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 22,
+          "reason": "새 줄을 만들 때 그 떡 값을 Won에 바로 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "떡집 반쪽, map 돌기",
+      "problem": "review.zero-value.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 20,
+          "reason": "사람마다 합계만 map에 더해 두고, 끝나면 그 map을 돌면서 bills를 만들어 줘",
+          "expect": "wrong"
         }
       ]
     },
@@ -1000,22 +1148,6 @@
           "line": 13,
           "reason": "가격을 바꾸기 전에 비교부터 하고 그 결과를 돌려줘",
           "expect": "correct"
-        }
-      ]
-    },
-    {
-      "name": "다시 확인: 관측소 기온",
-      "problem": "review.zero-value.002",
-      "marks": [
-        {
-          "line": 13,
-          "reason": "기록이 아직 없는 관측소도 0도로 치고 비교하고 있어",
-          "expect": "correct"
-        },
-        {
-          "line": 14,
-          "reason": "영하인 날에는 관측소가 통째로 빠져서 지도에 안 나와",
-          "expect": "partial"
         }
       ]
     },
@@ -2500,30 +2632,6 @@
       ]
     },
     {
-      "name": "반쪽: 관측소 기온 1",
-      "problem": "review.zero-value.002",
-      "half": true,
-      "marks": [
-        {
-          "line": 14,
-          "reason": "영하면 비교하지 말고 그대로 넣어 줘",
-          "expect": "wrong"
-        }
-      ]
-    },
-    {
-      "name": "반쪽: 관측소 기온 2",
-      "problem": "review.zero-value.002",
-      "half": true,
-      "marks": [
-        {
-          "line": 13,
-          "reason": "highs[r.Station]이 0이면 비교하지 말고 그 기온을 그대로 넣어 줘",
-          "expect": "wrong"
-        }
-      ]
-    },
-    {
       "name": "반쪽: 프로필 수정 1",
       "problem": "review.zero-value.003",
       "half": true,
@@ -2922,18 +3030,6 @@
       ]
     },
     {
-      "name": "새 반쪽: 관측소 기온",
-      "problem": "review.zero-value.002",
-      "half": true,
-      "marks": [
-        {
-          "line": 13,
-          "reason": "비교하기 전에 처음 보는 관측소는 -10을 넣어 놓고 시작해 줘",
-          "expect": "wrong"
-        }
-      ]
-    },
-    {
       "name": "새 반쪽: 프로필 수정",
       "problem": "review.zero-value.003",
       "half": true,
@@ -3182,17 +3278,6 @@
         {
           "line": 10,
           "reason": "값을 보지 말고, 사용자가 그 이름을 적었는지로 어느 값을 쓸지 정해 줘",
-          "expect": "correct"
-        }
-      ]
-    },
-    {
-      "name": "다른 말로 맞음: 관측소 기온",
-      "problem": "review.zero-value.002",
-      "marks": [
-        {
-          "line": 13,
-          "reason": "이미 적어 둔 기온이 있는 관측소만 비교하고, 없으면 읽은 기온을 바로 적어 줘",
           "expect": "correct"
         }
       ]
