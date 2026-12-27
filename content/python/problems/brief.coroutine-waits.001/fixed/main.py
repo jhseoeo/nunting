@@ -1,8 +1,9 @@
 import asyncio
 from collections.abc import Callable, Coroutine
 
-type Shoot = Callable[[str], Coroutine[None, None, str]]
+type Step = Callable[[], Coroutine[None, None, None]]
 
 
-async def capture(cameras: list[str], shoot: Shoot) -> list[str]:
-    return await asyncio.gather(*[shoot(camera) for camera in cameras])
+async def rescue(stop: Step, boat: Step, net: Step) -> None:
+    await stop()
+    await asyncio.gather(boat(), net())

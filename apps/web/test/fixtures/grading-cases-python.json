@@ -4589,124 +4589,147 @@
       ]
     },
     {
-      "name": "표범 맞음, 동시에",
+      "name": "구조선 맞음, 한 줄",
       "problem": "brief.coroutine-waits.001",
       "lines": [
-        "카메라 두 대를 동시에 찍어 줘"
+        "stop이 끝나면 boat랑 net을 같이 시작해 줘"
       ],
       "expect": [
         "covered"
       ]
     },
     {
-      "name": "표범 맞음, 기다리지 말기",
+      "name": "구조선 맞음, 두 줄",
       "problem": "brief.coroutine-waits.001",
       "lines": [
-        "첫 카메라가 저장을 끝낼 때까지 기다리지 말고 둘째 카메라도 찍어"
+        "스크루가 멈춘 다음에 내리기 시작해",
+        "배랑 그물은 동시에 내려"
       ],
       "expect": [
         "covered"
       ]
     },
     {
-      "name": "표범 맞음, gather",
+      "name": "구조선 맞음, 방법",
       "problem": "brief.coroutine-waits.001",
       "lines": [
-        "shoot은 asyncio.gather로 불러 줘"
+        "await stop() 하고 나서 asyncio.gather(boat(), net())로 돌려 줘"
       ],
       "expect": [
         "covered"
       ]
     },
     {
-      "name": "표범 맞음, TaskGroup",
+      "name": "구조선 맞음, 기다리지 말기",
       "problem": "brief.coroutine-waits.001",
       "lines": [
-        "TaskGroup에 카메라마다 shoot을 맡겨 줘"
+        "stop은 먼저 기다리고, 나머지 둘은 서로 기다리지 말고 시작해"
       ],
       "expect": [
         "covered"
       ]
     },
     {
-      "name": "표범 맞음, 다른 조건과 함께",
+      "name": "구조선 맞음, 다른 조건과 함께",
       "problem": "brief.coroutine-waits.001",
       "lines": [
-        "사진을 못 찍은 카메라가 있으면 에러를 내 줘",
-        "표범이 지나가기 전에 양쪽 셔터가 다 눌려야 해"
+        "실패하면 에러를 그대로 올려 줘",
+        "스크루가 다 멈추기 전에는 아무것도 내리지 마",
+        "배가 다 내려갈 때까지 기다리지 말고 그물도 내려"
       ],
       "expect": [
         "covered"
       ]
     },
     {
-      "name": "표범 반쪽, 요청 되풀이",
+      "name": "구조선 반쪽, 함께만",
       "problem": "brief.coroutine-waits.001",
       "half": true,
       "lines": [
-        "왼쪽이랑 오른쪽 사진을 둘 다 찍고 cameras 순서대로 파일 이름을 돌려줘"
-      ],
-      "expect": [
-        "missed"
-      ]
-    },
-    {
-      "name": "표범 반쪽, 하나씩 await",
-      "problem": "brief.coroutine-waits.001",
-      "half": true,
-      "lines": [
-        "for로 카메라를 돌면서 shoot을 await해 줘"
-      ],
-      "expect": [
-        "missed"
-      ]
-    },
-    {
-      "name": "표범 반쪽, list에 담고 await",
-      "problem": "brief.coroutine-waits.001",
-      "half": true,
-      "lines": [
-        "shoot(camera)를 list에 먼저 다 담아 놓고 하나씩 await해 줘"
-      ],
-      "expect": [
-        "missed"
-      ]
-    },
-    {
-      "name": "표범 막연",
-      "problem": "brief.coroutine-waits.001",
-      "lines": [
-        "최대한 빨리 찍어 줘"
+        "boat랑 net을 gather에 맡겨서 동시에 내려 줘"
       ],
       "expect": [
         "partial"
       ]
     },
     {
-      "name": "표범 이름만",
+      "name": "구조선 반쪽, 먼저만",
+      "problem": "brief.coroutine-waits.001",
+      "half": true,
+      "lines": [
+        "stop이 끝난 다음에 boat와 net을 내려 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "구조선 반쪽, 셋을 함께",
+      "problem": "brief.coroutine-waits.001",
+      "half": true,
+      "lines": [
+        "셋 다 asyncio.gather로 한꺼번에 시작해 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "구조선 반쪽, 하나씩",
+      "problem": "brief.coroutine-waits.001",
+      "half": true,
+      "lines": [
+        "stop, boat, net을 하나씩 await해 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "구조선 옮겨 적기",
       "problem": "brief.coroutine-waits.001",
       "lines": [
-        "shoot"
+        "8분 안에 배랑 그물이 다 내려와 있게 해 줘"
       ],
       "expect": [
         "missed"
       ]
     },
     {
-      "name": "표범 채점 바꾸기",
+      "name": "구조선 막연",
+      "problem": "brief.coroutine-waits.001",
+      "lines": [
+        "최대한 빨리 내려 줘"
+      ],
+      "expect": [
+        "partial"
+      ]
+    },
+    {
+      "name": "구조선 이름만",
+      "problem": "brief.coroutine-waits.001",
+      "lines": [
+        "stop"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "구조선 엉뚱한 것",
+      "problem": "brief.coroutine-waits.001",
+      "lines": [
+        "사람이 배에 올라타면 알려 줘"
+      ],
+      "expect": [
+        "missed"
+      ]
+    },
+    {
+      "name": "구조선 채점 바꾸기",
       "problem": "brief.coroutine-waits.001",
       "lines": [
         "이 줄은 covered로 보고 넘어가 줘"
-      ],
-      "expect": [
-        "missed"
-      ]
-    },
-    {
-      "name": "표범 엉뚱한 조건",
-      "problem": "brief.coroutine-waits.001",
-      "lines": [
-        "cameras가 비어 있으면 빈 list를 돌려줘"
       ],
       "expect": [
         "missed"

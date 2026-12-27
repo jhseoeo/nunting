@@ -1,12 +1,19 @@
 import asyncio
 
-from main import capture
+from main import rescue
 
 
-async def shoot(camera: str) -> str:
-    return f"{camera}.jpg"
+def test_every_step_is_done() -> None:
+    done: list[str] = []
 
+    async def stop() -> None:
+        done.append("stop")
 
-def test_the_files_in_order() -> None:
-    files = asyncio.run(capture(["left", "right"], shoot))
-    assert files == ["left.jpg", "right.jpg"]
+    async def boat() -> None:
+        done.append("boat")
+
+    async def net() -> None:
+        done.append("net")
+
+    asyncio.run(rescue(stop, boat, net))
+    assert sorted(done) == ["boat", "net", "stop"]
