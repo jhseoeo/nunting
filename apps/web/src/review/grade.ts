@@ -5,6 +5,7 @@ import type { ContentBundle } from '../content/build.ts'
 import type { BundledProblem } from '../content/build.ts'
 import type { Issue } from '../content/schema.ts'
 import { pickText } from '../content/text.ts'
+import { figureView } from '../content/figure.ts'
 import type { Locale } from '../i18n/locale.ts'
 
 import { MAX_MARKS, MAX_REASON, type CleanNote, type ReviewGradeResult, type ReviewKey, type ReviewMark } from './types.ts'
@@ -85,6 +86,7 @@ export function reviewKey(content: ContentBundle, problem: PreparedReview['probl
       pitfallName: pitfall ? pickText(pitfall.name, locale) : i.pitfall,
       explanation: pickText(i.shown ?? i.explanation, locale),
       instruction: pickText(i.instruction, locale),
+      ...(i.figure && { figure: figureView(i.figure, locale) }),
     }
   })
 }

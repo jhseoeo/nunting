@@ -17,6 +17,7 @@ import type { SavedReview } from './savedAnswer'
 import { AnswerBox } from './AnswerBox'
 import { CardRecall } from './CardRecall'
 import { ChangeFiles, panelId } from './ChangeFiles'
+import { Figure } from './Figure'
 import { FeedbackText } from './FeedbackText'
 import { MissExamples } from './MissExamples'
 import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
@@ -497,6 +498,7 @@ export function ReviewStep({
                 </div>
               </div>
               <Markdown source={is.explanation} />
+              {is.figure && edited === null && <Figure figure={is.figure} />}
             </div>
           ))}
         </div>

@@ -555,6 +555,55 @@
 }
 
 @layer components {
+  /* 값이 놓인 자리를 보여 주는 그림 (learn/Figure.tsx). 선은 코드 패널의 테두리와 같은 1px */
+  .figure {
+    overflow: visible;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    fill: var(--c-ink);
+  }
+  .figure .fig-dim {
+    fill: var(--c-graphite);
+  }
+  .figure .fig-note {
+    fill: var(--c-graphite);
+    font-family: var(--font-sans);
+  }
+  .figure .fig-blue {
+    fill: var(--c-blue-pencil);
+  }
+  .figure .fig-old {
+    fill: var(--c-graphite);
+    text-decoration: line-through;
+  }
+  .figure .fig-box {
+    fill: var(--c-screen);
+    stroke: var(--c-graphite);
+  }
+  .figure .fig-clear {
+    fill: none;
+  }
+  .figure .fig-empty,
+  .figure .fig-gone {
+    fill: none;
+    stroke: var(--c-graphite);
+  }
+  .figure .fig-gone {
+    stroke-dasharray: 4 4;
+  }
+  .figure .fig-rule {
+    stroke: var(--c-rule);
+  }
+  .figure .fig-line {
+    fill: none;
+    stroke: var(--c-graphite);
+  }
+  .figure .fig-focus {
+    fill: var(--c-blue-pencil-tint);
+  }
+}
+
+@layer components {
   /* 바로 고치는 코드 (LiveCode). 읽기 화면(CodeView)과 글꼴, 줄 높이, 번호 자리가 같다 */
   .cm-live .cm-editor {
     background: transparent;

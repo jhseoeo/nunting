@@ -7,7 +7,8 @@ export type Origin = (number | null)[]
 export const sameLines = (count: number): Origin => Array.from({ length: count }, (_, i) => i + 1)
 
 // 코드가 before에서 after로 바뀌었을 때의 origin. 안 바뀐 줄은 그대로 따라가고, 바뀐 줄은 없어진 줄과 새 줄을 순서대로 짝짓는다.
-export function carryLines(origin: Origin, before: string[], after: string[]): Origin {
+// first: 처음 코드. 한 줄을 둘로 나누면 처음 글이 남은 쪽이 그 줄이다.
+export function carryLines(origin: Origin, before: string[], after: string[], first: string[] = []): Origin {
   let top = 0
   while (top < before.length && top < after.length && before[top] === after[top]) top++
   let bottom = 0
@@ -23,6 +24,16 @@ export function carryLines(origin: Origin, before: string[], after: string[]): O
     if (!isNew.has(j + 1)) from[j] = kept.shift()!
   })
   // 같은 자리에서 없어지고 생긴 줄은 고친 줄이다. 빈 줄은 엔터로 생긴 것이라 짝짓지 않는다.
+  const taken = new Set<number>()
+  now.forEach((text, j) => {
+    if (from[j] !== null || text.trim() === '') return
+    const above = Math.max(-1, ...from.slice(0, j).map((x) => x ?? -1))
+    const below = from.slice(j).find((x) => x !== null) ?? old.length
+    const i = removed.map((r) => r.line - 1).find((i) => i > above && i < below && !taken.has(i) && first[(origin[top + i] ?? 0) - 1]?.trim() === text.trim())
+    if (i === undefined) return
+    from[j] = i
+    taken.add(i)
+  })
   let prev = -1 // 바로 위 줄이 짝지은 옛 줄
   for (let j = 0; j < now.length; j++) {
     if (from[j] === null && now[j]!.trim() !== '') {

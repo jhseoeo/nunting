@@ -23,6 +23,22 @@ export const RoundSchema = z.strictObject({ id, concepts: ids, card: id, moreCar
 export const UnitSchema = z.strictObject({ id, title: TextSchema, rounds: z.array(RoundSchema) })
 export const CurriculumSchema = z.strictObject({ units: z.array(UnitSchema) })
 
+// 답을 고르거나 연 뒤에 글을 줄여 주는 그림 (learn/Figure.tsx). 처음 코드의 값이라, 코드를 고치면 화면이 숨긴다.
+// map: map 하나에서 키 여럿을 읽는다. cases: 같은 키를 서로 다른 map에서 읽는다. slice: 배열 하나를 slice 둘이 본다.
+// heads와 out은 나온 값의 칸이고, focus는 눈여겨볼 칸(줄과 칸 번호, 0부터)이다. alt는 낭독기가 읽는 한 줄.
+const focus = z.array(z.strictObject({ rows: z.array(z.number().int().min(0)).min(1), cols: z.array(z.number().int().min(0)).min(1) }))
+export const FigureSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('map'), name: id, entries: z.array(z.tuple([z.string(), z.string()])), reads: z.array(z.strictObject({ key: z.string(), out: z.array(z.string()) })).min(1), heads: z.array(z.string()).min(1), focus, alt: TextSchema }),
+  z.strictObject({ kind: z.literal('cases'), name: id, key: z.string(), cases: z.array(z.strictObject({ label: TextSchema, value: z.string().nullable(), out: z.array(z.string()) })).min(1), heads: z.array(z.string()).min(1), focus, alt: TextSchema }),
+  z.strictObject({
+    kind: z.literal('slice'),
+    array: z.array(z.string()).min(1),
+    views: z.tuple([z.strictObject({ name: id, from: z.number().int().min(0), to: z.number().int().min(1) }), z.strictObject({ name: id, from: z.number().int().min(0), to: z.number().int().min(1) })]),
+    write: z.strictObject({ at: z.number().int().min(0), value: z.string() }),
+    alt: TextSchema,
+  }),
+])
+
 export const IssueSchema = z.strictObject({
   kind: z.enum(['mismatch', 'practice']),
   pitfall: id,
@@ -30,6 +46,7 @@ export const IssueSchema = z.strictObject({
   lines: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
   alsoLines: z.array(z.strictObject({ file: z.string().min(1).optional(), line: z.number().int().min(1), why: z.string().min(1) })).optional(), // lines 밖에서 받아 줄 줄. file이 없으면 issue의 파일이다. why는 문제를 쓰는 사람의 메모라 화면에 싣지 않는다
   explanation: TextSchema,
+  figure: FigureSchema.optional(), // 답을 연 뒤에 나온다
   shown: TextSchema.optional(), // 화면에 explanation 대신 보여 줄 한두 문장. 채점기는 그대로 explanation을 읽는다
   gradingNote: TextSchema.optional(), // 고친 것으로 치지 않을 반쪽 고침. 채점기에만 해설 뒤에 이어 보낸다(graderExplanation). 화면에 싣지 않는다
   instruction: TextSchema,
@@ -54,6 +71,7 @@ const common = {
   pitfalls: ids,
   prereqs: ids,
   prompt: TextSchema,
+  figure: FigureSchema.optional(), // card와 quiz에서 고른 뒤에 나온다. 리뷰의 그림은 issue에 둔다
   hints: z.array(HintSchema).min(1).optional(),
   revision: z.number().int().min(2).optional(), // 같은 id에서 코드나 어긋난 곳을 바꾼 횟수 + 1. 없으면 1이다 (progress/results.ts의 answersNow)
   generated: z.strictObject({ model: z.string(), at: z.string() }).optional(),
@@ -102,6 +120,7 @@ export const ProblemSchema = z.discriminatedUnion('type', [
 ])
 
 export type Text = z.infer<typeof TextSchema>
+export type Figure = z.infer<typeof FigureSchema>
 export type Concept = z.infer<typeof ConceptSchema>
 export type Pitfall = z.infer<typeof PitfallSchema>
 export type Condition = z.infer<typeof ConditionSchema>

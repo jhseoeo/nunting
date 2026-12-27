@@ -19,6 +19,61 @@
       }
     }
   ],
+  "figure": {
+    "kind": "map",
+    "name": "stock",
+    "entries": [
+      [
+        "\"apple\"",
+        "3"
+      ],
+      [
+        "\"pear\"",
+        "0"
+      ]
+    ],
+    "reads": [
+      {
+        "key": "\"pear\"",
+        "out": [
+          "0",
+          "true"
+        ]
+      },
+      {
+        "key": "\"grape\"",
+        "out": [
+          "0",
+          "false"
+        ]
+      }
+    ],
+    "heads": [
+      "",
+      "ok"
+    ],
+    "focus": [
+      {
+        "rows": [
+          0
+        ],
+        "cols": [
+          1
+        ]
+      },
+      {
+        "rows": [
+          1
+        ],
+        "cols": [
+          1
+        ]
+      }
+    ],
+    "alt": {
+      "ko": "\"pear\"와 \"grape\"는 둘 다 0으로 읽히지만 ok는 키가 있는 \"pear\"만 true다."
+    }
+  },
   "quiz": {
     "choices": [
       "0 true\n0 true",
@@ -27,7 +82,7 @@
     ],
     "answer": 2,
     "explanation": {
-      "ko": "`ok`는 키가 있는지 알려 준다. 값이 `0`이어도 키가 있으면 `true`다."
+      "ko": "두 번째 값 `ok`는 키가 있는지 알려 준다. 값이 `0`이어도 키가 있으면 `true`다."
     }
   }
 }

@@ -19,6 +19,62 @@
       }
     }
   ],
+  "figure": {
+    "kind": "map",
+    "name": "stock",
+    "entries": [
+      [
+        "\"apple\"",
+        "3"
+      ],
+      [
+        "\"pear\"",
+        "0"
+      ]
+    ],
+    "reads": [
+      {
+        "key": "\"apple\"",
+        "out": [
+          "3",
+          "false"
+        ]
+      },
+      {
+        "key": "\"pear\"",
+        "out": [
+          "0",
+          "true"
+        ]
+      },
+      {
+        "key": "\"grape\"",
+        "out": [
+          "0",
+          "true"
+        ]
+      }
+    ],
+    "heads": [
+      "",
+      "== 0"
+    ],
+    "focus": [
+      {
+        "rows": [
+          1,
+          2
+        ],
+        "cols": [
+          0,
+          1
+        ]
+      }
+    ],
+    "alt": {
+      "ko": "stock에 0으로 들어 있는 \"pear\"와 stock에 없는 \"grape\"가 둘 다 0으로 읽혀서 == 0이 똑같이 true다."
+    }
+  },
   "quiz": {
     "choices": [
       "pear",
@@ -27,7 +83,7 @@
     ],
     "answer": 2,
     "explanation": {
-      "ko": "판 적도 없는 `grape`까지 나왔다. `== 0`으로는 값이 0인 것과 키가 없는 것을 구분할 수 없다."
+      "ko": "`== 0`은 다 팔린 `pear`와 판 적 없는 `grape`를 구분하지 못한다."
     }
   }
 }

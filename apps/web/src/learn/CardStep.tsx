@@ -18,7 +18,7 @@ export function CardStep({ view }: { view: Extract<ProblemView, { type: 'card' }
       setPicked(i)
       report(i === predict!.answer ? 'correct' : 'wrong', 'step')
     }
-    return <Predict code={view.example} {...predict} explanation={view.prompt} picked={picked} onPick={pick} />
+    return <Predict code={view.example} {...predict} explanation={view.prompt} figure={view.figure} picked={picked} onPick={pick} />
   }
   return (
     <Workspace code={<CardExample view={view} />}>

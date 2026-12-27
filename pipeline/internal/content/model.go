@@ -2,6 +2,8 @@
 // and loads, cross-checks and saves it.
 package content
 
+import "encoding/json"
+
 type Text struct {
 	Ko string `json:"ko"`
 	En string `json:"en,omitempty"`
@@ -47,22 +49,23 @@ type Provenance struct {
 }
 
 type Problem struct {
-	ID        string      `json:"id"`
-	Type      string      `json:"type"`               // "card" | "quiz" | "write" | "review" | "brief"
-	Status    string      `json:"status"`             // "candidate" | "approved"
-	Revision  int         `json:"revision,omitempty"` // 2, 3, ... after the code or the issues changed under the same id
-	Concepts  []string    `json:"concepts"`
-	Pitfalls  []string    `json:"pitfalls"` // for review: the pitfall set of issues; for brief: of conditions
-	Prereqs   []string    `json:"prereqs"`  // prerequisite concept ids
-	Prompt    Text        `json:"prompt"`   // passage or card body (Markdown)
-	Hints     []Hint      `json:"hints,omitempty"`
-	Generated *Provenance `json:"generated,omitempty"`
-	Card      *CardSpec   `json:"card,omitempty"`
-	Quiz      *QuizSpec   `json:"quiz,omitempty"`
-	Write     *WriteSpec  `json:"write,omitempty"`
-	Review    *ReviewSpec `json:"review,omitempty"`
-	Brief     *BriefSpec  `json:"brief,omitempty"`
-	Dir       string      `json:"-"` // filled on load
+	ID        string          `json:"id"`
+	Type      string          `json:"type"`               // "card" | "quiz" | "write" | "review" | "brief"
+	Status    string          `json:"status"`             // "candidate" | "approved"
+	Revision  int             `json:"revision,omitempty"` // 2, 3, ... after the code or the issues changed under the same id
+	Concepts  []string        `json:"concepts"`
+	Pitfalls  []string        `json:"pitfalls"` // for review: the pitfall set of issues; for brief: of conditions
+	Prereqs   []string        `json:"prereqs"`  // prerequisite concept ids
+	Prompt    Text            `json:"prompt"`   // passage or card body (Markdown)
+	Hints     []Hint          `json:"hints,omitempty"`
+	Figure    json.RawMessage `json:"figure,omitempty"` // drawn by the web app; its zod schema checks it
+	Generated *Provenance     `json:"generated,omitempty"`
+	Card      *CardSpec       `json:"card,omitempty"`
+	Quiz      *QuizSpec       `json:"quiz,omitempty"`
+	Write     *WriteSpec      `json:"write,omitempty"`
+	Review    *ReviewSpec     `json:"review,omitempty"`
+	Brief     *BriefSpec      `json:"brief,omitempty"`
+	Dir       string          `json:"-"` // filled on load
 }
 
 // Hint explains the syntax of one line, for a learner who asks. File is the
@@ -144,18 +147,19 @@ type SummarySpec struct {
 // wrong instruction got feedback that told the answer and so was withheld. It
 // asks what happens and does not say it.
 type Issue struct {
-	Kind        string     `json:"kind"` // "mismatch" | "practice"
-	Pitfall     string     `json:"pitfall"`
-	File        string     `json:"file"`                // file name inside code/
-	Lines       [2]int     `json:"lines"`               // [start, end], 1-based, inclusive
-	AlsoLines   []AlsoLine `json:"alsoLines,omitempty"` // lines outside Lines where the right instruction also fits
-	Explanation Text       `json:"explanation"`
-	Shown       *Text      `json:"shown,omitempty"`
-	GradingNote *Text      `json:"gradingNote,omitempty"`
-	Instruction Text       `json:"instruction"` // what a good instruction to the AI must contain (grading rubric)
-	Example     *Example   `json:"example,omitempty"`
-	Trace       *Text      `json:"trace,omitempty"`
-	HiddenTests []string   `json:"hiddenTests,omitempty"`
+	Kind        string          `json:"kind"` // "mismatch" | "practice"
+	Pitfall     string          `json:"pitfall"`
+	File        string          `json:"file"`                // file name inside code/
+	Lines       [2]int          `json:"lines"`               // [start, end], 1-based, inclusive
+	AlsoLines   []AlsoLine      `json:"alsoLines,omitempty"` // lines outside Lines where the right instruction also fits
+	Explanation Text            `json:"explanation"`
+	Shown       *Text           `json:"shown,omitempty"`
+	Figure      json.RawMessage `json:"figure,omitempty"`
+	GradingNote *Text           `json:"gradingNote,omitempty"`
+	Instruction Text            `json:"instruction"` // what a good instruction to the AI must contain (grading rubric)
+	Example     *Example        `json:"example,omitempty"`
+	Trace       *Text           `json:"trace,omitempty"`
+	HiddenTests []string        `json:"hiddenTests,omitempty"`
 }
 
 // Example is one situation in which code/ goes wrong because of this issue, for

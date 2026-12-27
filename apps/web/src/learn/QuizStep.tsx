@@ -24,7 +24,7 @@ export function QuizStep({ view, card, saved }: { view: Extract<ProblemView, { t
     )
   }
   return (
-    <Predict code={view.code} intro={view.prompt} choices={view.choices} answer={view.answer} explanation={view.explanation} picked={picked} onPick={pick}>
+    <Predict code={view.code} intro={view.prompt} choices={view.choices} answer={view.answer} explanation={view.explanation} figure={view.figure} picked={picked} onPick={pick}>
       {picked !== null && picked !== view.answer && card && <CardRecall cards={[card]} />}
     </Predict>
   )

@@ -1,11 +1,13 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { CodeView } from '@/code/CodeView'
 import { LiveCode } from '@/code/LiveCode'
 import type { CodeFileView } from '@/code/highlight'
 import { Markdown } from '@/markdown/Markdown'
+import type { FigureView } from '@/content/figure'
+import { Figure } from './Figure'
 import { Output } from './CardExample'
 import { ChoiceButton, ChoiceFeedback, choiceResult } from './Choice'
 import { Workspace } from './Workspace'
@@ -17,6 +19,7 @@ export function Predict({
   choices,
   answer,
   explanation,
+  figure,
   picked,
   onPick,
   children,
@@ -26,16 +29,18 @@ export function Predict({
   choices: string[]
   answer: number
   explanation: string
+  figure?: FigureView
   picked: number | null
   onPick: (i: number) => void
   children?: ReactNode
 }) {
   const t = useTranslations('quiz')
+  const [edited, setEdited] = useState(false) // 그림은 처음 코드의 값이라 고친 코드에서는 숨긴다
   return (
     <Workspace
       code={
         code.length === 1 ? (
-          <LiveCode file={code[0]!} autoRun={picked !== null} />
+          <LiveCode file={code[0]!} autoRun={picked !== null} onEdit={(content) => setEdited(content !== null)} />
         ) : (
           <>
             {code.map((f) => (
@@ -58,6 +63,7 @@ export function Predict({
         ))}
       </div>
       {picked !== null && <ChoiceFeedback data-outcome role="status" correct={picked === answer} explanation={explanation} />}
+      {picked !== null && figure && !edited && <Figure figure={figure} />}
       {children}
     </Workspace>
   )

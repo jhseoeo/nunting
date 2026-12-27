@@ -16,3 +16,10 @@ test('edits add up', () => {
   expect(carryLines(carryLines(sameLines(5), base, one), one, two)).toEqual([null, 1, 3, 4, 5])
 })
 test('emptying the file drops every line', () => expect(go([''])).toEqual([null]))
+test('a comment typed before a line leaves the number on the line', () => {
+  const typed = ['a', '\t// look upv := user[name]', ...base.slice(2)]
+  const split = ['a', '\t// look up', '\tv := user[name]', ...base.slice(2)]
+  const one = carryLines(sameLines(5), base, typed, base)
+  expect(one).toEqual([1, 2, 3, 4, 5])
+  expect(carryLines(one, typed, split, base)).toEqual([1, null, 2, 3, 4, 5])
+})

@@ -141,7 +141,7 @@ export function LiveCode({ file, review, onEdit, autoRun = false, below }: { fil
             const text = u.state.doc.toString()
             const now = text.split('\n')
             const full = text + '\n'
-            origin = full === original ? sameLines(total) : carryLines(origin, lines, now)
+            origin = full === original ? sameLines(total) : carryLines(origin, lines, now, splitDoc(original))
             lines = now
             setDoc({ text: full, origin })
             latest.current.onEdit?.(full === original ? null : full)

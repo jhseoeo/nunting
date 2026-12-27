@@ -5,11 +5,12 @@ import { diffLines, splitLines } from '../code/diff.ts'
 import { highlightCode, type CodeFileView } from '../code/highlight.ts'
 import type { Locale } from '../i18n/locale.ts'
 import type { BundledProblem } from './build.ts'
+import { figureView, type FigureView } from './figure.ts'
 import { pickText } from './text.ts'
 
 export type ProblemView =
-  | { id: string; type: 'card'; prompt: string; example: CodeFileView[]; expectedOutput: string; predict?: { choices: string[]; answer: number } }
-  | { id: string; type: 'quiz'; prompt: string; code: CodeFileView[]; choices: string[]; answer: number; explanation: string }
+  | { id: string; type: 'card'; prompt: string; example: CodeFileView[]; expectedOutput: string; predict?: { choices: string[]; answer: number }; figure?: FigureView }
+  | { id: string; type: 'quiz'; prompt: string; code: CodeFileView[]; choices: string[]; answer: number; explanation: string; figure?: FigureView }
   | {
       id: string
       type: 'write'
@@ -63,6 +64,7 @@ async function changedFiles(before: SourceFile[], after: SourceFile[]): Promise<
 
 export async function toProblemView(p: BundledProblem, locale: Locale): Promise<ProblemView> {
   const base = { id: p.id, prompt: pickText(p.prompt, locale) }
+  const figure = p.figure && { figure: figureView(p.figure, locale) }
   switch (p.type) {
     case 'card':
       return {
@@ -70,12 +72,14 @@ export async function toProblemView(p: BundledProblem, locale: Locale): Promise<
         type: 'card',
         example: withHints(p, await highlightFiles(p.files.example), locale),
         expectedOutput: p.card.expectedOutput,
+        ...figure,
         ...(p.card.choices && p.card.answer !== undefined && { predict: { choices: p.card.choices, answer: p.card.answer } }),
       }
     case 'quiz':
       return {
         ...base,
         type: 'quiz',
+        ...figure,
         code: withHints(p, await highlightFiles(p.files.code), locale),
         choices: p.quiz.choices,
         answer: p.quiz.answer,
