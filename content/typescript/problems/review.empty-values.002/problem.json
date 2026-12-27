@@ -14,11 +14,11 @@
     "empty-values"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `Record<string, Animal | undefined>`는 필드 이름이 문자열이고 값이 `Animal`이거나 `undefined`인 object의 타입이다. `room`이 `\"A1\"`이면 `shelter.animals[room]`은 `A1` 필드의 값이다.\n- `rooms`에는 칸 이름이 앞에서부터 들어 있다. `find`는 조건에 맞는 첫 번째 값을 주고, 없으면 `undefined`를 준다."
+    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다.\n\n- `Record<string, Animal | undefined>`는 필드마다 `Animal`이나 `undefined`가 든 object다.\n- `find`는 조건에 맞는 첫 번째 값을 주고, 없으면 `undefined`를 준다."
   },
   "review": {
     "request": {
-      "ko": "유기 동물 보호소에서 쓸 함수를 만들어 줘. 동물이 새로 오면 `takeIn`이 빈칸 가운데 맨 앞 칸에 넣고 칸 이름을 돌려줘. 빈칸이 없으면 `full`을 돌려줘. `full`이 나오면 우리가 그 동물을 다른 보호소로 보내. 동물이 입양되면 `leave`로 그 칸을 비워. `screen`은 칸마다 `A1: Bori, age 3`처럼 한 줄씩 적고, 빈칸은 `A2: empty`라고 적어. 입양하러 온 사람이 이 화면을 보고 골라. 한 살이 안 된 동물은 나이가 0이고, 나이를 모르면 `null`이야. 모르는 나이는 `unknown`이라고 적어 줘."
+      "ko": "동물 보호소의 칸을 관리해 줘. 동물이 오면 `takeIn`이 맨 앞의 빈칸에 넣고 칸 이름을 돌려줘. 빈칸이 없으면 `full`이야. 그러면 다른 보호소로 보낼 거야. 입양되면 `leave`로 칸을 비워. `screen`은 칸마다 `A1: Bori, age 3`이나 `A2: empty`라고 적어. 나이가 0이면 0, `null`이면 `unknown`이야."
     },
     "summary": {
       "choices": [
