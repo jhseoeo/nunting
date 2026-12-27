@@ -12,3 +12,10 @@ func TestApplyCouponUpdatesCart(t *testing.T) {
 		t.Errorf("prices in the cart = %d, %d, want 10800, 2700", cart[0].Price, cart[1].Price)
 	}
 }
+
+func TestApplyCouponDiscountsOnePieceAtATime(t *testing.T) {
+	cart := []Item{{Name: "candle", Price: 999, Qty: 3}}
+	if got := applyCoupon(cart, 10); got != 2700 {
+		t.Errorf("applyCoupon(10%%) on three 999 candles = %d, want 2700", got)
+	}
+}
