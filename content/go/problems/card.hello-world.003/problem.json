@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "첫 줄에는 이 파일이 든 패키지의 이름을 쓴다. 실행할 프로그램은 이 이름이 꼭 `main`이어야 한다."
+    "ko": "첫 줄에는 이 파일이 든 패키지의 이름을 쓴다. 실행할 프로그램은 이 이름이 `main`이어야 해서 `not package main`이 나온다."
   },
   "card": {
     "expectedOutput": "Hello again!\n",

@@ -15,7 +15,7 @@
     "choices": [
       "name age",
       "mina 20",
-      "mina20"
+      "\"mina\" 20"
     ],
     "answer": 1
   }

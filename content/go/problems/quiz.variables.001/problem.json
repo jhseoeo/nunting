@@ -12,7 +12,7 @@
   },
   "quiz": {
     "choices": [
-      "<nil> <nil>\nfalse",
+      "0 0\ntrue",
       "0 false\nfalse",
       "0 false\ntrue"
     ],
