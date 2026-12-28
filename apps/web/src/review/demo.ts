@@ -3,7 +3,7 @@
 // 글을 지어내지 않고 비워 둔다. 그러면 화면이 정해 둔 안내를 보여 준다.
 import type { ReviewGrader } from './ai.ts'
 
-const TELLS = /ok|키|있는지|없|0|영|처음|먼저|첫|또|다시|중복|구분|존재/i
+const TELLS = /ok|키|있는지|없|0|영|처음|먼저|첫|또|다시|중복|구분|존재|float64|나누기 전|끼리/i
 
 export const demoGrader: ReviewGrader = async (req) =>
   req.marks.map((m) => ({ id: m.id, verdict: m.target === null ? 'wrong' : TELLS.test(m.reason) ? 'correct' : 'partial', feedback: '' }))

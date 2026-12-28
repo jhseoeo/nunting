@@ -1,0 +1,24 @@
+{
+  "id": "quiz.hello-world.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "hello-world"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`func`로 함수 두 개를 만들었다."
+  },
+  "quiz": {
+    "choices": [
+      "bye\nhello",
+      "hello",
+      "hello\nbye"
+    ],
+    "answer": 1,
+    "explanation": {
+      "ko": "프로그램을 실행하면 `main` 함수만 불린다. `bye`는 부르는 곳이 없어서 돌지 않는다."
+    }
+  }
+}

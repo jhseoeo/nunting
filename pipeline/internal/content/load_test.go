@@ -519,3 +519,47 @@ func TestSaveCatalogRoundTrip(t *testing.T) {
 		}
 	}
 }
+
+func TestOutline(t *testing.T) {
+	var ids []string
+	sections := func(c *content.Catalog, lessons ...content.OutlineLesson) {
+		c.Curriculum.Outline = []content.OutlineSection{{Title: content.Text{Ko: "x"}, Lessons: lessons}}
+	}
+	all := func(c *content.Catalog) []content.OutlineLesson {
+		var out []content.OutlineLesson
+		ids = nil
+		for _, u := range c.Curriculum.Units {
+			for _, r := range u.Rounds {
+				out = append(out, content.OutlineLesson{Round: r.ID})
+				ids = append(ids, "curriculum."+u.ID+"."+r.ID)
+			}
+		}
+		return out
+	}
+	soon := content.OutlineLesson{Soon: &content.Text{Ko: "later"}}
+	if got := mutated(t, func(c *content.Catalog) { sections(c, append(all(c), soon)...) }); len(got) != 0 {
+		t.Errorf("every round once and a lesson not written yet: %v", got)
+	}
+	got := mutated(t, func(c *content.Catalog) { all(c); sections(c, soon) })
+	for _, id := range ids {
+		if !got[id+" E_REF"] {
+			t.Errorf("round left out: want %s E_REF, got %v", id, got)
+		}
+	}
+	for name, tc := range map[string]struct {
+		extra content.OutlineLesson
+		code  string
+	}{
+		"unknown round": {content.OutlineLesson{Round: "nope"}, "E_REF"},
+		"neither":       {content.OutlineLesson{}, "E_SCHEMA"},
+		"both":          {content.OutlineLesson{Round: "nope", Soon: soon.Soon}, "E_SCHEMA"},
+	} {
+		if got := mutated(t, func(c *content.Catalog) { sections(c, append(all(c), tc.extra)...) }); !got["curriculum.outline[0] "+tc.code] {
+			t.Errorf("%s: got %v", name, got)
+		}
+	}
+	twice := mutated(t, func(c *content.Catalog) { sections(c, append(all(c), all(c)...)...) })
+	if !twice["curriculum.outline[0] E_SCHEMA"] {
+		t.Errorf("listed twice: got %v", twice)
+	}
+}

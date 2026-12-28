@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { requirePageUser } from '@/auth/server'
 import { LanguageLinks, otherOpenLanguages } from '@/components/LanguageLinks'
 import { PageFrame } from '@/components/PageFrame'
+import { lessonOrder, outline } from '@/content/outline'
 import { findRound, getContent } from '@/content/server'
 import { pickText } from '@/content/text'
 import { getDb } from '@/db/client'
@@ -42,16 +43,17 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
   }
   const target = continueTarget(language, curriculum, progress)
   const targetRound = target && findRound(language, target.unitId, target.roundId)
-  const total = curriculum.units.reduce((n, u) => n + u.rounds.length, 0)
+  const sections = outline(curriculum)
+  const lessons = lessonOrder(curriculum)
+  const total = lessons.length
+  const unwritten = sections.some((s) => s.lessons.some((l) => 'soon' in l))
   let n = 0
   const soon = LANGUAGES.filter((l) => l.status !== 'open')
-  const firstUnit = curriculum.units.find((u) => u.rounds.length > 0)
-  const firstRound = firstUnit?.rounds[0]
-  const first = firstUnit && firstRound ? { unit: firstUnit, round: firstRound } : null
+  const first = lessons[0]
   const lesson = targetRound
     ? { href: target.href, label: t('continue', { round: roundLabel(targetRound.round, concepts, locale) }) }
     : first && !progress.last
-      ? { href: roundPath(language, first.unit.id, first.round.id), label: t('begin', { round: roundLabel(first.round, concepts, locale) }) }
+      ? { href: roundPath(language, first.unitId, first.roundId), label: t('begin', { round: roundLabel(first.round, concepts, locale) }) }
       : null
   const allDone = progress.last !== null && !lesson
   const targetKey = target ? `${target.unitId}/${target.roundId}` : null
@@ -63,7 +65,7 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
             <h1 className="text-headline-lg">{languageName(language)}</h1>
             <LanguageLinks current={language} path={learnPath} due={Object.fromEntries(otherDue)} />
           </div>
-          <p className="text-graphite tabular-nums">{t('progress', { done: done.size, total })}</p>
+          <p className="text-graphite tabular-nums">{t(unwritten ? 'progressOpen' : 'progress', { done: done.size, total })}</p>
         </header>
         {/* 할 일: 레슨이 남았으면 레슨이, 다 끝냈으면 복습이 주 버튼이다. 할 복습이 없으면 다음 복습 시각을 알린다. */}
         <div data-todo className="space-y-3">
@@ -82,18 +84,27 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
           {review.due === 0 && review.nextAt && <NextReview at={review.nextAt.toISOString()} />}
           {review.due === 0 && !review.nextAt && allDone && <p className="text-graphite">{t('noReviewYet')}</p>}
         </div>
-        {curriculum.units.length === 0 && <p>{t('empty')}</p>}
-        {curriculum.units.map((u) => (
-          <section key={u.id} className="space-y-3">
-            <h2 className="text-headline-md">{pickText(u.title, locale)}</h2>
+        {sections.length === 0 && <p>{t('empty')}</p>}
+        {sections.map((s) => (
+          <section key={s.title.ko} className="space-y-3">
+            <h2 className="text-headline-md">{pickText(s.title, locale)}</h2>
             <ol className="border-t border-rule">
-              {u.rounds.map((r) => {
-                const key = `${u.id}/${r.id}`
+              {s.lessons.map((l) => {
+                if ('soon' in l)
+                  return (
+                    <li key={l.soon.ko} data-soon-lesson className="flex items-center gap-4 border-b border-rule py-3 pr-2 text-graphite">
+                      <span className="w-8 shrink-0 text-right font-mono text-label-md tabular-nums">{++n}</span>
+                      <span className="min-w-0 flex-1">{pickText(l.soon, locale)}</span>
+                      <span className="text-label-md">{t('soonLesson')}</span>
+                    </li>
+                  )
+                const { unitId, round: r } = l
+                const key = `${unitId}/${r.id}`
                 const isDone = done.has(key)
                 return (
                   <li key={r.id} className="border-b border-rule">
                     <Link
-                      href={roundPath(language, u.id, r.id)}
+                      href={roundPath(language, unitId, r.id)}
                       data-next={key === targetKey || undefined}
                       className="round-row"
                     >

@@ -1,15 +1,10 @@
+import { lessonOrder } from './outline.ts'
 import type { Curriculum } from './schema.ts'
 
-// 같은 단원의 다음 회차, 없으면 다음 단원의 첫 회차, 없으면 null.
+// 목록 순서로 다음 회차, 마지막이거나 모르는 회차면 null. 아직 없는 레슨은 건너뛴다.
 export function nextRound(c: Curriculum, unitId: string, roundId: string): { unitId: string; roundId: string } | null {
-  const ui = c.units.findIndex((u) => u.id === unitId)
-  const unit = c.units[ui]
-  if (!unit) return null
-  const ri = unit.rounds.findIndex((r) => r.id === roundId)
-  if (ri < 0) return null
-  const sameUnit = unit.rounds[ri + 1]
-  if (sameUnit) return { unitId, roundId: sameUnit.id }
-  const nextUnit = c.units[ui + 1]
-  const first = nextUnit?.rounds[0]
-  return nextUnit && first ? { unitId: nextUnit.id, roundId: first.id } : null
+  const all = lessonOrder(c)
+  const at = all.findIndex((r) => r.unitId === unitId && r.roundId === roundId)
+  const next = at < 0 ? undefined : all[at + 1]
+  return next ? { unitId: next.unitId, roundId: next.roundId } : null
 }

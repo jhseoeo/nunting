@@ -6,10 +6,11 @@ import { highlightCode, type CodeFileView } from '../code/highlight.ts'
 import type { Locale } from '../i18n/locale.ts'
 import type { BundledProblem } from './build.ts'
 import { figureView, type FigureView } from './figure.ts'
+import type { Try } from './schema.ts'
 import { pickText } from './text.ts'
 
 export type ProblemView =
-  | { id: string; type: 'card'; prompt: string; example: CodeFileView[]; expectedOutput: string; predict?: { choices: string[]; answer: number }; figure?: FigureView }
+  | { id: string; type: 'card'; prompt: string; example: CodeFileView[]; expectedOutput: string; predict?: { choices: string[]; answer: number }; tries?: Try[]; figure?: FigureView }
   | { id: string; type: 'quiz'; prompt: string; code: CodeFileView[]; choices: string[]; answer: number; explanation: string; figure?: FigureView }
   | {
       id: string
@@ -74,6 +75,7 @@ export async function toProblemView(p: BundledProblem, locale: Locale): Promise<
         expectedOutput: p.card.expectedOutput,
         ...figure,
         ...(p.card.choices && p.card.answer !== undefined && { predict: { choices: p.card.choices, answer: p.card.answer } }),
+        ...(p.card.tries && { tries: p.card.tries }),
       }
     case 'quiz':
       return {

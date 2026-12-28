@@ -1,6 +1,46 @@
 {
   "units": [
     {
+      "id": "start",
+      "title": {
+        "ko": "시작"
+      },
+      "rounds": [
+        {
+          "id": "hello-world",
+          "concepts": [
+            "hello-world"
+          ],
+          "card": "card.hello-world.001",
+          "moreCards": [
+            "card.hello-world.002",
+            "card.hello-world.003"
+          ],
+          "practice": [
+            "quiz.hello-world.001"
+          ],
+          "assessment": []
+        },
+        {
+          "id": "variables",
+          "concepts": [
+            "variables"
+          ],
+          "card": "card.variables.001",
+          "moreCards": [
+            "card.variables.002"
+          ],
+          "practice": [
+            "quiz.variables.001",
+            "quiz.variables.002"
+          ],
+          "assessment": [
+            "review.int-division.001"
+          ]
+        }
+      ]
+    },
+    {
       "id": "basics",
       "title": {
         "ko": "빈 값"
@@ -139,6 +179,92 @@
             "review.finish-order.002",
             "brief.finish-order.001"
           ]
+        }
+      ]
+    }
+  ],
+  "outline": [
+    {
+      "title": {
+        "ko": "시작"
+      },
+      "lessons": [
+        {
+          "round": "hello-world"
+        },
+        {
+          "round": "variables"
+        },
+        {
+          "soon": {
+            "ko": "함수"
+          }
+        },
+        {
+          "soon": {
+            "ko": "if와 for"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "ko": "여러 값 담기"
+      },
+      "lessons": [
+        {
+          "round": "slice-window"
+        },
+        {
+          "round": "maps"
+        }
+      ]
+    },
+    {
+      "title": {
+        "ko": "타입과 포인터"
+      },
+      "lessons": [
+        {
+          "soon": {
+            "ko": "struct와 메서드"
+          }
+        },
+        {
+          "round": "value-copy"
+        }
+      ]
+    },
+    {
+      "title": {
+        "ko": "에러와 인터페이스"
+      },
+      "lessons": [
+        {
+          "round": "error-wrap"
+        },
+        {
+          "soon": {
+            "ko": "인터페이스"
+          }
+        }
+      ]
+    },
+    {
+      "title": {
+        "ko": "실행 순서"
+      },
+      "lessons": [
+        {
+          "round": "defer"
+        },
+        {
+          "round": "goroutines"
+        },
+        {
+          "soon": {
+            "ko": "채널"
+          }
         }
       ]
     }

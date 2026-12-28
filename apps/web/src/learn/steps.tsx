@@ -40,7 +40,7 @@ export function problemSteps(
         // 리뷰와 조건 쓰기의 이름은 답을 연 뒤에만 보낸다. 그 전에는 페이지 데이터에도 없다.
         names: names ?? (v.type === 'quiz' || v.type === 'write' ? concepts : []),
         opened: names !== null || saved?.type === 'quiz',
-        ...(v.type === 'card' && v.predict && { predict: true }),
+        ...(v.type === 'card' && (v.predict || v.tries) && { waits: true }),
         node: renderStep(v, opts, card?.id === opts.lessonCard ? undefined : card, saved),
       }
     }),

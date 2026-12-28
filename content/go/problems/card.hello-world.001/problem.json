@@ -1,0 +1,24 @@
+{
+  "id": "card.hello-world.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "hello-world"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`fmt.Println`은 괄호 안의 값을 찍고 줄을 바꾼다."
+  },
+  "card": {
+    "expectedOutput": "Hello, World!\n",
+    "tries": [
+      {
+        "do": "run"
+      },
+      {
+        "do": "text"
+      }
+    ]
+  }
+}

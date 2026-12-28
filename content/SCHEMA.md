@@ -106,6 +106,10 @@ content/go/
   `optional`(write 문제 id 목록. 없으면 키를 뺀다. 레슨을 끝낸 화면에서 골라 풀고, 안 풀어도 레슨은 끝난다).
   각 자리의 문제는 존재해야 하고 유형이 자리에 맞아야 한다 (card와 moreCards 자리에는 card만).
 
+- `outline[]`: 배우는 사람에게 보일 순서. 없으면 `units`에 적힌 순서다. 진도와 주소는 단원 id와 회차 id로 저장되니, 순서를 바꿀 때 회차를 다른 단원으로 옮기지 말고 여기만 고친다.
+  - `title`(`Text`), `lessons[]`. 레슨은 `{"round": "회차 id"}` 아니면 아직 없는 레슨의 이름 `{"soon": Text}`다.
+  - 모든 회차가 한 번씩 있어야 한다. 빠지면 목록에서 열 수 없다(`E_REF`). 단원 제목은 `outline`이 있으면 화면에 나오지 않는다.
+
 ### Problem (`problem.json`)
 - `id`, `type`, `status`: 위 규칙.
 - `concepts`: 문제가 다루는 개념 id. `prereqs`: 선행 개념 id (리뷰 문제가 출제 대상이 되는 조건, 설계 문서 §3.6).
@@ -126,6 +130,10 @@ content/go/
 
 ### CardSpec
 - `choices`, `answer`: 있으면 글보다 먼저 출력을 고르게 한다. 규칙은 QuizSpec과 같다. 글(`prompt`)은 고른 뒤에 나온다. 둘 다 있거나 둘 다 없어야 한다.
+- `tries`: 코드를 직접 돌리고 고쳐 보게 한다. 글(`prompt`)은 첫 번째를 한 뒤에 나온다. `choices`와 함께 쓰지 않고, `example/`은 파일 하나여야 한다. 화면의 할 일 문장은 `messages`의 `try`에 있고, 했는지는 `apps/web/src/learn/tries.ts`가 실행 결과로 정한다.
+  - `{"do": "run"}`: 그대로 돌린다. `{"do": "text"}`: 따옴표 안을 바꿔 돌린다.
+  - `{"do": "delete", "line": 3}`, `{"do": "replace", "line": 1, "with": "package hello"}`: 그 줄을 지우거나 바꿔 컴파일 에러를 본다. 검증기가 그대로 고쳐 돌려 보고, 그래도 돌면 `E_SCHEMA`다.
+  - `{"do": "restore"}`: 앞에서 망가뜨린 코드를 처음 코드로 되돌려 돌린다.
 - `expectedOutput`: `example/` 실행의 표준 출력 전체. 마지막 줄바꿈까지 바이트 단위로 같아야 한다
   (`fmt.Println`으로 끝나면 `"...\n"`).
 

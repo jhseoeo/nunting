@@ -21,7 +21,9 @@ export const PitfallSchema = z.strictObject({
 // moreCards: card 바로 뒤에 이어 보여 줄 카드. 진도에는 카드가 몇 장이든 한 단계다 (learn/stepNumber.ts).
 export const RoundSchema = z.strictObject({ id, concepts: ids, card: id, moreCards: ids.optional(), practice: ids, assessment: ids, optional: ids.optional() })
 export const UnitSchema = z.strictObject({ id, title: TextSchema, rounds: z.array(RoundSchema) })
-export const CurriculumSchema = z.strictObject({ units: z.array(UnitSchema) })
+// outline: 목록에 보일 순서 (content/outline.ts). 회차는 id로 가리키고, 아직 없는 레슨은 이름만 적는다.
+export const OutlineSchema = z.array(z.strictObject({ title: TextSchema, lessons: z.array(z.union([z.strictObject({ round: id }), z.strictObject({ soon: TextSchema })])).min(1) })).min(1)
+export const CurriculumSchema = z.strictObject({ units: z.array(UnitSchema), outline: OutlineSchema.optional() })
 
 // 답을 고르거나 연 뒤에 글을 줄여 주는 그림 (learn/Figure.tsx). 처음 코드의 값이라, 코드를 고치면 화면이 숨긴다.
 // map: map 하나에서 키 여럿을 읽는다. cases: 같은 키를 서로 다른 map에서 읽는다. slice: 배열 하나를 slice 둘이 본다.
@@ -64,6 +66,15 @@ export const ConditionSchema = z.strictObject({ pitfall: id, text: TextSchema, e
 // 문법을 모르는 사람만 그 줄의 ?를 눌러 보는 한 줄 설명. file이 없으면 첫 파일이다.
 export const HintSchema = z.strictObject({ file: z.string().min(1).optional(), line: z.number().int().min(1), text: TextSchema })
 
+// 설명 카드에서 직접 해 볼 것 (learn/tries.ts). text: 따옴표 안을 바꿔 돌린다. delete, replace: 그 줄을 지우거나 with로 바꿔 컴파일 에러를 본다. restore: 처음 코드로 되돌려 돌린다.
+export const TrySchema = z.discriminatedUnion('do', [
+  z.strictObject({ do: z.literal('run') }),
+  z.strictObject({ do: z.literal('text') }),
+  z.strictObject({ do: z.literal('delete'), line: z.number().int().min(1) }),
+  z.strictObject({ do: z.literal('replace'), line: z.number().int().min(1), with: z.string().min(1) }),
+  z.strictObject({ do: z.literal('restore') }),
+])
+
 const common = {
   id,
   status: z.enum(['candidate', 'approved']),
@@ -79,7 +90,7 @@ const common = {
 
 // type마다 그 유형의 spec 키 하나만 있다.
 export const ProblemSchema = z.discriminatedUnion('type', [
-  z.strictObject({ ...common, type: z.literal('card'), card: z.strictObject({ expectedOutput: z.string(), choices: z.array(z.string()).min(2).max(6).optional(), answer: z.number().int().min(0).optional() }) }), // choices가 있으면 출력을 먼저 고르게 하고, 고른 뒤에 결과와 prompt를 보여 준다
+  z.strictObject({ ...common, type: z.literal('card'), card: z.strictObject({ expectedOutput: z.string(), choices: z.array(z.string()).min(2).max(6).optional(), answer: z.number().int().min(0).optional(), tries: z.array(TrySchema).min(1).optional() }) }), // choices가 있으면 출력을 먼저 고르게 하고, 고른 뒤에 결과와 prompt를 보여 준다. tries가 있으면 직접 돌려 보게 하고, 첫 번째를 한 뒤에 prompt를 보여 준다
   z.strictObject({
     ...common,
     type: z.literal('quiz'),
@@ -120,6 +131,7 @@ export const ProblemSchema = z.discriminatedUnion('type', [
 ])
 
 export type Text = z.infer<typeof TextSchema>
+export type Try = z.infer<typeof TrySchema>
 export type Figure = z.infer<typeof FigureSchema>
 export type Concept = z.infer<typeof ConceptSchema>
 export type Pitfall = z.infer<typeof PitfallSchema>

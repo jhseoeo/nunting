@@ -1,0 +1,71 @@
+{
+  "id": "review.int-division.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "variables"
+  ],
+  "pitfalls": [
+    "int-division"
+  ],
+  "prereqs": [
+    "variables"
+  ],
+  "prompt": {
+    "ko": "AI에게 이렇게 시켰고 보이는 테스트는 통과한다."
+  },
+  "review": {
+    "request": {
+      "ko": "달린 시간과 거리로 1km에 몇 분 걸렸는지 구해서 출력해 줘. 소수점 아래까지 나와야 해. 시간은 초로, 거리는 km로 적을게."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "달린 거리를 분으로 나눠 1분에 간 거리를 출력한다."
+        },
+        {
+          "ko": "초를 분으로 바꾸고 거리로 나눠 출력한다."
+        },
+        {
+          "ko": "초를 거리로 나눈 다음 60을 곱해 출력한다."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "10번 줄이 초를 분으로 바꾸고 11번 줄이 거리로 나눈다."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "pitfall": "int-division",
+        "file": "main.go",
+        "lines": [
+          10,
+          10
+        ],
+        "alsoLines": [
+          {
+            "line": 5,
+            "why": "`seconds`를 처음부터 `float64`로 만들어도 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`seconds`와 `60`이 둘 다 정수라서 `seconds / 60`은 소수점 아래를 버린다. 1530초는 25.5분인데 `minutes`에는 25가 들어간다. 11번 줄에서 `float64(minutes)`로 바꿔도 버린 0.5분은 돌아오지 않는다. 보이는 테스트의 초는 모두 60으로 나누어떨어져서 통과한다.\n\n```go\nminutes := float64(seconds) / 60\n```\n\n`seconds`를 처음부터 `float64`로 만들어도 된다."
+        },
+        "shown": {
+          "ko": "1530초는 25.5분인데 `seconds / 60`은 `25`다. 다음 줄에서 `float64`로 바꿔도 버린 0.5분은 돌아오지 않는다."
+        },
+        "gradingNote": {
+          "ko": "나눈 뒤의 값을 손보는 지시는 틀린다. `seconds / 60`의 결과를 `float64`로 바꾸거나 `pace`를 소수점 둘째 자리까지 찍어도 이미 버린 뒤라 1530초가 25분으로 계산된다. 분을 거치지 말고 `seconds`를 `float64`로 바꿔 바로 나누라는 말은 맞다."
+        },
+        "instruction": {
+          "ko": "60으로 나누기 전에 `seconds`를 `float64`로 바꿔 줘. 지금은 `int`끼리 나눠서 1분이 안 되는 초가 없어져."
+        },
+        "hiddenTests": [
+          "TestPaceKeepsSeconds"
+        ]
+      }
+    ]
+  }
+}

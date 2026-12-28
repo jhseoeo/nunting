@@ -86,7 +86,8 @@ class LineNumber extends GutterMarker {
   }
 }
 
-export function LiveCode({ file, review, onEdit, autoRun = false, below }: { file: CodeFileView; review?: LiveReview; onEdit?: (content: string | null) => void; autoRun?: boolean; below?: (last: LastRun | null, edited: boolean) => ReactNode }) {
+// onRun: 돌리고 나면 돌린 코드와 결과를 알린다. primary: 실행이 이 화면의 주 버튼이다.
+export function LiveCode({ file, review, onEdit, onRun, autoRun = false, primary = false, below }: { file: CodeFileView; review?: LiveReview; onEdit?: (content: string | null) => void; onRun?: (run: { content: string; outcome: RunOutcome }) => void; autoRun?: boolean; primary?: boolean; below?: (last: LastRun | null, edited: boolean) => ReactNode }) {
   const t = useTranslations('live')
   const original = useState(() => sourceOf(file))[0]
   const syntax = useSyntax(useLanguage())
@@ -256,7 +257,10 @@ export function LiveCode({ file, review, onEdit, autoRun = false, below }: { fil
     const files: SourceFile[] = [{ name: file.name, content: doc.text }]
     try {
       const outcome = await runner.run(files)
-      if (outcome.kind !== 'cancelled') setLast({ edited, result: { outcome } })
+      if (outcome.kind !== 'cancelled') {
+        setLast({ edited, result: { outcome } })
+        onRun?.({ content: doc.text, outcome })
+      }
     } catch (error) {
       setLast({ edited, result: { error } })
     } finally {
@@ -306,7 +310,7 @@ export function LiveCode({ file, review, onEdit, autoRun = false, below }: { fil
               {t('reset')}
             </button>
           )}
-          <button ref={runButton} type="button" title={t('runKey')} aria-keyshortcuts="Meta+Enter Control+Enter" onClick={busy ? () => runner.cancel() : go} className="btn btn-sm">
+          <button ref={runButton} type="button" title={t('runKey')} aria-keyshortcuts="Meta+Enter Control+Enter" onClick={busy ? () => runner.cancel() : go} className={`btn btn-sm ${primary ? 'btn-primary' : ''}`}>
             {t(busy ? 'stop' : 'run')}
           </button>
         </figcaption>

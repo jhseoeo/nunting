@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { requirePageUser } from '@/auth/server'
 import { nextRound } from '@/content/nav'
+import { sectionTitle } from '@/content/outline'
 import { findRound, getContent } from '@/content/server'
 import { pickText } from '@/content/text'
 import { getDb } from '@/db/client'
@@ -60,7 +61,7 @@ export default async function RoundPage({
           {languageName(language)}
         </Link>
         <span aria-hidden>/</span>
-        <span className="truncate">{pickText(unit.title, locale)}</span>
+        <span className="truncate">{pickText(sectionTitle(content.curriculum, round.id) ?? unit.title, locale)}</span>
         <span aria-hidden>/</span>
       </nav>
       <h1 className="truncate text-headline-md">{roundLabel(round, content.concepts, locale)}</h1>

@@ -1,0 +1,24 @@
+{
+  "id": "quiz.variables.002",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "variables"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`total`을 `count`로 두 번 나눈다."
+  },
+  "quiz": {
+    "choices": [
+      "3.5\n3.5",
+      "3\n3",
+      "3\n3.5"
+    ],
+    "answer": 2,
+    "explanation": {
+      "ko": "`int`끼리 나누면 소수점 아래를 버린다. `float64(total)`은 `total`을 소수도 담는 타입 `float64`로 바꾼 값이다."
+    }
+  }
+}

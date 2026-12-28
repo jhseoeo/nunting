@@ -39,8 +39,23 @@ type Unit struct {
 	Rounds []Round `json:"rounds"`
 }
 
+// Curriculum: Units own the rounds, and saved progress and page addresses are
+// made of a unit id and a round id. Outline is the order learners see; without
+// it that is the order of Units. Reordering changes only Outline.
 type Curriculum struct {
-	Units []Unit `json:"units"`
+	Units   []Unit           `json:"units"`
+	Outline []OutlineSection `json:"outline,omitempty"`
+}
+
+type OutlineSection struct {
+	Title   Text            `json:"title"`
+	Lessons []OutlineLesson `json:"lessons"`
+}
+
+// OutlineLesson is a round, by id, or the name of a lesson not written yet.
+type OutlineLesson struct {
+	Round string `json:"round,omitempty"`
+	Soon  *Text  `json:"soon,omitempty"`
 }
 
 type Provenance struct {
@@ -79,10 +94,25 @@ type Hint struct {
 // CardSpec: running example/main.go must print ExpectedOutput exactly,
 // final newline included. With Choices the learner predicts the output first and
 // Prompt is shown after the pick; Choices and Answer follow the rules of QuizSpec.
+// With Tries the learner runs and edits the code, and Prompt is shown after the
+// first try. A card has Choices or Tries, not both.
 type CardSpec struct {
 	ExpectedOutput string   `json:"expectedOutput"`
 	Choices        []string `json:"choices,omitempty"`
 	Answer         *int     `json:"answer,omitempty"`
+	Tries          []Try    `json:"tries,omitempty"`
+}
+
+// Try is one thing to do with the code of a card. Do is
+//   - "run": run it as it is
+//   - "text": change the text in the quotes and run it
+//   - "delete": delete Line, which must break the program
+//   - "replace": change Line to With, which must break the program
+//   - "restore": go back to the first code and run it, after one that broke it
+type Try struct {
+	Do   string `json:"do"`
+	Line int    `json:"line,omitempty"`
+	With string `json:"with,omitempty"`
 }
 
 // QuizSpec: running code/main.go must print Choices[Answer], compared after

@@ -192,7 +192,7 @@ test('a day without reviews always names a time at which one opens', () => {
     for (const units of [content.curriculum.units, [{ ...content.curriculum.units[0]!, rounds: content.curriculum.units[0]!.rounds.slice(0, 1) }]]) {
       const l = learner(answer, { ...content, curriculum: { units } })
       l.review(60)
-      expect(l.log.length).toBeGreaterThan(5)
+      expect(l.log.length).toBeGreaterThan(3) // Hello, World는 문제가 하나라 두 달에 네 번 나온다
       expect(l.empty.filter((x) => !x.opens)).toEqual([])
     }
   }

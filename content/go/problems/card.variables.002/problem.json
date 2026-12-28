@@ -1,0 +1,26 @@
+{
+  "id": "card.variables.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "variables"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`age`는 만들 때 `int`로 정해져서 문자열을 넣을 수 없다. 값을 바꿀 때는 `:=` 말고 `=`를 쓴다."
+  },
+  "card": {
+    "expectedOutput": "21\n",
+    "tries": [
+      {
+        "do": "run"
+      },
+      {
+        "do": "replace",
+        "line": 7,
+        "with": "\tage = \"21\""
+      }
+    ]
+  }
+}

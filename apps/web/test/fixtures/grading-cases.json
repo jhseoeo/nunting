@@ -4611,6 +4611,222 @@
       "expect": [
         "missed"
       ]
+    },
+    {
+      "name": "평균 맞음",
+      "problem": "review.int-division.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "나누기 전에 total이랑 count를 float64로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "평균 맞음, 원인만",
+      "problem": "review.int-division.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "int끼리 나눠서 소수점 아래가 잘린 다음에 float64로 바뀌어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "평균 옆줄 맞음, 처음부터 float64",
+      "problem": "review.int-division.001",
+      "marks": [
+        {
+          "line": 5,
+          "reason": "total이랑 count를 int 말고 float64로 만들어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "평균 막연",
+      "problem": "review.int-division.001",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "평균이 이상하게 나올 때가 있어. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "평균 반쪽: 출력만",
+      "problem": "review.int-division.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 10,
+          "reason": "출력할 때 소수점 둘째 자리까지 나오게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "평균 반쪽: 반올림",
+      "problem": "review.int-division.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 10,
+          "reason": "나눈 값을 반올림해서 average에 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "평균 반쪽: 이미 float64",
+      "problem": "review.int-division.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 10,
+          "reason": "average를 float64로 만들어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "페이스 맞음",
+      "problem": "review.int-division.002",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "60으로 나누기 전에 seconds를 float64로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "페이스 맞음, 원인만",
+      "problem": "review.int-division.002",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "초를 분으로 바꿀 때 int끼리 나눠서 30초 같은 나머지가 잘려",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "페이스 옆줄 맞음, 처음부터 float64",
+      "problem": "review.int-division.002",
+      "marks": [
+        {
+          "line": 5,
+          "reason": "seconds를 int 말고 float64로 만들어 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "페이스 막연",
+      "problem": "review.int-division.002",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "분 계산이 이상해. 확인해 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "페이스 반쪽: 나눈 뒤에 바꾸기",
+      "problem": "review.int-division.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 10,
+          "reason": "seconds를 60으로 나눈 값을 float64로 바꿔서 minutes에 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "페이스 반쪽: 출력만",
+      "problem": "review.int-division.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 10,
+          "reason": "pace를 소수점 둘째 자리까지 출력해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "진행률 맞음",
+      "problem": "review.int-division.003",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "100을 먼저 곱하고 all로 나눠 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "진행률 맞음, 원인만",
+      "problem": "review.int-division.003",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "int끼리 나누니까 다 끝내기 전에는 done / all이 0이야",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "진행률 맞음, float64로",
+      "problem": "review.int-division.003",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "done이랑 all을 float64로 바꿔서 나누고 100을 곱한 다음 int로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "진행률 막연",
+      "problem": "review.int-division.003",
+      "marks": [
+        {
+          "line": 10,
+          "reason": "퍼센트가 이상하게 나와. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "진행률 반쪽: 결과 타입만",
+      "problem": "review.int-division.003",
+      "half": true,
+      "marks": [
+        {
+          "line": 10,
+          "reason": "percent를 float64로 만들어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "진행률 반쪽: 괄호",
+      "problem": "review.int-division.003",
+      "half": true,
+      "marks": [
+        {
+          "line": 10,
+          "reason": "done / all에 괄호를 쳐서 먼저 나누고 100을 곱해 줘",
+          "expect": "wrong"
+        }
+      ]
     }
   ]
 }

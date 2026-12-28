@@ -215,3 +215,30 @@ func TestRejectedCodeNotRun(t *testing.T) {
 		t.Errorf("took %s; program seems to have been run", d)
 	}
 }
+
+// A card may ask the learner to break the program and put it back. The edit is
+// made for real, so one that leaves the program running is caught.
+func TestCardTries(t *testing.T) {
+	try := func(tries ...content.Try) *content.Problem {
+		p := fixture(t, "card.basic.001")
+		p.Card.Tries = tries
+		return p
+	}
+	expectCodes(t, try(content.Try{Do: "run"}, content.Try{Do: "text"}))
+	expectCodes(t, try(content.Try{Do: "delete", Line: 3}, content.Try{Do: "restore"}))
+	expectCodes(t, try(content.Try{Do: "replace", Line: 1, With: "package hello"}))
+	for name, p := range map[string]*content.Problem{
+		"blank line":           try(content.Try{Do: "delete", Line: 2}),
+		"nothing to restore":   try(content.Try{Do: "restore"}),
+		"no line":              try(content.Try{Do: "delete"}),
+		"with without replace": try(content.Try{Do: "delete", Line: 3, With: "x"}),
+		"unknown":              try(content.Try{Do: "jump"}),
+	} {
+		t.Run(name, func(t *testing.T) { expectCodes(t, p, "E_SCHEMA") })
+	}
+	expectCodes(t, try(content.Try{Do: "delete", Line: 99}), "E_LINES_RANGE")
+
+	both := try(content.Try{Do: "run"})
+	both.Card.Choices, both.Card.Answer = []string{"hello", "bye"}, new(int)
+	expectCodes(t, both, "E_SCHEMA")
+}

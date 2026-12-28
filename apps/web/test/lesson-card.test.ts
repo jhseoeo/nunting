@@ -8,6 +8,7 @@ test('every structure has the card that teaches it, idioms have none', async () 
   const content = await buildContentBundle('../../content/go', { includeCandidates: true })
   const cards = await Promise.all(content.pitfalls.map(async (p) => [p.id, (await pitfallCard(content, p.id, 'ko'))?.id]))
   expect(Object.fromEntries(cards)).toEqual({
+    'int-division': 'card.variables.001',
     'zero-value': 'card.maps.001',
     'slice-window': 'card.slice-window.001',
     'value-copy': 'card.structs.001',

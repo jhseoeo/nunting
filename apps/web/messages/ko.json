@@ -46,7 +46,9 @@
     "begin": "{round}부터 시작",
     "review": "오늘 복습 {n}개 풀기",
     "nextReview": "지금 할 복습은 없어요. 다음 복습은 {time}에 열려요.",
-    "noReviewYet": "레슨에서 문제를 풀면 하루 뒤부터 복습이 열려요."
+    "noReviewYet": "레슨에서 문제를 풀면 하루 뒤부터 복습이 열려요.",
+    "soonLesson": "준비 중",
+    "progressOpen": "지금 풀 수 있는 레슨 {total}개 중 {done}개 끝냄"
   },
   "round": {
     "done": "레슨 끝",
@@ -301,5 +303,14 @@
   },
   "figure": {
     "missing": "키 없음"
+  },
+  "try": {
+    "run": "\"{run}\"을 눌러 보세요.",
+    "text": "따옴표 안을 하고 싶은 말로 바꾸고 다시 실행해 보세요.",
+    "delete": "{line}번 줄을 지우고 실행해 보세요.",
+    "replace": "{line}번 줄을 이렇게 바꾸고 실행해 보세요.",
+    "restore": "\"{reset}\"를 누르고 다시 실행해 보세요.",
+    "done": "완료",
+    "stuck": "코드가 컴파일되지 않았어요. \"{reset}\"를 누르면 처음으로 돌아가요."
   }
 }

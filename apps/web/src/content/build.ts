@@ -62,6 +62,7 @@ export async function buildContentBundle(dir: string, opts: { includeCandidates:
 function filterCurriculum(c: Curriculum, problems: Record<string, unknown>): Curriculum {
   const kept = (ids: string[]) => ids.filter((id) => id in problems)
   return {
+    ...c, // outline은 그대로 둔다. 빠진 회차는 outline.ts가 뺀다
     units: c.units
       .map((u) => ({
         ...u,

@@ -1,5 +1,17 @@
 [
   {
+    "id": "hello-world",
+    "name": {
+      "ko": "Hello, World"
+    }
+  },
+  {
+    "id": "variables",
+    "name": {
+      "ko": "변수와 타입"
+    }
+  },
+  {
     "id": "maps",
     "name": {
       "ko": "map"

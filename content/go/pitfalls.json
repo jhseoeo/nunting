@@ -1,5 +1,19 @@
 [
   {
+    "id": "int-division",
+    "name": {
+      "ko": "int끼리 나누면 소수점 아래가 없어진다"
+    },
+    "summary": {
+      "ko": "int를 int로 나눈 값도 int라서 소수점 아래를 버린다. 나눈 뒤에 float64로 바꿔도 버린 값은 돌아오지 않는다. 소수가 필요하면 나누기 전에 float64로 바꾼다."
+    },
+    "concepts": [
+      "variables"
+    ],
+    "difficulty": 1,
+    "kind": "structure"
+  },
+  {
     "id": "zero-value",
     "name": {
       "ko": "값을 안 넣은 자리는 zero value"

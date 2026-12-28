@@ -1,0 +1,25 @@
+{
+  "id": "card.hello-world.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "hello-world"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`fmt`는 출력하는 함수가 든 패키지다. `import`로 가져온 패키지만 쓸 수 있어서 `undefined: fmt`가 나온다."
+  },
+  "card": {
+    "expectedOutput": "Hello again!\n",
+    "tries": [
+      {
+        "do": "delete",
+        "line": 3
+      },
+      {
+        "do": "restore"
+      }
+    ]
+  }
+}

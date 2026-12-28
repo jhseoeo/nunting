@@ -1,0 +1,22 @@
+{
+  "id": "card.variables.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "variables"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`var`로 만들 때는 이름 뒤에 타입을 쓴다. `:=`로 만들면 타입을 안 써도 `20`을 보고 `int`로 정해진다."
+  },
+  "card": {
+    "expectedOutput": "mina 20\n",
+    "choices": [
+      "name age",
+      "mina 20",
+      "mina20"
+    ],
+    "answer": 1
+  }
+}

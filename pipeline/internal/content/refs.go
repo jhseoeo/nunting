@@ -120,7 +120,42 @@ func CheckRefs(c *Catalog) []RefError {
 			}
 		}
 	}
+	checkOutline(c.Curriculum, rounds, add)
 	return errs
+}
+
+// checkOutline requires an outline to list every round exactly once: a round it
+// leaves out could not be reached from the lesson list.
+func checkOutline(c Curriculum, rounds map[string]bool, add func(where, code, format string, args ...any)) {
+	if c.Outline == nil {
+		return
+	}
+	listed := map[string]bool{}
+	for i, s := range c.Outline {
+		where := fmt.Sprintf("curriculum.outline[%d]", i)
+		if len(s.Lessons) == 0 {
+			add(where, "E_SCHEMA", "section has no lessons")
+		}
+		for j, l := range s.Lessons {
+			switch {
+			case (l.Round == "") == (l.Soon == nil):
+				add(where, "E_SCHEMA", "lessons[%d] needs either round or soon", j)
+			case l.Soon != nil:
+			case !rounds[l.Round]:
+				add(where, "E_REF", "unknown round %q", l.Round)
+			case listed[l.Round]:
+				add(where, "E_SCHEMA", "round %q is listed twice", l.Round)
+			}
+			listed[l.Round] = true
+		}
+	}
+	for _, u := range c.Units {
+		for _, r := range u.Rounds {
+			if !listed[r.ID] {
+				add("curriculum."+u.ID+"."+r.ID, "E_REF", "round is missing from the outline")
+			}
+		}
+	}
 }
 
 func checkProblem(p *Problem, concepts, pitfalls map[string]bool, add func(where, code, format string, args ...any)) {

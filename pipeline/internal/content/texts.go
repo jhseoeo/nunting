@@ -67,7 +67,7 @@ func ProblemTexts(p *Problem) []NamedText {
 }
 
 // CatalogTexts lists the translatable Texts of the catalog files: concept
-// names, pitfall names and summaries, unit titles. Keys use ids, e.g.
+// names, pitfall names and summaries, unit titles, outline titles and names. Keys use ids, e.g.
 // "concepts[maps].name", "pitfalls[nil-map-write].summary", "units[basics].title".
 func CatalogTexts(c *Catalog) []NamedText {
 	var out []NamedText
@@ -84,6 +84,15 @@ func CatalogTexts(c *Catalog) []NamedText {
 	for i := range c.Curriculum.Units {
 		x := &c.Curriculum.Units[i]
 		out = append(out, NamedText{fmt.Sprintf("units[%s].title", x.ID), &x.Title})
+	}
+	for i := range c.Curriculum.Outline {
+		s := &c.Curriculum.Outline[i]
+		out = append(out, NamedText{fmt.Sprintf("outline[%d].title", i), &s.Title})
+		for j, l := range s.Lessons {
+			if l.Soon != nil {
+				out = append(out, NamedText{fmt.Sprintf("outline[%d].lessons[%d].soon", i, j), l.Soon})
+			}
+		}
 	}
 	return out
 }

@@ -1,0 +1,26 @@
+{
+  "id": "card.hello-world.003",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "hello-world"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "첫 줄에는 이 파일이 든 패키지의 이름을 쓴다. 실행할 프로그램은 이 이름이 꼭 `main`이어야 한다."
+  },
+  "card": {
+    "expectedOutput": "Hello again!\n",
+    "tries": [
+      {
+        "do": "replace",
+        "line": 1,
+        "with": "package hello"
+      },
+      {
+        "do": "restore"
+      }
+    ]
+  }
+}
