@@ -224,12 +224,13 @@ func TestCardTries(t *testing.T) {
 		p.Card.Tries = tries
 		return p
 	}
-	expectCodes(t, try(content.Try{Do: "run"}, content.Try{Do: "text"}))
+	expectCodes(t, try(content.Try{Do: "run"}, content.Try{Do: "text", Line: 6}))
 	expectCodes(t, try(content.Try{Do: "delete", Line: 3}, content.Try{Do: "restore"}))
 	expectCodes(t, try(content.Try{Do: "replace", Line: 1, With: "package hello"}))
 	for name, p := range map[string]*content.Problem{
 		"blank line":           try(content.Try{Do: "delete", Line: 2}),
 		"nothing to restore":   try(content.Try{Do: "restore"}),
+		"no text":              try(content.Try{Do: "text", Line: 5}),
 		"no line":              try(content.Try{Do: "delete"}),
 		"with without replace": try(content.Try{Do: "delete", Line: 3, With: "x"}),
 		"unknown":              try(content.Try{Do: "jump"}),

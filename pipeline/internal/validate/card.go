@@ -59,25 +59,25 @@ func checkTries(ctx context.Context, env Env, p *content.Problem, files map[stri
 	var fs []Finding
 	broken := false
 	for i, t := range tries {
-		if edits := t.Do == "delete" || t.Do == "replace"; edits != (t.Line != 0) || (t.Do == "replace") != (t.With != "") {
-			fs = append(fs, schema(p, "tries[%d]: line goes with delete and replace, with only with replace", i)...)
+		if edits := t.Do == "text" || t.Do == "delete" || t.Do == "replace"; edits != (t.Line != 0) || (t.Do == "replace") != (t.With != "") {
+			fs = append(fs, schema(p, "tries[%d]: line goes with text, delete and replace, with only with replace", i)...)
+			continue
+		}
+		if n := lineCount(files[name]); t.Line < 0 || t.Line > n {
+			fs = append(fs, Finding{p.ID, "E_LINES_RANGE", fmt.Sprintf("tries[%d]: line %d outside 1..%d of example/%s", i, t.Line, n, name)})
 			continue
 		}
 		switch t.Do {
 		case "run":
 		case "text":
-			if !strings.Contains(string(files[name]), `"`) {
-				fs = append(fs, schema(p, "tries[%d]: the code has no text in quotes to change", i)...)
+			if !strings.Contains(lines[t.Line-1], `"`) {
+				fs = append(fs, schema(p, "tries[%d]: line %d has no text in quotes to change", i, t.Line)...)
 			}
 		case "restore":
 			if !broken {
 				fs = append(fs, schema(p, "tries[%d]: restore comes after an edit that breaks the code", i)...)
 			}
 		case "delete", "replace":
-			if n := lineCount(files[name]); t.Line < 1 || t.Line > n {
-				fs = append(fs, Finding{p.ID, "E_LINES_RANGE", fmt.Sprintf("tries[%d]: line %d outside 1..%d of example/%s", i, t.Line, n, name)})
-				continue
-			}
 			edited := append([]string{}, lines...)
 			edited[t.Line-1] = t.With
 			res, f := toolIn(ctx, env, p, "example", map[string][]byte{name: []byte(strings.Join(edited, "\n"))}, opRun)

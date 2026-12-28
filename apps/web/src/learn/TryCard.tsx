@@ -6,10 +6,10 @@ import { LiveCode, sourceOf } from '@/code/LiveCode'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { useCombo } from './combo'
-import { triesDone, type TryRun } from './tries'
+import { triesBeforeText, triesDone, type TryRun } from './tries'
 import { Workspace } from './Workspace'
 
-// 직접 돌리고 고쳐 보는 설명 카드. 할 일은 처음부터 다 보이고, 카드의 글은 첫 번째를 하고 나면 나온다.
+// 직접 돌리고 고쳐 보는 설명 카드. 할 일은 처음부터 다 보이고, 카드의 글은 해 본 뒤에 나온다(triesBeforeText).
 // 다 하기 전에는 실행이, 다 하면 다음이 주 버튼이다. 안 하고 넘어가도 된다.
 export function TryCard({ view }: { view: Extract<ProblemView, { type: 'card' }> }) {
   const t = useTranslations('try')
@@ -44,7 +44,7 @@ export function TryCard({ view }: { view: Extract<ProblemView, { type: 'card' }>
       </ol>
       <div role="status" className="space-y-6">
         {stuck && <p className="text-sm text-graphite">{t('stuck', { reset: live('reset') })}</p>}
-        {done > 0 && (
+        {done >= triesBeforeText(tries) && (
           <div data-try-text>
             <Markdown source={view.prompt} />
           </div>

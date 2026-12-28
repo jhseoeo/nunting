@@ -66,10 +66,10 @@ export const ConditionSchema = z.strictObject({ pitfall: id, text: TextSchema, e
 // 문법을 모르는 사람만 그 줄의 ?를 눌러 보는 한 줄 설명. file이 없으면 첫 파일이다.
 export const HintSchema = z.strictObject({ file: z.string().min(1).optional(), line: z.number().int().min(1), text: TextSchema })
 
-// 설명 카드에서 직접 해 볼 것 (learn/tries.ts). text: 따옴표 안을 바꿔 돌린다. delete, replace: 그 줄을 지우거나 with로 바꿔 컴파일 에러를 본다. restore: 처음 코드로 되돌려 돌린다.
+// 설명 카드에서 직접 해 볼 것 (learn/tries.ts). text: 그 줄의 따옴표 안을 바꿔 돌린다. delete, replace: 그 줄을 지우거나 with로 바꿔 컴파일 에러를 본다. restore: 처음 코드로 되돌려 돌린다.
 export const TrySchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('run') }),
-  z.strictObject({ do: z.literal('text') }),
+  z.strictObject({ do: z.literal('text'), line: z.number().int().min(1) }),
   z.strictObject({ do: z.literal('delete'), line: z.number().int().min(1) }),
   z.strictObject({ do: z.literal('replace'), line: z.number().int().min(1), with: z.string().min(1) }),
   z.strictObject({ do: z.literal('restore') }),
@@ -90,7 +90,7 @@ const common = {
 
 // type마다 그 유형의 spec 키 하나만 있다.
 export const ProblemSchema = z.discriminatedUnion('type', [
-  z.strictObject({ ...common, type: z.literal('card'), card: z.strictObject({ expectedOutput: z.string(), choices: z.array(z.string()).min(2).max(6).optional(), answer: z.number().int().min(0).optional(), tries: z.array(TrySchema).min(1).optional() }) }), // choices가 있으면 출력을 먼저 고르게 하고, 고른 뒤에 결과와 prompt를 보여 준다. tries가 있으면 직접 돌려 보게 하고, 첫 번째를 한 뒤에 prompt를 보여 준다
+  z.strictObject({ ...common, type: z.literal('card'), card: z.strictObject({ expectedOutput: z.string(), choices: z.array(z.string()).min(2).max(6).optional(), answer: z.number().int().min(0).optional(), tries: z.array(TrySchema).min(1).optional() }) }), // choices가 있으면 출력을 먼저 고르게 하고, 고른 뒤에 결과와 prompt를 보여 준다. tries가 있으면 직접 돌려 보게 하고, prompt는 그 뒤에 보여 준다
   z.strictObject({
     ...common,
     type: z.literal('quiz'),

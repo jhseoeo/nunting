@@ -95,7 +95,7 @@ type Hint struct {
 // final newline included. With Choices the learner predicts the output first and
 // Prompt is shown after the pick; Choices and Answer follow the rules of QuizSpec.
 // With Tries the learner runs and edits the code, and Prompt is shown after the
-// first try. A card has Choices or Tries, not both.
+// first try, or after the error of a try that breaks the program. A card has Choices or Tries, not both.
 type CardSpec struct {
 	ExpectedOutput string   `json:"expectedOutput"`
 	Choices        []string `json:"choices,omitempty"`
@@ -105,7 +105,7 @@ type CardSpec struct {
 
 // Try is one thing to do with the code of a card. Do is
 //   - "run": run it as it is
-//   - "text": change the text in the quotes and run it
+//   - "text": change the text in the quotes on Line and run it
 //   - "delete": delete Line, which must break the program
 //   - "replace": change Line to With, which must break the program
 //   - "restore": go back to the first code and run it, after one that broke it

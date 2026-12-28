@@ -130,8 +130,8 @@ content/go/
 
 ### CardSpec
 - `choices`, `answer`: 있으면 글보다 먼저 출력을 고르게 한다. 규칙은 QuizSpec과 같다. 글(`prompt`)은 고른 뒤에 나온다. 둘 다 있거나 둘 다 없어야 한다.
-- `tries`: 코드를 직접 돌리고 고쳐 보게 한다. 글(`prompt`)은 첫 번째를 한 뒤에 나온다. `choices`와 함께 쓰지 않고, `example/`은 파일 하나여야 한다. 화면의 할 일 문장은 `messages`의 `try`에 있고, 했는지는 `apps/web/src/learn/tries.ts`가 실행 결과로 정한다.
-  - `{"do": "run"}`: 그대로 돌린다. `{"do": "text"}`: 따옴표 안을 바꿔 돌린다.
+- `tries`: 코드를 직접 돌리고 고쳐 보게 한다. 글(`prompt`)은 첫 번째를 한 뒤에, 컴파일 에러를 보는 카드는 에러를 본 뒤에 나온다. `choices`와 함께 쓰지 않고, `example/`은 파일 하나여야 한다. 화면의 할 일 문장은 `messages`의 `try`에 있고, 했는지는 `apps/web/src/learn/tries.ts`가 실행 결과로 정한다.
+  - `{"do": "run"}`: 그대로 돌린다. `{"do": "text", "line": 6}`: 그 줄의 따옴표 안을 바꿔 돌린다.
   - `{"do": "delete", "line": 3}`, `{"do": "replace", "line": 1, "with": "package hello"}`: 그 줄을 지우거나 바꿔 컴파일 에러를 본다. 검증기가 그대로 고쳐 돌려 보고, 그래도 돌면 `E_SCHEMA`다.
   - `{"do": "restore"}`: 앞에서 망가뜨린 코드를 처음 코드로 되돌려 돌린다.
 - `expectedOutput`: `example/` 실행의 표준 출력 전체. 마지막 줄바꿈까지 바이트 단위로 같아야 한다

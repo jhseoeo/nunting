@@ -306,7 +306,7 @@
   },
   "try": {
     "run": "Press \"{run}\".",
-    "text": "Change the text inside the quotes and run it again.",
+    "text": "Change the text inside the quotes on line {line} and run it again.",
     "delete": "Delete line {line} and run it.",
     "replace": "Change line {line} to this and run it.",
     "restore": "Press \"{reset}\" and run it again.",

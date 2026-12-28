@@ -22,6 +22,11 @@ function met(t: Try, original: string, expected: string, { content, outcome }: T
   }
 }
 
+// 카드의 글이 나오려면 해야 하는 개수. 컴파일 에러를 보는 카드는 에러를 본 뒤에, 나머지는 첫 번째를 한 뒤에 나온다.
+export function triesBeforeText(tries: Try[]): number {
+  return tries.findIndex((t) => t.do === 'delete' || t.do === 'replace') + 1 || 1
+}
+
 // 다 한 개수. 한 번 돌려서 이어지는 둘을 다 했으면 둘 다 센다(처음부터 글자를 바꾸고 돌린 사람).
 export function triesDone(tries: Try[], done: number, original: string, expected: string, run: TryRun): number {
   let n = done
