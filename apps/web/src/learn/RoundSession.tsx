@@ -168,7 +168,7 @@ export function RoundSession({
         <Link href="/" className="belt-patch shrink-0 max-lg:pr-1 lg:ml-7">
           <Wordmark label={t('common.appName')} />
         </Link>
-        <div className="belt-patch min-w-0 flex-1 lg:ml-3 lg:flex-none">{heading}</div>
+        <div className="belt-patch min-w-0 flex-1 lg:flex-none">{heading}</div>
         <div className="flex items-center self-stretch lg:ml-auto">
           <span aria-live="polite" className="max-lg:hidden">
             {combo >= 2 && (
@@ -254,7 +254,7 @@ export function RoundSession({
       </div>
       {/* 끝 화면에는 바를 두지 않는다: 할 일은 화면 안의 다음 레슨 버튼 하나다 */}
       {!done && (
-        <nav className="on-mat sticky bottom-0 z-10 flex items-center justify-between gap-3 px-5 py-2.5 lg:px-7">
+        <nav className="sticky bottom-0 z-10 flex items-center justify-between gap-3 border-t border-rule bg-gi px-5 py-2.5 lg:px-7">
           {!extraStep && !visit && (
             <button type="button" disabled={index === 0} onClick={() => go(index - 1)} className="btn">
               {t('common.prev')}
@@ -263,7 +263,7 @@ export function RoundSession({
           {extraStep && <p className="text-[15px]">{t('round.optional.note')}</p>}
           {visit && <p className="text-[15px]">{visit.recall && t('round.recap.note')}</p>}
           {current?.extra && (
-            <span className="bg-white px-2 py-0.5 text-label-md text-mat">{t('round.review')}</span>
+            <span className="bg-mat-tint px-2 py-0.5 text-label-md text-mat">{t('round.review')}</span>
           )}
           <button type="button" onClick={() => (visit ? back() : go(extraStep ? steps.length : index + 1))} className={`btn ${nextIsPrimary ? 'btn-primary' : ''}`}>
             {extraStep || visit ? t('round.optional.back') : t('common.next')}

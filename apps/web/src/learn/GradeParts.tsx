@@ -140,7 +140,7 @@ export function Score({ line, said }: { line: boolean | string; said: boolean | 
   const both = line === true && said === true
   const cell = (got: boolean | string, name: 'line' | 'said') => (
     <div data-got={got === true || undefined}>
-      {got === true ? <b>{t('half')}</b> : null}
+      {got === true && !both && <b>{t('half')}</b>}
       <span>
         {t(name)}
         {typeof got === 'string' && ` ${got}`}
@@ -148,15 +148,15 @@ export function Score({ line, said }: { line: boolean | string; said: boolean | 
     </div>
   )
   return (
-    <div className="space-y-2">
+    <div className="space-y-2.5">
+      <p className="font-semibold">{t('rule')}</p>
       <div className="relative">
-        <div data-score className="score">
+        <div data-score data-win={both || undefined} className="score">
           {cell(line, 'line')}
           {cell(said, 'said')}
         </div>
-        {both && <Stamp word={t('win')} slam className="absolute top-1/2 left-1/2 -mt-[52px] -ml-[52px] w-[104px] sm:-mt-[68px] sm:-ml-[68px] sm:w-[136px]" />}
+        {both && <Stamp word={t('win')} slam className="absolute top-1/2 left-1/2 -mt-[56px] -ml-[56px] w-[112px]" />}
       </div>
-      <p className={`text-[15px] text-soft ${both ? 'pt-6' : ''}`}>{t('rule')}</p>
     </div>
   )
 }

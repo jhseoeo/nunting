@@ -30,7 +30,7 @@ import { missedCards } from './missedCards'
 import { Workspace } from './Workspace'
 
 const VERDICT_STATE: Record<Verdict, LineState> = { correct: 'correct', partial: 'partial', wrong: 'wrong', neutral: 'neutral' }
-const VERDICT_COLOR: Record<Verdict, string> = { correct: 'text-seal', partial: 'text-ink', wrong: 'text-ink', neutral: 'text-soft' }
+const VERDICT_COLOR: Record<Verdict, string> = { correct: 'text-mat', partial: 'text-ink', wrong: 'text-ink', neutral: 'text-soft' }
 
 // 코드 패널. 표시한 줄 바로 밑에 "AI에게 보낼 지시" 칸이 열린다 (DESIGN.md Layout: GitHub 리뷰 코멘트 자리).
 // 아직 표시한 줄이 없으면 코드 위 한 줄로 무엇을 하면 되는지 알린다.
@@ -293,19 +293,19 @@ export function ReviewStep({
     return here.length > 0 ? <span className="font-sans">{t('change.marks', { n: here.length })}</span> : null
   }
 
-  // 줄 끝 글자: 채점한 줄마다 판정, 놓친 정답 줄에는 파란 글자 (상태를 색만으로 알리지 않는다).
+  // 줄 끝 글자: 채점한 줄마다 판정, 놓친 정답 줄에는 검은 글자 (상태를 색만으로 알리지 않는다).
   // 판정은 여기 한 곳에만 둔다. 지시 칸 밑에는 해설만 붙는다.
   function lineNote(file: string) {
     const state = lineState(file)
     return (line: number) => {
       const s = state(line)
-      if (s === 'answer') return <span className="text-mat">{t('note.missed')}</span>
+      if (s === 'answer') return <span>{t('note.missed')}</span>
       const graded = marks[markIndex(file, line)]?.graded
       if (!graded) return null
       const v = graded.verdict
       return (
         <>
-          {rightLine(graded) && <span className="mr-1 text-seal">{t('verdict.rightLine')} </span>}
+          {rightLine(graded) && <span className="mr-1 text-mat">{t('verdict.rightLine')} </span>}
           <span data-verdict={v} className={VERDICT_COLOR[v]}>
             {verdictWord(graded)}
           </span>
@@ -462,7 +462,7 @@ export function ReviewStep({
         <div ref={outcomeRef} data-outcome role="status" className="scroll-mt-6 space-y-4">
           {clean && (
             <div data-clean className="space-y-2">
-              {marks.length === 0 && <Stamp word={t('score.win')} slam className="w-32" />}
+              {marks.length === 0 && <Stamp word={t('verdict.correct')} slam className="w-28" />}
               <p className="text-headline-md">{t(marks.length === 0 ? 'clean.right' : 'clean.marked')}</p>
               <p className="text-[15px] text-soft">{t(marks.length === 0 ? 'clean.rightBody' : 'clean.markedBody')}</p>
             </div>

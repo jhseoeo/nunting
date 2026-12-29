@@ -10,7 +10,7 @@ import { Markdown } from '@/markdown/Markdown'
 import type { FigureView } from '@/content/figure'
 import { Figure } from './Figure'
 import { Output } from './CardExample'
-import { ChoiceButton, ChoiceFeedback, choiceResult } from './Choice'
+import { ChoiceButton, ChoiceFeedback, choiceResult, Mats } from './Choice'
 import { PointLines, type LineRange } from './lines'
 import { Workspace } from './Workspace'
 
@@ -60,18 +60,18 @@ export function Predict({
         }
       >
         {intro && <Markdown source={intro} />}
-        <div className="mats on-mat teeth-top teeth-bottom space-y-4">
+        <Mats over={picked !== null} className="space-y-4">
           <p className="text-headline-md">{t('question')}</p>
           <div className="space-y-2">
-          {choices.map((c, i) => (
-            <ChoiceButton key={i} result={choiceResult(i, picked, answer)} locked={picked !== null} onPick={() => onPick(i)}>
-              <span data-choice translate="no" className="block whitespace-pre font-mono text-[17px] leading-[1.55] font-bold">
-                {c}
-              </span>
-            </ChoiceButton>
-          ))}
+            {choices.map((c, i) => (
+              <ChoiceButton key={i} result={choiceResult(i, picked, answer)} locked={picked !== null} onPick={() => onPick(i)}>
+                <span data-choice translate="no" className="block whitespace-pre font-mono text-[17px] leading-[1.55] font-bold">
+                  {c}
+                </span>
+              </ChoiceButton>
+            ))}
           </div>
-        </div>
+        </Mats>
         {picked !== null && <ChoiceFeedback data-outcome role="status" correct={picked === answer} explanation={explanation}>{drawn && !after && <div className="py-3">{drawn}</div>}</ChoiceFeedback>}
         {picked !== null && after && drawn}
         {children}

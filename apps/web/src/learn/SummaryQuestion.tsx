@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import type { ProblemView } from '@/content/views'
 import { InlineMarkdown, Markdown } from '@/markdown/Markdown'
 import type { Ref } from 'react'
-import { ChoiceButton, ChoiceFeedback, choiceResult } from './Choice'
+import { ChoiceButton, ChoiceFeedback, choiceResult, Mats } from './Choice'
 
 type Summary = Extract<ProblemView, { type: 'review' }>['summary']
 
@@ -27,21 +27,20 @@ export function SummaryQuestion({
   ref?: Ref<HTMLDivElement>
 }) {
   const t = useTranslations('review')
-  const right = useTranslations('quiz')('correct') // 한판은 줄과 지시까지 맞혔을 때만 찍는다
   const at = picked ?? (open ? -1 : null)
   return (
     // 코드 위 안내를 누르면 초점이 여기로 온다. 이미 보이는 자리여도 어디인지 알게 질문이 노랗게 바뀐다.
     <div ref={ref} data-summary tabIndex={-1} className="group scroll-my-6 space-y-5 outline-none">
-      <div className="mats on-mat teeth-top teeth-bottom space-y-4">
+      <Mats over={at !== null} className="space-y-4">
         <p className="text-headline-md group-focus:text-spark">{t(change ? 'summary.changeQuestion' : 'summary.question')}</p>
         <div className="space-y-2">
           {summary.choices.map((c, i) => (
-            <ChoiceButton key={i} result={choiceResult(i, at, summary.answer)} locked={at !== null} onPick={() => onPick(i)} stamp={right}>
+            <ChoiceButton key={i} result={choiceResult(i, at, summary.answer)} locked={at !== null} onPick={() => onPick(i)}>
               <InlineMarkdown source={c} />
             </ChoiceButton>
           ))}
         </div>
-      </div>
+      </Mats>
       {/* 리뷰 채점 결과의 role="status"와 겹치지 않게 live 영역만 둔다. */}
       <div aria-live="polite">
         {picked !== null && <ChoiceFeedback correct={picked === summary.answer} explanation={summary.explanation} />}

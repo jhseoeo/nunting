@@ -199,7 +199,7 @@
     },
     "modelInstruction": "Tell the AI something like",
     "railEmpty": "Click the number of a line that is off to write your instruction to the AI.",
-    "railLocked": "Answer <link>{question}</link> on the right first, then you can mark lines.",
+    "railLocked": "Answer <link>{question}</link> first, then you can mark lines.",
     "instructionLabel": "Line {line} instruction",
     "instructionLabelEdited": "Original line {line} instruction",
     "revealError": "Could not load the answer. Please press it again.",

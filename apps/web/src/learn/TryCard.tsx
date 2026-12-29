@@ -6,6 +6,7 @@ import { LiveCode, sourceOf } from '@/code/LiveCode'
 import { Stamp } from '@/components/Stamp'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
+import { Mats } from './Choice'
 import { useCombo } from './combo'
 import { PointLines, type LineRange } from './lines'
 import { triesBeforeText, triesDone, type TryRun } from './tries'
@@ -32,28 +33,29 @@ export function TryCard({ view }: { view: Extract<ProblemView, { type: 'card' }>
     <PointLines value={setPointed}>
       <Workspace code={<LiveCode file={file} pointed={pointed} primary={done < tries.length} onRun={onRun} values={view.values} />}>
         {view.intro && <Markdown source={view.intro} />}
-        <ol data-tries className="mats on-mat teeth-top teeth-bottom space-y-2">
-          {tries.map((x, i) => (
-            <li key={i} data-done={i < done || undefined} aria-current={i === done ? 'step' : undefined} className="mat-choice">
-              <div className={`min-w-0 flex-1 space-y-2 ${i === done ? 'font-bold' : 'text-soft'}`}>
-                <p>{t(x.do, { line: 'line' in x ? x.line : 0, run: live('run'), reset: live('reset') })}</p>
-                {x.do === 'replace' && (
-                  <pre translate="no" className="overflow-x-auto font-mono text-[15px] text-ink">
-                    {x.with.trim()}
-                  </pre>
+        <Mats over={done === tries.length}>
+          <ol data-tries className="space-y-2">
+            {tries.map((x, i) => (
+              <li key={i} data-done={i < done || undefined} aria-current={i === done ? 'step' : undefined} className="mat-choice">
+                <div className={`min-w-0 flex-1 space-y-2 ${i === done ? 'font-bold' : 'text-soft'}`}>
+                  <p>{t(x.do, { line: 'line' in x ? x.line : 0, run: live('run'), reset: live('reset') })}</p>
+                  {x.do === 'replace' && (
+                    <pre translate="no" className="overflow-x-auto font-mono text-[15px] text-ink">
+                      {x.with.trim()}
+                    </pre>
+                  )}
+                </div>
+                {/* 누르는 칸이 아니라서 빈 동그라미를 미리 그리지 않는다 */}
+                {i < done && (
+                  <span data-done-stamp className="shrink-0">
+                    <span className="sr-only">{t('done')}</span>
+                    <Stamp word={t('done')} slam />
+                  </span>
                 )}
-              </div>
-              {i < done ? (
-                <span data-done-stamp className="shrink-0">
-                  <span className="sr-only">{t('done')}</span>
-                  <Stamp word={t('done')} slam />
-                </span>
-              ) : (
-                <span aria-hidden className="spot" />
-              )}
-            </li>
-          ))}
-        </ol>
+              </li>
+            ))}
+          </ol>
+        </Mats>
         <div role="status" className="space-y-6 empty:hidden">
           {stuck && <p className="text-soft">{t('stuck', { reset: live('reset') })}</p>}
           {done >= triesBeforeText(tries) && (

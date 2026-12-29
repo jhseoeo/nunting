@@ -23,7 +23,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
   const language = useLanguage()
   const syntax = useSyntax(language)
   const t = useTranslations('write')
-  const win = useTranslations('review.score')('win')
+  const win = useTranslations('review')('verdict.correct')
   const { runner, prepare } = useRunner()
   const [files, setFiles] = useState<SourceFile[]>(view.starter)
   const [active, setActive] = useState(0)

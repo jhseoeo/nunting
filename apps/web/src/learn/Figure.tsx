@@ -79,7 +79,9 @@ function MapFigure({ f }: { f: Extract<FigureView, { kind: 'map' | 'cases' }> })
   const inMap = rows.filter((r) => r.value !== null).length
   // 없는 키는 map 상자 아래로 한 칸 떨어뜨린다. cases는 줄마다 상자가 따로라 이름표 몫을 띄운다.
   const y = rows.map((r, i) => (cases ? top + 24 + i * (ROW + 34) : top + i * ROW + (r.value === null ? 10 : 0)))
-  const w = f.heads.length === 0 ? boxR + 1 : colX.at(-1)! + colW.at(-1)! + 1
+  const named = !cases && f.heads.length === 0 // 읽는 식이 옆에 없으니 없는 키의 이름을 칸 안에 적는다
+  const goneW = named ? Math.max(keyW + valueW, widest(...rows.filter((r) => r.value === null).map((r) => `${r.key} ${t('missing')}`)) + 26) : keyW + valueW
+  const w = named ? Math.max(boxR, goneW) + 1 : colX.at(-1)! + colW.at(-1)! + 1
   const h = y.at(-1)! + ROW + 2
   return (
     <Svg w={w} h={h} alt={f.alt}>
@@ -117,10 +119,11 @@ function MapFigure({ f }: { f: Extract<FigureView, { kind: 'map' | 'cases' }> })
               </>
             )}
             {cases && <rect x={0.5} y={at + 0.5} width={keyW + valueW} height={ROW} rx={4} className={missing ? 'fig-box fig-empty' : 'fig-box'} />}
-            {!cases && missing && <rect x={left + 0.5} y={at + 0.5} width={keyW + valueW} height={ROW} rx={4} className="fig-gone" />}
+            {!cases && missing && <rect x={left + 0.5} y={at + 0.5} width={goneW} height={ROW} rx={4} className="fig-gone" />}
             {!cases && !missing && i > 0 && <line x1={left} y1={at + 0.5} x2={boxR} y2={at + 0.5} className="fig-rule" />}
             {missing ? (
-              <text x={left + (keyW + valueW) / 2} y={mid} dy="0.35em" textAnchor="middle" className="fig-note">
+              <text x={left + goneW / 2} y={mid} dy="0.35em" textAnchor="middle" className="fig-note">
+                {named && <tspan className="fig-key">{r.key} </tspan>}
                 {t('missing')}
               </text>
             ) : (

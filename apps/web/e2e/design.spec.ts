@@ -36,10 +36,10 @@ test('line states use the seal colors', async ({ page }) => {
   await page.goto('/learn/go/basics/maps?step=4')
   await mark(page, 18, '안쪽 map이 nil이라 panic')
   const marker = () => row(page, 18).evaluate((e) => getComputedStyle(e, '::before').backgroundColor)
-  expect(await marker()).toBe('rgb(250, 223, 224)') // seal-tint
+  expect(await marker()).toBe('rgb(252, 253, 254)') // gi
   await submit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
-  await expect(row(page, 18)).toHaveCSS('background-color', 'rgb(250, 223, 224)') // seal-tint
+  await expect(row(page, 18)).toHaveCSS('background-color', 'rgb(252, 253, 254)') // gi
 })
 
 test('code line focus ring stays inside the line', async ({ page }) => {

@@ -69,7 +69,10 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
           </div>
           <p className="text-on-mat tabular-nums">{t(unwritten ? 'progressOpen' : 'progress', { done: done.size, total })}</p>
         </div>
-        <div className="flex h-12">
+        <div className="flex h-12 items-center gap-4">
+          <span aria-hidden className="text-[18px] font-bold tabular-nums">
+            {done.size} / {total}
+          </span>
           <Tape total={total} done={(i) => i < done.size} />
         </div>
       </header>

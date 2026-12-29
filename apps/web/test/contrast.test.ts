@@ -18,8 +18,8 @@ const contrast = (a: string, b: string) => {
   return (light + 0.05) / (dark + 0.05)
 }
 
-// 코드가 놓이는 바탕: 코드 자리, 내가 고른 줄과 맞힌 줄, 틀린 줄, 가리킨 줄과 정답 줄.
-const CODE = ['gi', 'floor', 'seal-tint', 'miss-tint', 'mat-tint']
+// 코드가 놓이는 바탕: 내가 고른 줄과 맞힌 줄, 코드 자리, 틀린 줄, 가리킨 줄과 정답 줄.
+const CODE = ['gi', 'floor', 'miss-tint', 'mat-tint']
 
 // 줄 번호와 주석은 회색 글자라서 줄마다 칠한 바탕 위에서도 읽혀야 한다 (WCAG AA 4.5:1).
 test.each(CODE)('code is readable on %s', (background) => {
@@ -33,8 +33,7 @@ test.each([
   ['mat', 'gi'],
   ['mat', 'floor'],
   ['mat', 'mat-tint'],
-  ['seal', 'gi'], // 도장과 맞음
-  ['seal', 'seal-tint'],
+  ['seal', 'gi'], // 고른 줄 번호
   ['alert', 'gi'],
   ['alert', 'floor'],
   ['alert', 'alert-tint'],

@@ -158,6 +158,7 @@ export function LiveCode({
           syntaxSlot.of([]),
           editorHighlight,
           EditorView.lineWrapping,
+          hanging(file.name.endsWith('.go') ? 8 : 6),
           EditorState.tabSize.of(4),
           EditorView.contentAttributes.of({ 'aria-label': t('editor', { file: file.name }), spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off' }),
           EditorView.updateListener.of((u) => {
@@ -359,5 +360,17 @@ export function LiveCode({
     </div>
   )
 }
+
+// 접힌 아래쪽은 그 줄의 들여쓰기보다 더 들어간다. 맨 앞으로 떨어지면 새 줄처럼 읽힌다 (CodeView의 wrap과 같다).
+const hanging = (by: number) =>
+  EditorView.decorations.compute(['doc'], (state) => {
+    const ranges: Range<Decoration>[] = []
+    for (let n = 1; n <= state.doc.lines; n++) {
+      const line = state.doc.line(n)
+      const indent = /^[\t ]*/.exec(line.text)![0].replaceAll('\t', '    ').length
+      ranges.push(Decoration.line({ attributes: { style: `--hang:${indent + by}ch` } }).range(line.from))
+    }
+    return Decoration.set(ranges)
+  })
 
 const splitDoc = (text: string) => text.replace(/\n$/, '').split('\n')

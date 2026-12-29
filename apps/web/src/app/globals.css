@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* DESIGN.md 토큰 (도장). 밝은 테마 하나만 둔다. @theme inline으로 유틸리티(bg-gi, text-ink…)를 만든다.
-   읽는 자리(gi, floor)는 가라앉히고 진한 파랑(mat)은 배우는 사람이 할 일이 있는 곳에만, 빨강(seal)은 도장에만 쓴다. */
+   읽는 자리(gi, floor)는 가라앉히고 진한 파랑(mat)은 배우는 사람이 할 일이 있는 곳에만, 빨빨강(seal)은 도장과 내가 고른 줄의 동그라미에만 쓴다 쓴다. */
 :root {
   --c-gi: #fcfdfe;
   --c-floor: #e6edf7;
@@ -13,7 +13,6 @@
   --c-mat-tint: #cfe0f8;
   --c-on-mat: #d9e7fc;
   --c-seal: #c41b27;
-  --c-seal-tint: #fadfe0;
   --c-alert: #8a3800;
   --c-alert-tint: #fdebd8;
   --c-miss-tint: #d5dbe5;
@@ -38,7 +37,6 @@
   --color-mat-tint: var(--c-mat-tint);
   --color-on-mat: var(--c-on-mat);
   --color-seal: var(--c-seal);
-  --color-seal-tint: var(--c-seal-tint);
   --color-alert: var(--c-alert);
   --color-alert-tint: var(--c-alert-tint);
   --color-miss-tint: var(--c-miss-tint);
@@ -134,7 +132,6 @@
     font-family: var(--font-mono);
     font-size: 0.86em;
     font-weight: 500;
-    color: var(--c-code-word);
   }
   /* 요청 인용: 첫 문단 앞과 끝 문단 뒤에 둥근 따옴표 */
   .quote .markdown > :first-child::before {
@@ -339,6 +336,15 @@
     margin-inline: calc(-1 * var(--pad));
     padding: 30px var(--pad) 32px;
   }
+  .mats[data-over] {
+    padding-block: 30px 0;
+  }
+  .mats[data-over] .mat-choice {
+    box-shadow: inset 0 0 0 1px var(--c-rule);
+  }
+  .mats[data-over]:first-child {
+    padding-top: 0;
+  }
   /* 답 하나가 흰 매트 한 장이다. 오른쪽 점선이 도장 찍을 자리 */
   .mat-choice {
     position: relative;
@@ -370,8 +376,8 @@
     position: absolute;
     right: 2px;
     top: 50%;
-    width: 92px;
-    margin-top: -46px;
+    width: 76px;
+    margin-top: -38px;
   }
   .spot {
     display: block;
@@ -388,7 +394,7 @@
     visibility: hidden;
   }
   .mat-choice[data-result="answer"] .spot {
-    border: 3px solid var(--c-seal);
+    border: 3px solid var(--c-mat);
   }
   .mat-choice[data-result="wrong"] .spot {
     border: 3px solid var(--c-soft);
@@ -437,7 +443,7 @@
   }
   .code-line[data-state="partial"],
   .code-line[data-state="correct"] {
-    background: var(--c-seal-tint);
+    background: var(--c-gi);
   }
   .code-line[data-state="correct"] {
     animation: catch 360ms ease-out;
@@ -455,7 +461,7 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--c-seal-tint);
+    background: var(--c-gi);
     transform-origin: left;
     animation: stroke 180ms var(--ease-out-expo);
   }
@@ -654,9 +660,9 @@
     outline-color: var(--c-mat);
   }
   .board-short {
-    font-size: 34px;
-    font-weight: 800;
-    line-height: 1.3;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.45;
   }
 
   /* 점수판: 줄 찾기와 지시 쓰기가 절반씩, 둘이면 한판 */
@@ -684,13 +690,16 @@
     font-size: 15px;
     font-weight: 600;
   }
+  .score[data-win] > div {
+    min-height: 128px;
+  }
   .score > div[data-got] {
     background: #fff;
     color: var(--c-ink);
     animation: light-up 200ms ease-out;
   }
   .score > div[data-got] b {
-    color: var(--c-seal);
+    color: var(--c-mat);
     font-size: 32px;
     font-weight: 1000;
     line-height: 1.2;
@@ -854,6 +863,10 @@
     font-family: var(--font-sans);
     font-weight: 500;
   }
+  .figure .fig-key {
+    fill: var(--c-ink);
+    font-family: var(--font-mono);
+  }
   .figure .fig-blue {
     fill: var(--c-mat);
     font-weight: 700;
@@ -914,11 +927,17 @@
     caret-color: var(--c-seal);
   }
   .cm-live .cm-line {
-    padding: 0 1rem 0 0 !important;
+    padding: 0 1rem 0 var(--hang, 0) !important;
+    text-indent: calc(-1 * var(--hang, 0ch));
   }
   .cm-live .cm-activeLine,
   .cm-live .cm-activeLineGutter {
     background: transparent !important;
+  }
+  @media (max-width: 1023px) {
+    .cm-live .cm-line:has(.code-hint) {
+      padding-right: 2.75rem !important;
+    }
   }
   .cm-live .cm-gutters {
     border: 0 !important;
@@ -956,6 +975,7 @@
     outline-offset: -2px;
   }
   .live-end {
+    text-indent: 0;
     position: absolute;
     top: 0;
     right: 0;
@@ -1014,9 +1034,6 @@
   }
   .board .btn-primary {
     min-width: 4.75rem;
-  }
-  .cm-live .cm-line:has(.code-hint) {
-    padding-right: 2.75rem !important;
   }
 }
 

@@ -20,7 +20,7 @@ import { useLanguage } from './LanguageProvider'
 import { missedCards } from './missedCards'
 import { Workspace } from './Workspace'
 
-const VERDICT_COLOR: Record<BriefVerdict, string> = { covered: 'text-seal', partial: 'text-ink', missed: 'text-mat' }
+const VERDICT_COLOR: Record<BriefVerdict, string> = { covered: 'text-mat', partial: 'text-ink', missed: 'text-ink' }
 
 // 조건 쓰기 (설계 구조·지시 4.2): 요청(과 읽기 전용 코드)을 보고, AI에게 맡기기 전에 꼭 적을 조건을 한 줄에 하나씩 쓴다.
 // 빈 칸은 보내지 않는다. 채점 뒤에는 칸마다 판정과 피드백, 놓친 조건은 개수만 보여 주고 그 자리에서 고쳐 다시 낸다.
@@ -208,7 +208,7 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
           )}
           {key && (
             <div className="flex items-center gap-4">
-              {work?.every((w) => w.verdict === 'covered') && <Stamp word={tr('score.win')} slam className="w-24" />}
+              {work?.every((w) => w.verdict === 'covered') && <Stamp word={tr('verdict.correct')} slam className="w-24" />}
               <p className="text-headline-md">{t('keyHeading')}</p>
             </div>
           )}

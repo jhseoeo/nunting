@@ -13,7 +13,7 @@ export type RecapRow = { step: RoundStep; outcome: Partial<StepOutcome> | null; 
 // 끝 화면의 문제 목록. 줄을 누르면 그 문제로 돌아간다. 답을 열지 않은 문제는 밑구조 이름이 힌트라서 적지 않는다.
 export function Recap({ rows, onOpen, focusRef, focusId }: { rows: RecapRow[]; onOpen: (row: RecapRow) => void; focusRef: Ref<HTMLButtonElement>; focusId: string | null }) {
   const t = useTranslations('round')
-  const win = useTranslations('review.score')('win')
+  const tr = useTranslations('review')
   return (
     <ol data-recap className="border-t-2 border-ink">
       {rows.map((row) => {
@@ -30,10 +30,11 @@ export function Recap({ rows, onOpen, focusRef, focusId }: { rows: RecapRow[]; o
                   {opened && names.length > 0 && <span>{names.join(', ')}</span>}
                 </span>
               </span>
-              <span data-recap-result className="shrink-0">
+              {/* 맞음 도장이 같은 낱말을 말하니 글자는 읽어 주는 데만 남긴다. 한판은 유도 말이라 맞음을 옆에 적는다. */}
+              <span data-recap-result className={outcome?.result === 'correct' && step.type !== 'review' ? 'sr-only' : 'shrink-0'}>
                 {!outcome && opened ? <span className="text-soft">{t('result.ungraded')}</span> : <StepResult r={outcome?.result} fixed={outcome?.fixed} clean={outcome?.clean} />}
               </span>
-              {outcome?.result === 'correct' ? <Stamp word={win} /> : <span aria-hidden className="spot" />}
+              {outcome?.result === 'correct' ? <Stamp word={step.type === 'review' ? tr('score.win') : tr('verdict.correct')} /> : <span aria-hidden className="spot" />}
               <span data-recap-action className="w-20 shrink-0 text-right text-[15px] underline underline-offset-4 max-sm:hidden">
                 {t(opened ? 'recap.again' : 'recap.solve')}
               </span>
@@ -49,7 +50,7 @@ export function Recap({ rows, onOpen, focusRef, focusId }: { rows: RecapRow[]; o
 export function StepResult({ r, fixed, clean }: { r?: ComboResult; fixed?: boolean; clean?: true }) {
   const t = useTranslations('round')
   return (
-    <span className={r === 'correct' ? 'font-bold text-seal' : r === 'wrong' || r === 'partial' ? 'font-bold' : 'text-soft'}>
+    <span className={r === 'correct' ? 'font-bold text-mat' : r === 'wrong' || r === 'partial' ? 'font-bold' : 'text-soft'}>
       {t(`result.${clean && r === 'partial' ? 'clean' : (r ?? 'skipped')}`)}
       {fixed && <span className="font-normal text-soft">, {t('fixed')}</span>}
     </span>

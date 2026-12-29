@@ -2,7 +2,7 @@
 export function Sash({ label }: { label: string }) {
   const edge = 'var(--c-mat-deep)'
   return (
-    <svg aria-hidden viewBox="0 0 1280 440" preserveAspectRatio="xMaxYMin slice" className="absolute inset-0 h-[260px] w-full lg:h-full">
+    <svg aria-hidden viewBox="0 0 1280 440" preserveAspectRatio="xMaxYMin slice" className="absolute inset-0 h-[260px] w-full overflow-visible lg:h-full">
       <defs>
         <pattern id="stitch" width="12" height="13" patternUnits="userSpaceOnUse">
           <path d="M0 12.5h12" stroke="#cfd6e1" strokeWidth="1.4" />
@@ -10,10 +10,10 @@ export function Sash({ label }: { label: string }) {
       </defs>
       <g className="max-lg:hidden">
         <g transform="translate(905 96) rotate(13)">
-          <path d="M0-20h92v360H0z" fill="#fff" />
-          <path d="M0-20h92v360H0z" fill="url(#stitch)" />
-          <path d="M0 214h92v126H0z" fill="var(--c-ink)" />
-          <path d="M0 236h92v16H0zM0 268h92v16H0z" fill="#fff" />
+          <path d="M0-20h92v324H0z" fill="#fff" />
+          <path d="M0-20h92v324H0z" fill="url(#stitch)" />
+          <path d="M0 190h92v114H0z" fill="var(--c-ink)" />
+          <path d="M0 210h92v16H0zM0 242h92v16H0z" fill="#fff" />
         </g>
         <g transform="translate(1010 84) rotate(-15)">
           <path d="M0-10h92v330H0z" fill="#fff" />

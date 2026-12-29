@@ -13,7 +13,6 @@ type Text = {
   notThis: string
   reveal: string
   caught: string
-  win: string
   structureName: string
   instruction: string
 }
@@ -47,19 +46,19 @@ export function HeroSample({
   return (
     <figure aria-label={caption} data-hero-sample className="grid items-start gap-8 lg:grid-cols-[minmax(0,7fr)_minmax(320px,5fr)] lg:gap-12">
       <div className="relative min-w-0 bg-floor py-4">
-      <CodeView
-        file={file}
+        <CodeView
+          file={file}
         onLineClick={pick}
         lineState={(n) => (solved && n === answer ? 'correct' : !solved && n === tried ? 'wrong' : 'none')}
         lineNote={(n) =>
           solved && n === answer ? (
-            <span className="text-seal">{text.caught}</span>
+            <span className="text-mat">{text.caught}</span>
           ) : !solved && n === tried ? (
             <span>{text.notThis}</span>
           ) : null
         }
       />
-      {solved && <Stamp word={text.win} slam className="absolute right-3 bottom-3 w-28 lg:right-8 lg:bottom-6 lg:w-40" />}
+      {solved && <Stamp word={text.caught} slam className="absolute right-3 bottom-3 w-28 lg:right-8 lg:bottom-6 lg:w-40" />}
       </div>
       <div className="space-y-6">
         <div className="space-y-2">

@@ -60,7 +60,6 @@ export async function Hero({ actions }: { actions: ReactNode }) {
             notThis: t('sample.notThis'),
             reveal: t('sample.reveal'),
             caught: tr('note.caught'),
-            win: tr('score.win'),
             structureName: t('sample.structureName'),
             instruction: t('sample.instruction'),
           }}

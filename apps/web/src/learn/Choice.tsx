@@ -14,25 +14,31 @@ export function choiceResult(i: number, picked: number | null, answer: number): 
   return i === picked ? 'wrong' : 'none'
 }
 
-// 보기 하나가 흰 매트 한 장이다. 오른쪽 점선이 도장 찍을 자리이고, 맞히면 거기에 한판 도장이 찍힌다. 판정은 늘 낱말로도 알린다.
+// 답을 고르거나 해 볼 일이 있는 파란 매트. 다 했으면(over) 바탕과 톱니를 걷어서 밑의 설명이 먼저 보이게 한다.
+export function Mats({ over, className = '', children }: { over: boolean; className?: string; children: ReactNode }) {
+  return (
+    <div data-over={over || undefined} className={`mats ${over ? '' : 'on-mat teeth-top teeth-bottom'} ${className}`}>
+      {children}
+    </div>
+  )
+}
+
+// 보기 하나가 흰 매트 한 장이다. 오른쪽 점선이 도장 찍을 자리이고, 맞히면 거기에 정답 도장이 찍힌다. 판정은 늘 낱말로도 알린다.
 // 고른 뒤 결과는 data-result로도 알린다 (e2e 훅).
 export function ChoiceButton({
   result,
   locked,
   onPick,
-  stamp,
   className = '',
   children,
 }: {
   result: ChoiceResult
   locked: boolean
   onPick: () => void
-  stamp?: string // 맞혔을 때 찍을 낱말. 문제 하나를 통째로 맞힌 것이 아니면 한판 대신 이것을 찍는다
   className?: string
   children: ReactNode
 }) {
   const t = useTranslations('quiz')
-  const win = useTranslations('review.score')('win')
   const tag = result === 'correct' || result === 'answer' ? t('answerTag') : result === 'wrong' ? t('mineTag') : null
   return (
     <button
@@ -44,10 +50,10 @@ export function ChoiceButton({
     >
       <span className="min-w-0 overflow-x-auto">{children}</span>
       <span className="flex shrink-0 items-center gap-3">
-        {tag && <span className={`text-label-md ${result === 'wrong' ? '' : 'text-seal'} ${result === 'correct' ? 'mr-9' : ''}`}>{tag}</span>}
+        {tag && <span className={result === 'correct' ? 'sr-only' : `text-label-md ${result === 'wrong' ? '' : 'text-mat'}`}>{tag}</span>}
         <span aria-hidden className="spot" />
       </span>
-      {result === 'correct' && <Stamp word={stamp ?? win} slam />}
+      {result === 'correct' && <Stamp word={t('answerTag')} slam />}
     </button>
   )
 }
@@ -57,7 +63,7 @@ export function ChoiceFeedback({ correct, explanation, children, ...props }: { c
   const t = useTranslations('quiz')
   return (
     <div {...props} className="space-y-3">
-      <p className={`text-headline-md ${correct ? 'text-seal' : ''}`}>{correct ? t('correct') : t('wrong')}</p>
+      <p className={`text-headline-md ${correct ? 'text-mat' : ''}`}>{correct ? t('correct') : t('wrong')}</p>
       {children}
       <Markdown source={explanation} />
     </div>
