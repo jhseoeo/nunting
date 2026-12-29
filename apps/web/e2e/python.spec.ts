@@ -71,7 +71,7 @@ test('a new learner picks Python, finishes the lesson and the next day’s revie
   await expect(brief.locator('[data-condition]').first()).toHaveAttribute('data-verdict', 'covered')
   await next(page)
   await expect(page.getByText('레슨 끝', { exact: true })).toBeVisible()
-  await expect(page.locator(`[data-optional="${WRITE}"]`)).toContainText('Python 문법을 손으로')
+  await expect(page.locator(`[data-optional="${WRITE}"]`)).toContainText('함수 직접 써 보기 (선택)')
 
   await expect(async () => {
     await page.goto('/learn/python')

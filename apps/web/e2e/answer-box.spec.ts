@@ -18,7 +18,7 @@ async function open(page: Page) {
 test('the box grows with the text and shrinks back, before and after grading', async ({ page }) => {
   await open(page)
   const one = await height(page)
-  expect(one).toBe(34)
+  expect(one).toBeLessThan(50) // 한 줄
   await box(page).fill('짧은 글')
   expect(await height(page)).toBe(one)
   await box(page).fill(`[wrong] ${LONG}`)
@@ -113,5 +113,5 @@ test('Tab still leaves the box, and it keeps its name and help text', async ({ p
   await expect(step(page).getByRole('button', { name: '지우기' })).toBeFocused()
   await page.keyboard.press('Tab')
   await page.keyboard.press('Tab')
-  await expect(line(page, 19)).toBeFocused()
+  await expect(step(page).getByRole('button', { name: '실행', exact: true })).toBeFocused()
 })

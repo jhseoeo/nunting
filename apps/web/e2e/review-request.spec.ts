@@ -1,6 +1,6 @@
 // 리뷰 화면 위쪽: 요청, "이 코드는 무엇을 하나", 보이는 테스트 (설계 구조·지시 4.1).
 import { expect, test, type Page } from './fixtures'
-import { line, mark, step, submit, summary } from './review-helpers'
+import { line, mark, step, submit, summary, unlock } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
@@ -18,9 +18,10 @@ test('shows the request and counts', async ({ page }) => {
   const request = step(page).locator('[data-request]')
   await expect(request).toContainText('함수 만들어 줘')
   await expect(request).toContainText('사용자별로 동작이 몇 번 일어났는지 세어 주는 함수')
+  await expect(summary(page).getByText('이 코드는 무엇을 하나요?')).toBeVisible()
+  await unlock(page)
   await expect(step(page).getByText('요청과 어긋난 곳 1개')).toBeVisible()
   await expect(step(page).getByText(/고칠 만한 곳/)).toHaveCount(0)
-  await expect(summary(page).getByText('이 코드는 무엇을 하나요?')).toBeVisible()
 })
 
 test('what was asked comes before the notes about the code', async ({ page }) => {
@@ -108,7 +109,7 @@ test('code in a summary choice renders as code, not backticks', async ({ page })
 test('summary answer feeds the combo', async ({ page }) => {
   await open(page)
   await summary(page).getByRole('button', { name: RIGHT }).click()
-  await expect(summary(page).getByText('맞음', { exact: true })).toBeVisible()
+  await expect(summary(page).locator('p').getByText('맞음', { exact: true })).toBeVisible()
   await expect(combo(page)).toHaveCount(0) // 콤보 1은 보이지 않는다
   await mark(page, 18, '안쪽 map이 nil이라 panic')
   await submit(page)

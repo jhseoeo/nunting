@@ -91,7 +91,7 @@ test('prepare failure shows retry and recovers', async ({ page, context }) => {
 test('reset restores the starter', async ({ page }) => {
   await openWrite(page)
   await setCode(page, 'package main\n')
-  await step(page).getByRole('button', { name: '코드 초기화' }).click()
+  await step(page).getByRole('button', { name: '처음 코드로' }).click()
   await expect.poll(() => editorText(page)).toBe(STARTER) // 끝 줄바꿈 뒤의 빈 줄도 편집기 한 줄이다
 })
 

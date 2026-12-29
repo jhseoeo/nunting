@@ -1,6 +1,6 @@
 // DESIGN.md 토큰이 화면에 적용됐는지 (색, 글꼴, 줄 상태).
 import { expect, test, type Page } from './fixtures'
-import { line, mark, submit, summary } from './review-helpers'
+import { line, mark, row, submit, summary } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
@@ -35,11 +35,11 @@ test('fonts', async ({ page }) => {
 test('line states use the seal colors', async ({ page }) => {
   await page.goto('/learn/go/basics/maps?step=4')
   await mark(page, 18, '안쪽 map이 nil이라 panic')
-  const marker = () => line(page, 18).evaluate((e) => getComputedStyle(e, '::before').backgroundColor)
+  const marker = () => row(page, 18).evaluate((e) => getComputedStyle(e, '::before').backgroundColor)
   expect(await marker()).toBe('rgb(250, 223, 224)') // seal-tint
   await submit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
-  expect(await line(page, 18).evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(250, 223, 224)') // seal-tint
+  await expect(row(page, 18)).toHaveCSS('background-color', 'rgb(250, 223, 224)') // seal-tint
 })
 
 test('code line focus ring stays inside the line', async ({ page }) => {

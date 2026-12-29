@@ -2,6 +2,8 @@ import { expect, type Page } from './fixtures'
 
 export const step = (page: Page) => page.locator('[data-step="review.nil-map-write.001"]')
 export const line = (page: Page, n: number) => step(page).locator(`[data-code-column] [data-line="${n}"]`)
+// 코드 한 줄. 누르는 것은 줄 번호(line)이고 색과 판정은 여기에 붙는다.
+export const row = (page: Page, n: number) => step(page).locator(`[data-code-column] [data-row="${n}"]`)
 export const summary = (page: Page) => step(page).locator('[data-summary]')
 
 export async function openReview(page: Page) {

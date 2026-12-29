@@ -90,7 +90,7 @@ class LineNumber extends GutterMarker {
 }
 
 // onRun: 돌리고 나면 돌린 코드와 결과를 알린다. primary: 실행이 이 화면의 주 버튼이다. pointed: 글이 지금 가리키는 줄(처음 코드의 번호).
-// values: 줄 밑에 매다는 값. 처음 코드를 돌렸거나 답을 고른 뒤(answered)에만 보이고, 코드를 고치면 사라진다: 처음 코드의 값이라 고친 코드에는 맞지 않을 수 있다.
+// values: 줄 밑에 매다는 값. 처음 코드를 돌렸거나 답을 고른 뒤(answered)에만 보이고, 코드를 고치면 사라진다: 처음 코드의 값이라 고친 코드에는 맞지 않을 수 있다. 처음 코드로 되돌리면 다시 보인다.
 export function LiveCode({
   file,
   review,
@@ -123,6 +123,7 @@ export function LiveCode({
   const [hint, setHint] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [last, setLast] = useState<LastRun | null>(null)
+  const [ranOriginal, setRanOriginal] = useState(false) // 처음 코드가 끝까지 돌았다
   const edited = doc.text !== original
   const syntaxSlot = useState(() => new Compartment())[0]
   const slots = useRef(new Map<string, HTMLElement>())
@@ -201,7 +202,6 @@ export function LiveCode({
     }
     return el
   }
-  const ranOriginal = last !== null && !last.edited && 'outcome' in last.result && last.result.outcome.kind === 'executed'
   const shown = !edited && (answered || ranOriginal) ? values : []
   const ends: { line: number; key: string; node: ReactNode }[] = []
   const blocks: { line: number; key: string; node: ReactNode }[] = []
@@ -262,7 +262,7 @@ export function LiveCode({
     for (const [o, n] of at) {
       const state = states[o - 1]!
       rows.set(n, { origin: o, state, label: latest.current.review?.onLine ? t('mark', { line: n }) : null })
-      ranges.push(Decoration.line({ attributes: { class: 'code-line', 'data-state': state, ...(pointed && pointed[0] <= o && o <= pointed[1] && { 'data-pointed': '' }) } }).range(v.state.doc.line(n).from))
+      ranges.push(Decoration.line({ attributes: { class: 'code-line', 'data-row': String(o), 'data-state': state, ...(pointed && pointed[0] <= o && o <= pointed[1] && { 'data-pointed': '' }) } }).range(v.state.doc.line(n).from))
     }
     for (const e of ends) if (at.has(e.line)) ranges.push(Decoration.widget({ widget: new Slot(slot(e.key, false), false), side: 1 }).range(v.state.doc.line(at.get(e.line)!).to))
     blocks.forEach((b, i) => ranges.push(Decoration.widget({ widget: new Slot(slot(b.key, true), true), side: 10 + i, block: true }).range(v.state.doc.line(place(b.line)).to)))
@@ -285,6 +285,7 @@ export function LiveCode({
       const outcome = await runner.run(files)
       if (outcome.kind !== 'cancelled') {
         setLast({ edited, result: { outcome } })
+        if (!edited && outcome.kind === 'executed') setRanOriginal(true)
         onRun?.({ content: doc.text, outcome })
       }
     } catch (error) {

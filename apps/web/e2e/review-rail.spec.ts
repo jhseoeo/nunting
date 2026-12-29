@@ -1,6 +1,6 @@
 // 리뷰 지시 칸이 표시한 줄 바로 밑에 열린다 (DESIGN.md Layout).
 import { expect, test, type Page } from './fixtures'
-import { line, mark, reveal, step, submit, unlock } from './review-helpers'
+import { line, mark, reveal, row, step, submit, unlock } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
@@ -36,7 +36,7 @@ test('adjacent marks keep code order', async ({ page }) => {
 test('nothing marked: one hint line above the code, no empty column', async ({ page }) => {
   await open(page)
   await expect(step(page).getByText('줄을 누르면 그 줄 옆에 AI에게 보낼 지시 칸이 생겨요.')).toHaveCount(0)
-  await expect(step(page).getByText('줄을 누르면 그 줄 밑에 AI에게 보낼 지시 칸이 열려요.')).toBeVisible()
+  await expect(step(page).getByText('어긋난 줄의 번호를 누르면 AI에게 보낼 지시 칸이 열려요.')).toBeVisible()
 })
 
 test('feedback after grading stays under its own line', async ({ page }) => {
@@ -53,7 +53,7 @@ test('caught line gets a stamp, missed line a note', async ({ page }) => {
   await open(page)
   await mark(page, 18, '안쪽 map이 nil이라 panic')
   await submit(page)
-  await expect(line(page, 18).locator('[data-note]')).toHaveText('맞음')
+  await expect(row(page, 18).locator('[data-note]')).toHaveText('맞음')
 })
 
 test('missed answer line is labelled', async ({ page }) => {
@@ -62,14 +62,14 @@ test('missed answer line is labelled', async ({ page }) => {
   await submit(page)
   await reveal(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'answer')
-  await expect(line(page, 18).locator('[data-note]')).toHaveText('놓침')
+  await expect(row(page, 18).locator('[data-note]')).toHaveText('놓침')
 })
 
-test('highlighter strokes in, and not with reduced motion', async ({ page }) => {
+test('the marked line strokes in, and not with reduced motion', async ({ page }) => {
   await open(page)
   await line(page, 18).click()
-  expect(await line(page, 18).evaluate((e) => getComputedStyle(e, '::before').animationName)).toBe('stroke')
+  expect(await row(page, 18).evaluate((e) => getComputedStyle(e, '::before').animationName)).toBe('stroke')
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await line(page, 17).click()
-  expect(await line(page, 17).evaluate((e) => getComputedStyle(e, '::before').animationName)).toBe('none')
+  expect(await row(page, 17).evaluate((e) => getComputedStyle(e, '::before').animationName)).toBe('none')
 })

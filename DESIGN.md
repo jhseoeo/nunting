@@ -69,7 +69,7 @@ Wanted Sans는 공식 분할본(92조각)이라 화면에 나온 글자가 든 �
 typography:
   hero:
     fontFamily: Wanted Sans Variable
-    fontSize: 30px~108px     # 가장 긴 줄의 글자 수로 정한다 (components/titleLines.ts)
+    fontSize: 28px~108px     # 가장 긴 줄의 폭으로 정한다 (components/titleLines.ts)
     fontWeight: 1000
     lineHeight: 1.12
     letterSpacing: -0.03em

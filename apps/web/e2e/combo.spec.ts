@@ -1,7 +1,7 @@
 // 콤보와 정답 순간의 손맛 (설계 3.8). 회차 maps: 1 카드, 2 퀴즈, 3 쓰기, 4 리뷰, 5 조건 쓰기.
 // 리뷰에서는 "무엇을 하나"(mark()가 정답을 고른다)와 줄 채점이 각각 콤보에 들어간다.
 import { expect, test, type Page } from './fixtures'
-import { line, mark, step as reviewStep, submit } from './review-helpers'
+import { line, mark, step as reviewStep, submit, row } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
@@ -53,7 +53,7 @@ async function catchLine(page: Page) {
   await mark(page, 18, '안쪽 map이 nil이라 panic')
   await submit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
-  return line(page, 18).evaluate((e) => getComputedStyle(e).animationName)
+  return row(page, 18).evaluate((e) => getComputedStyle(e).animationName)
 }
 
 test('a caught line flashes', async ({ page }) => {

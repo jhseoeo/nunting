@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures'
-import { line, mark, openReview, resubmit, reveal, step, submit, unlock } from './review-helpers'
+import { line, mark, openReview, resubmit, reveal, row, step, submit, unlock } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
@@ -13,12 +13,14 @@ test('answer key is not in the page before submit', async ({ page }) => {
 
 test('shows issue count and grades a correct mark', async ({ page }) => {
   await openReview(page)
+  await unlock(page) // 몇 곳인지는 질문에 답한 뒤에 나온다
   await expect(step(page).getByText('요청과 어긋난 곳 1개')).toBeVisible()
-  await unlock(page)
+  await expect(step(page).locator('[data-score] [data-got]')).toHaveCount(0)
   await line(page, 18).click()
   await step(page).getByLabel('18번 줄 지시').fill('안쪽 map을 만들지 않아 nil map에 쓴다')
   await step(page).getByRole('button', { name: '제출', exact: true }).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
+  await expect(step(page).locator('[data-score] [data-got]')).toHaveCount(2) // 줄과 지시, 둘이면 한판
   // 해설 카드의 함정 이름 (도감 알림에도 이름이 나오므로 해설 쪽으로 좁힌다)
   await expect(step(page).getByText(/^nil map에 쓰기 main\.go:18$/)).toBeVisible()
   await expect(step(page).getByText('안쪽 map은 아무도 만들지 않는다')).toBeVisible()
@@ -30,7 +32,7 @@ test('wrong line: no answer until asked for, then the answer lines are revealed'
   await mark(page, 5, 'import가 이상하다')
   await submit(page)
   await expect(line(page, 5)).toHaveAttribute('data-state', 'wrong')
-  await expect(line(page, 5).locator('[data-note]')).toHaveText('줄 틀림')
+  await expect(row(page, 5).locator('[data-note]')).toHaveText('줄 틀림')
   await expect(step(page).locator('[data-hint="wrongLine"]')).toBeVisible()
   await expect(step(page).getByLabel('5번 줄 지시')).toBeDisabled()
   await expect(step(page).locator('[data-rewrite]')).toContainText('아직 못 찾은 곳 1개')
@@ -68,15 +70,16 @@ test('right line, wrong instruction: rewrite in place, wrong again, then right',
   const input = step(page).getByLabel('18번 줄 지시')
   const again = step(page).getByRole('button', { name: '다시 제출' })
   await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
-  // 줄은 맞고 지시만 틀렸다. 낭독기는 줄 버튼에서 두 판정을, 지시 칸에서 할 일을 읽는다.
-  await expect(line(page, 18)).toHaveAccessibleName(/줄 맞음 지시 틀림$/)
+  // 줄은 맞고 지시만 틀렸다. 점수판은 줄 찾기 절반만 켜진다.
+  await expect(row(page, 18).locator('[data-note]')).toHaveText('줄 맞음 지시 틀림')
+  await expect(step(page).locator('[data-score] [data-got]')).toHaveText('절반줄 찾기')
   await expect(input).toHaveAccessibleDescription('고른 줄은 그대로 두고 지시만 고쳐 써 보세요. 코드가 어긋난 이유는 이 줄과 이어진 다른 줄에 있을 수도 있어요.')
   await expect(step(page).locator('[data-rewrite]')).toContainText('지시를 고쳐 쓸 곳 1개')
   await expect(step(page).locator('[data-rewrite]')).toContainText('첫 답 그대로예요')
   await expect(input).toHaveValue('[wrong] 락을 걸어 줘')
   await expect(again).toBeDisabled() // 고친 것이 없다
   expect(await page.content()).not.toContain(MODEL_INSTRUCTION)
-  // 노란 버튼은 다시 제출 하나다.
+  // 주 버튼은 다시 제출 하나다.
   await expect(page.getByRole('button', { name: '다음' })).not.toHaveClass(/btn-primary/)
 
   await input.fill('[wrong] 여전히 틀림')

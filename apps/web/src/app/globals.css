@@ -1020,10 +1020,10 @@
   }
 }
 
-/* 첫 화면의 큰 제목: 가장 긴 줄의 글자 수(--n)로 크기를 정한다 (components/titleLines.ts) */
+/* 첫 화면의 큰 제목: 가장 긴 줄의 폭(--n, em)으로 크기를 정한다 (components/titleLines.ts) */
 @layer components {
   .hero-title {
-    font-size: clamp(30px, calc((100vw - 96px) / var(--n) / 0.9), 108px);
+    font-size: clamp(28px, calc((100vw - 40px) / var(--n)), 108px);
     font-weight: 1000;
     letter-spacing: -0.03em;
     line-height: 1.12;

@@ -1,7 +1,7 @@
 // AI 채점 화면. e2e는 가짜 채점기(PROLANG_GRADER=fake)와 하루 한도 3으로 돈다 (playwright.config.ts).
 import type { BrowserContext } from '@playwright/test'
 import { expect, test, type Page } from './fixtures'
-import { line, mark, openReview, resubmit, reveal, step, submit } from './review-helpers'
+import { line, mark, openReview, resubmit, reveal, row, step, submit } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
@@ -26,7 +26,7 @@ test('feedback dropped for telling the answer is replaced by fixed guidance', as
   await step(page).getByLabel('18번 줄 지시').fill('[partial] [quiet] [change] 안쪽 map을 만들어 줘')
   await resubmit(page)
   await expect(step(page).locator('[data-feedback]')).toHaveText('AI 채점이 맞다고 하지 않은 지시예요. 채점이 틀렸을 수도 있어요. 고칠 데가 없어 보이면 "답 보기"를 눌러 예시 지시와 비교해 보세요.')
-  await expect(line(page, 18).locator('[data-note]')).toHaveText('줄 맞음 지시 거의')
+  await expect(row(page, 18).locator('[data-note]')).toHaveText('줄 맞음 지시 거의')
   await expect(step(page).locator('[data-hint]')).toHaveCount(0)
   await step(page).getByLabel('18번 줄 지시').fill('[wrong] [quiet] 락을 걸어 줘')
   await resubmit(page)
@@ -55,7 +55,7 @@ test('grader failure falls back to line grading', async ({ page }) => {
   await submit(page)
   await expect(step(page).getByText('AI 채점이 실패해서 줄이 맞는지만 봤어요.')).toBeVisible()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
-  await expect(line(page, 18).locator('[data-note]')).toHaveText('줄 맞음') // 채점하지 못한 지시에는 판정이 없다
+  await expect(row(page, 18).locator('[data-note]')).toHaveText('줄 맞음') // 채점하지 못한 지시에는 판정이 없다
   // 쓴 글은 그대로 있고, 고쳐서 다시 내면 첫 답으로 센다 (AI가 채점한 적이 없다).
   const input = step(page).getByLabel('18번 줄 지시')
   await expect(input).toHaveValue('[fail] x')

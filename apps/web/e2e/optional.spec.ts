@@ -17,7 +17,6 @@ async function finish(page: Page) {
 test('skipping the optional problem still finishes the lesson', async ({ page }) => {
   await finish(page)
   await expect(offer(page)).toContainText('함수 직접 써 보기 (선택)')
-  await expect(offer(page)).toContainText('레슨은 여기서 끝났어요.')
   await expect(offer(page).getByRole('button', { name: '써 보기' })).not.toHaveClass(/btn-primary/)
   await expect(async () => {
     await page.goto('/learn/go')

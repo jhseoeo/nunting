@@ -90,10 +90,10 @@ test('a new learner picks TypeScript, finishes the lesson and the next day’s r
   await press(page, 'brief.erased-types.001', '제출')
   await expect(brief.locator('[data-condition]').first()).toHaveAttribute('data-verdict', 'covered')
   // 조건 문장의 백틱은 글자로 남지 않고 코드로 그린다.
-  await expect(brief.locator('[data-condition] p.font-semibold code')).toHaveText('price')
+  await expect(brief.locator('[data-condition] p.font-bold code')).toHaveText('price')
   await next(page)
   await expect(page.getByText('레슨 끝', { exact: true })).toBeVisible()
-  await expect(page.locator(`[data-optional="${WRITE}"]`)).toContainText('TypeScript 문법을 손으로')
+  await expect(page.locator(`[data-optional="${WRITE}"]`)).toContainText('함수 직접 써 보기 (선택)')
 
   await expect(async () => {
     await page.goto('/learn/typescript')

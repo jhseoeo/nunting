@@ -211,7 +211,7 @@ test("today's review from opening it to the last screen, over several days", asy
     await mark(page, CLEAN, 8, 'ok로 확인해 줘')
     await press(page, CLEAN, '제출')
     await expect(s.locator('[data-clean]')).toContainText('이 코드는 요청대로 돌아가요.')
-    await expect(line(page, CLEAN, 8)).toContainText('요청대로 동작')
+    await expect(s.locator('[data-code-column] [data-row="8"]')).toContainText('요청대로 동작')
     await expect(s.locator('[data-feedback]')).toHaveText('이 줄을 그대로 둬도 되는 이유가 해설에 있어요.')
     await expect(s.getByRole('button', { name: '답 보기' })).toHaveCount(0)
     await finish(page)
