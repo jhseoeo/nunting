@@ -22,7 +22,7 @@ test('a line the text points at is in the code, has something on it, and is the 
       seen++
     }
   }
-  expect(seen).toBeGreaterThan(20)
+  expect(seen).toBeGreaterThan(3) // 꼭 찾아봐야 하는 줄만 가리킨다
 })
 
 test('links to other places are not lines', () => {

@@ -12,7 +12,7 @@
     "variables"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켰고 보이는 테스트는 통과한다.\n\n- 5~7번 줄처럼 함수 밖에 만든 변수는 파일 어디서나 쓸 수 있다.\n- `Println`은 `90`처럼 소수점 아래가 없는 `float64`를 `90`으로 찍는다.\n- 보이는 테스트의 코드는 아래에서 펼쳐 볼 수 있다."
+    "ko": "AI가 짠 코드예요. 이렇게 시켰고 보이는 테스트는 통과해요.\n\n- 함수 밖에 `var`로 선언한 변수는 이 파일 어디서나 쓸 수 있어요.\n- `Println`은 `float64`여도 소수점 아래가 0이면 `90`처럼 출력해요.\n- 테스트 코드는 아래에서 펼쳐 볼 수 있어요."
   },
   "review": {
     "request": {
@@ -21,18 +21,18 @@
     "summary": {
       "choices": [
         {
-          "ko": "`total`을 `count`로 나눈 값을 `average`에 넣고 출력한다."
+          "ko": "`total`을 `count`로 나눠서 `average`에 넣고 출력해요."
         },
         {
-          "ko": "`total`과 `count`를 더한 값을 `average`에 넣고 출력한다."
+          "ko": "`total`과 `count`를 더해서 `average`에 넣고 출력해요."
         },
         {
-          "ko": "`average`를 출력한 다음 `total`을 `count`로 나눈다."
+          "ko": "`average`를 출력한 다음 `total`을 `count`로 나눠요."
         }
       ],
       "answer": 0,
       "explanation": {
-        "ko": "10번 줄이 나눠서 넣고 11번 줄이 출력한다."
+        "ko": "10번 줄에서 나누고 11번 줄에서 출력해요."
       }
     },
     "issues": [
@@ -58,7 +58,7 @@
           "ko": "`total`과 `count`가 둘 다 `int`라서 `total / count`는 소수점 아래를 버린 `int`다. 버린 뒤에 `float64`로 바꿔도 없어진 값은 돌아오지 않는다. 보이는 테스트의 합계는 사람 수로 나누어떨어져서 통과한다. 나누기 전에 바꿔야 한다.\n\n```go\naverage = float64(total) / float64(count)\n```\n\n`total`과 `count`를 처음부터 `float64`로 만들어도 된다."
         },
         "shown": {
-          "ko": "`total`이 10이고 `count`가 4면 `total / count`는 `2.5`가 아니라 `2`다. 그 뒤에 `float64`로 바꿔도 버린 `0.5`는 돌아오지 않는다."
+          "ko": "`total`이 10, `count`가 4면 2.5가 나와야 하는데 2가 나와요. `total / count`에서 이미 0.5를 버렸기 때문에 그 결과를 `float64`로 바꿔도 2예요. 보이는 테스트는 270 나누기 3처럼 나누어떨어지는 값만 넣어 봐서 통과했어요."
         },
         "gradingNote": {
           "ko": "나눈 뒤의 값을 손보는 지시는 틀린다. 출력할 때 소수점 둘째 자리까지 찍거나 `average`를 반올림해도 이미 버린 뒤라 10 나누기 4는 2다. `average`를 `float64`로 만들어 달라는 말도 틀린다. 이미 `float64`라서 바뀌는 것이 없다. `total`과 `count` 중 하나만 말했어도 나누기 전에 `float64`로 바꾸라는 뜻이면 맞다."
