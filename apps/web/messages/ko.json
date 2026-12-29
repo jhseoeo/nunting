@@ -307,7 +307,8 @@
     "value": "값",
     "type": "타입",
     "auto": "Go가 채움",
-    "dropped": "버림"
+    "dropped": "버림",
+    "order": "파란 숫자는 도는 순서"
   },
   "try": {
     "run": "\"{run}\"을 눌러 보세요.",

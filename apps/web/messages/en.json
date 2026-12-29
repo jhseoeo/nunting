@@ -307,7 +307,8 @@
     "value": "value",
     "type": "type",
     "auto": "filled in by Go",
-    "dropped": "dropped"
+    "dropped": "dropped",
+    "order": "blue numbers are the order they run in"
   },
   "try": {
     "run": "Press \"{run}\".",

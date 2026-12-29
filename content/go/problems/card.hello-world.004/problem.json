@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`main`은 뜻이 정해진 이름이다. 실행할 프로그램은 패키지 이름이 `main`이고 그 안에 `main` 함수가 있어야 한다. 이름을 `hello`로 바꾸면 실행할 수 없는 패키지가 되어 `not package main`이 나온다. 그 앞의 `prog: /work/main.a`는 이 사이트의 실행기가 만든 파일이라 읽지 않아도 된다.\n\n실제 프로젝트를 열면 `package user`나 `package payment` 같은 이름이 더 많다. 혼자 실행되지 않고 다른 파일이 `import`해서 쓰는 코드다. 프로그램이 어디서 시작하는지 궁금하면 `package main`이 적힌 파일부터 찾는다."
+    "ko": "`main`은 뜻이 정해진 이름이다. 실행할 프로그램은 패키지 이름이 `main`이고 그 안에 `main` 함수가 있어야 한다. 이름을 `hello`로 바꾸면 실행할 수 없는 패키지가 되어 `not package main`이 나온다. 그 앞의 `prog: /work/main.a`는 이 사이트의 실행기가 만든 파일이라 읽지 않아도 된다.\n\n실제 프로젝트를 열면 `package user`나 `package payment` 같은 이름이 더 많다. 혼자 실행되지 않고 다른 패키지가 `import`해서 쓰는 코드다. 프로그램이 어디서 시작하는지 궁금하면 `package main`이 적힌 파일부터 찾는다."
   },
   "card": {
     "intro": {

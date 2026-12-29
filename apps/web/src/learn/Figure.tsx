@@ -232,6 +232,7 @@ function VarsFigure({ f }: { f: Extract<FigureView, { kind: 'vars' }> }) {
 
 // 함수가 함수를 부르는 그림. 줄 앞의 번호가 도는 순서다. 부르는 줄에서 불린 함수로 갔다가 부른 자리의 다음 줄로 돌아온다.
 function CallsFigure({ f }: { f: Extract<FigureView, { kind: 'calls' }> }) {
+  const t = useTranslations('figure')
   const line = 24
   const top = 40 // 상자 위에서 첫 줄까지
   const box = (name: string, lines: string[]) => ({ w: widest(`func ${name}()`, ...lines.map((l) => `   ${l}`)) + 24, h: top + (lines.length - 1) * line + 18 })
@@ -251,7 +252,8 @@ function CallsFigure({ f }: { f: Extract<FigureView, { kind: 'calls' }> }) {
     ))
   const h = Math.max(from.h, toY + to.h, backY + 8)
   return (
-    <Svg w={toX + to.w + 1} h={h + 1} alt={f.alt}>
+    <Svg w={toX + to.w + 1} h={h + 26} alt={f.alt}>
+      <Note x={0} y={h + 17}>{t('order')}</Note>
       <rect x={0.5} y={0.5} width={from.w} height={from.h} rx={4} className="fig-box" />
       <T x={12} y={16} tone="dim">{`func ${f.name}()`}</T>
       {lines(0, 0, f.lines, step)}
