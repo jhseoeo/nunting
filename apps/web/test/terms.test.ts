@@ -124,7 +124,7 @@ test('a review opens with what was asked, notes about the code come after', () =
     .filter((f) => /\/review\.[^/]+\/problem\.json$/.test(f))
     .flatMap((f) => {
       const [intro, ...notes] = (JSON.parse(readFileSync(f, 'utf8')).prompt.ko as string).split('\n\n')
-      return /(받았다\.|이렇게 시켰고) 보이는 테스트는 통과한다\.$/.test(intro!) && notes.every((n) => n.startsWith('- ')) ? [] : [f]
+      return /(받았다\.|이렇게 시켰고) 보이는 테스트는 통과(한다|해요)\.$/.test(intro!) && notes.every((n) => n.startsWith('- ')) ? [] : [f]
     })
   expect(bad).toEqual([])
 })

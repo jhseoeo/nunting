@@ -8,11 +8,11 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`main`은 뜻이 정해진 이름이다. 실행할 프로그램은 패키지 이름이 `main`이고 그 안에 `main` 함수가 있어야 한다. 이름을 `hello`로 바꾸면 실행할 수 없는 패키지가 되어 `not package main`이 나온다. 그 앞의 `prog: /work/main.a`는 이 사이트의 실행기가 만든 파일이라 읽지 않아도 된다.\n\n실제 프로젝트를 열면 `package user`나 `package payment` 같은 이름이 더 많다. 혼자 실행되지 않고 다른 패키지가 `import`해서 쓰는 코드다. 프로그램이 어디서 시작하는지 궁금하면 `package main`이 적힌 파일부터 찾는다."
+    "ko": "실행할 수 있는 패키지는 `main`뿐이에요. 이름을 `hello`로 바꿨더니 `not package main`이라면서 실행을 안 해 줘요. 앞에 붙은 `prog: /work/main.a`는 이 사이트가 코드를 실행하면서 만든 파일이라 신경 쓰지 않아도 돼요.\n\n큰 프로젝트도 `package main`에 있는 `main` 함수에서 시작해요. 나머지 코드는 `user`, `payment` 같은 폴더에 나눠 두고 필요한 쪽에서 `import`해서 써요. `user` 폴더의 파일에는 `package user`라고 적혀 있어요."
   },
   "card": {
     "intro": {
-      "ko": "Go에서는 폴더 하나가 패키지 하나다. [1번 줄](#L1)에는 이 파일이 들어 있는 패키지의 이름을 적는다. 같은 폴더에 있는 파일은 모두 같은 이름을 적는다."
+      "ko": "지금 보는 이 파일도 `fmt`나 `strings`처럼 패키지에 들어 있어요. 맨 윗줄이 그 패키지 이름이에요.\n\nGo는 폴더 하나를 패키지 하나로 봐요. 같은 폴더에 있는 파일에는 모두 같은 이름을 적고 그 파일끼리는 `import` 없이 서로의 함수를 쓸 수 있어요."
     },
     "expectedOutput": "Hello again!\n",
     "tries": [
