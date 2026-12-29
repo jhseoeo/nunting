@@ -265,7 +265,7 @@ export function RoundSession({
           {current?.extra && (
             <span className="bg-mat-tint px-2 py-0.5 text-label-md text-mat">{t('round.review')}</span>
           )}
-          <button type="button" onClick={() => (visit ? back() : go(extraStep ? steps.length : index + 1))} className={`btn ${nextIsPrimary ? 'btn-primary' : ''}`}>
+          <button type="button" onClick={() => (visit ? back() : go(extraStep ? steps.length : index + 1))} className={`btn shrink-0 whitespace-nowrap ${nextIsPrimary ? 'btn-primary' : ''}`}>
             {extraStep || visit ? t('round.optional.back') : t('common.next')}
           </button>
         </nav>
