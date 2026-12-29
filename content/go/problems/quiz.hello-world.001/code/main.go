@@ -2,10 +2,12 @@ package main
 
 import "fmt"
 
-func bye() {
-	fmt.Println("bye")
+func hi() {
+	fmt.Println("hi")
 }
 
 func main() {
-	fmt.Println("hello")
+	fmt.Println("start")
+	hi()
+	fmt.Println("end")
 }

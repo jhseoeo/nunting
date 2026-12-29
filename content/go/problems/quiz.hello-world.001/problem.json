@@ -8,35 +8,37 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "이 파일에는 [5번 줄](#L5)의 `bye`와 [9번 줄](#L9)의 `main`까지 함수가 두 개 있다. 함수는 `func` 뒤에 이름과 괄호를 쓰고 할 일을 중괄호 안에 적어서 만든다."
+    "ko": "이 파일에는 [5번 줄](#L5)의 `hi`와 [9번 줄](#L9)의 `main`까지 함수가 두 개 있다. 함수는 `func` 뒤에 이름과 괄호를 쓰고 할 일을 중괄호 안에 적어서 만든다. 만든 함수는 [11번 줄](#L11)처럼 이름 뒤에 괄호를 붙여서 부른다."
   },
   "figure": {
     "kind": "calls",
-    "funcs": [
-      {
-        "name": "bye",
-        "body": "fmt.Println(\"bye\")",
-        "out": null
-      },
-      {
-        "name": "main",
-        "body": "fmt.Println(\"hello\")",
-        "out": "hello"
-      }
+    "name": "main",
+    "lines": [
+      "fmt.Println(\"start\")",
+      "hi()",
+      "fmt.Println(\"end\")"
     ],
+    "at": 1,
+    "callee": {
+      "name": "hi",
+      "lines": [
+        "fmt.Println(\"hi\")"
+      ]
+    },
     "alt": {
-      "ko": "실행하면 main 함수가 불려서 hello가 나온다. bye 함수는 불리지 않는다."
+      "ko": "도는 순서다. main에서 start를 찍고 hi를 부르면 hi 안으로 가서 hi를 찍는다. hi가 끝나면 main으로 돌아와 end를 찍는다."
     }
   },
+  "revision": 2,
   "quiz": {
     "choices": [
-      "bye\nhello",
-      "hello",
-      "hello\nbye"
+      "hi\nstart\nend",
+      "start\nhi\nend",
+      "start\nend\nhi"
     ],
     "answer": 1,
     "explanation": {
-      "ko": "프로그램을 실행하면 `main` 함수만 저절로 불린다. 함수를 적은 순서는 상관없다. `bye`는 더 위에 있지만 부르는 곳이 없어서 돌지 않았다.\n\n함수는 이름 뒤에 괄호를 붙여서 부른다. [10번 줄](#L10) 아래에 `bye()`라고 적고 실행하면 `hello` 다음 줄에 `bye`가 나온다. 남이 짠 Go 코드를 읽을 때도 `main`에서 시작해서 불리는 함수를 하나씩 따라가면 된다."
+      "ko": "프로그램을 실행하면 `main` 함수만 저절로 불린다. `hi`는 더 위에 적혀 있지만 [11번 줄](#L11)에서 부를 때 비로소 돈다. 함수를 적은 순서는 상관없다.\n\n부른 함수가 끝나면 부른 자리로 돌아와서 그다음 줄을 이어서 돈다. 그래서 `hi` 다음에 `end`가 나온다. 괄호 안은 함수에 넘길 값을 적는 자리다. `hi`는 받는 값이 없어서 비어 있다.\n\n[11번 줄](#L11)을 지우고 실행하면 `hi`는 한 번도 돌지 않는다. 쓰지 않는 패키지와 달리 부르지 않은 함수는 에러가 아니다. 남이 짠 Go 코드를 읽을 때도 `main`에서 시작해서 불리는 함수를 하나씩 따라가면 된다."
     }
   }
 }

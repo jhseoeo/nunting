@@ -230,36 +230,39 @@ function VarsFigure({ f }: { f: Extract<FigureView, { kind: 'vars' }> }) {
   )
 }
 
-// 함수마다 상자 하나, 코드에 적힌 순서대로. 실행이 닿은 함수에만 화살표가 들어가고 찍은 것이 나온다. 안 불린 함수는 점선이다.
+// 함수가 함수를 부르는 그림. 줄 앞의 번호가 도는 순서다. 부르는 줄에서 불린 함수로 갔다가 부른 자리의 다음 줄로 돌아온다.
 function CallsFigure({ f }: { f: Extract<FigureView, { kind: 'calls' }> }) {
-  const t = useTranslations('figure')
-  const left = 60
-  const boxW = widest(...f.funcs.flatMap((x) => [`func ${x.name}()`, `  ${x.body}`])) + 24
-  const boxR = left + boxW
-  const outW = widest(...f.funcs.map((x) => x.out ?? t('notCalled')))
+  const line = 24
+  const top = 40 // 상자 위에서 첫 줄까지
+  const box = (name: string, lines: string[]) => ({ w: widest(`func ${name}()`, ...lines.map((l) => `   ${l}`)) + 24, h: top + (lines.length - 1) * line + 18 })
+  const from = box(f.name, f.lines)
+  const to = box(f.callee.name, f.callee.lines)
+  const toX = from.w + 44
+  const callY = top + f.at * line
+  const backY = callY + line
+  const toY = Math.max(0, callY - top) // 불린 함수의 첫 줄을 부르는 줄과 나란히 둔다
+  const step = (i: number) => (i <= f.at ? i + 1 : i + 1 + f.callee.lines.length)
+  const lines = (x: number, y: number, ls: string[], n: (i: number) => number) =>
+    ls.map((l, i) => (
+      <g key={i}>
+        <T x={x + 12} y={y + top + i * line} tone="blue">{n(i)}</T>
+        <T x={x + 12 + 3 * CH} y={y + top + i * line}>{l}</T>
+      </g>
+    ))
+  const h = Math.max(from.h, toY + to.h, backY + 8)
   return (
-    <Svg w={boxR + 36 + outW + 2} h={f.funcs.length * 68 - 8} alt={f.alt}>
-      {f.funcs.map((x, i) => {
-        const y = i * 68
-        const called = x.out !== null
-        return (
-          <g key={x.name}>
-            <rect x={left + 0.5} y={y + 0.5} width={boxW} height={58} rx={4} className={called ? 'fig-box' : 'fig-gone'} />
-            <T x={left + 12} y={y + 19} tone={called ? undefined : 'dim'}>{`func ${x.name}()`}</T>
-            <T x={left + 12 + 2 * CH} y={y + 41} tone={called ? undefined : 'dim'}>{x.body}</T>
-            {called ? (
-              <>
-                <Note x={0} y={y + 19}>{t('start')}</Note>
-                <Arrow x1={30} x2={left - 4} y={y + 19} />
-                <Arrow x1={boxR + 7} x2={boxR + 30} y={y + 41} />
-                <T x={boxR + 36} y={y + 41}>{x.out}</T>
-              </>
-            ) : (
-              <Note x={boxR + 12} y={y + 30}>{t('notCalled')}</Note>
-            )}
-          </g>
-        )
-      })}
+    <Svg w={toX + to.w + 1} h={h + 1} alt={f.alt}>
+      <rect x={0.5} y={0.5} width={from.w} height={from.h} rx={4} className="fig-box" />
+      <T x={12} y={16} tone="dim">{`func ${f.name}()`}</T>
+      {lines(0, 0, f.lines, step)}
+      <rect x={toX + 0.5} y={toY + 0.5} width={to.w} height={to.h} rx={4} className="fig-box" />
+      <T x={toX + 12} y={toY + 16} tone="dim">{`func ${f.callee.name}()`}</T>
+      {lines(toX, toY, f.callee.lines, (i) => f.at + 2 + i)}
+      <Arrow x1={from.w + 6} x2={toX - 5} y={callY} />
+      <g className="fig-line">
+        <path d={`M${toX + 20} ${toY + to.h + 1} V${backY} H${from.w + 7}`} />
+        <path d={`M${from.w + 11} ${backY - 3.5} L${from.w + 6.5} ${backY} L${from.w + 11} ${backY + 3.5}`} />
+      </g>
     </Svg>
   )
 }

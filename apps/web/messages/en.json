@@ -307,8 +307,6 @@
     "value": "value",
     "type": "type",
     "auto": "filled in by Go",
-    "start": "run",
-    "notCalled": "not called",
     "dropped": "dropped"
   },
   "try": {

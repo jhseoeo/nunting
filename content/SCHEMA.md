@@ -125,7 +125,7 @@ content/go/
 
 - `hints`: 문법에서 막힌 사람만 눌러 보는 한 줄. `{"file", "line", "text"}`의 목록이고 없으면 뺀다. 그 줄 끝에 `?`로 나온다. 본문에서는 문법을 설명하지 않는다.
 - `figure`: 답을 고른 뒤에 나오는 그림의 값과 이름(`card`, `quiz`). 리뷰는 issue에 둔다. 색과 자리는 앱(`learn/Figure.tsx`)에만 있다.
-  - `kind`: `map`(map 하나에서 키를 읽는다) | `cases`(같은 식을 서로 다른 map에서 읽는다) | `slice`(배열 하나를 slice 둘이 본다) | `vars`(선언한 변수의 이름, 값, 타입. `auto`는 코드에 안 적어서 Go가 채운 칸) | `calls`(함수마다 불렸는지와 찍은 것. 안 불렸으면 `out`이 `null`) | `divide`(나눗셈마다 남은 것과 버린 것). 항목은 `apps/web/src/content/schema.ts`의 `FigureSchema`.
+  - `kind`: `map`(map 하나에서 키를 읽는다) | `cases`(같은 식을 서로 다른 map에서 읽는다) | `slice`(배열 하나를 slice 둘이 본다) | `vars`(선언한 변수의 이름, 값, 타입. `auto`는 코드에 안 적어서 Go가 채운 칸) | `calls`(함수 하나의 `at`번째 줄이 다른 함수를 부른다. 줄마다 도는 순서를 앱이 매긴다) | `divide`(나눗셈마다 남은 것과 버린 것). 항목은 `apps/web/src/content/schema.ts`의 `FigureSchema`.
   - 이름과 값은 코드에 있는 그대로 적는다. **검증기는 그림의 값이 실행 결과와 같은지 보지 않는다.** 코드를 바꾸면 그림도 손으로 맞춘다.
   - `alt`: 낭독기가 읽을 한 줄 (`Text`).
 

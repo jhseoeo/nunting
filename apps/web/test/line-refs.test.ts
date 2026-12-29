@@ -33,7 +33,11 @@ test('links to other places are not lines', () => {
 test('figures of calls, divisions and variables show what the program does', () => {
   const kinds = new Set<string>()
   for (const { id, code, figure: f, out } of steps) {
-    if (f?.kind === 'calls') expect(f.funcs.flatMap((x) => x.out ?? []).join('\n'), id).toBe(out)
+    if (f?.kind === 'calls') {
+      expect(f.lines[f.at], id).toBe(`${f.callee.name}()`)
+      const ran = [...f.lines.slice(0, f.at), ...f.callee.lines, ...f.lines.slice(f.at + 1)]
+      expect(ran.map((l) => /^fmt\.Println\("(.*)"\)$/.exec(l)?.[1]).join('\n'), id).toBe(out)
+    }
     else if (f?.kind === 'divide') expect(f.rows.map((r) => r.kept).join('\n'), id).toBe(out)
     else if (f?.kind === 'vars') for (const v of f.vars) expect(v.auto === 'type' ? code.includes(`${v.name} := ${v.value}`) : code.includes(`var ${v.name} ${v.type}${v.auto === 'value' ? '\n' : ` = ${v.value}`}`), `${id} ${v.name}`).toBe(true)
     else continue
