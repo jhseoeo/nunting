@@ -2,6 +2,7 @@
   "id": "quiz.hello-world.001",
   "type": "quiz",
   "status": "candidate",
+  "revision": 2,
   "concepts": [
     "hello-world"
   ],
@@ -29,7 +30,6 @@
       "ko": "도는 순서다. main에서 start를 찍고 hi를 부르면 hi 안으로 가서 hi를 찍는다. hi가 끝나면 main으로 돌아와 end를 찍는다."
     }
   },
-  "revision": 2,
   "quiz": {
     "choices": [
       "hi\nstart\nend",
