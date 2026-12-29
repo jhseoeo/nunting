@@ -13,7 +13,7 @@ export function NextReview({ at }: { at: string }) {
   const locale = useLocale() as Locale
   const inBrowser = useSyncExternalStore(never, () => true, () => false)
   return (
-    <p data-next-review className="min-h-6 text-graphite tabular-nums">
+    <p data-next-review className="min-h-6 tabular-nums">
       {inBrowser && t('nextReview', { time: formatReviewTime(at, locale) })}
     </p>
   )

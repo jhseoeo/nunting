@@ -3,6 +3,8 @@ import Link from 'next/link'
 import { requirePageUser } from '@/auth/server'
 import { LanguageLinks, otherOpenLanguages } from '@/components/LanguageLinks'
 import { PageFrame } from '@/components/PageFrame'
+import { Stamp } from '@/components/Stamp'
+import { Tape } from '@/components/Tape'
 import { lessonOrder, outline } from '@/content/outline'
 import { findRound, getContent } from '@/content/server'
 import { pickText } from '@/content/text'
@@ -57,43 +59,52 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
       : null
   const allDone = progress.last !== null && !lesson
   const targetKey = target ? `${target.unitId}/${target.roundId}` : null
-  return (
-    <PageFrame narrow>
-      <div className="space-y-10">
-        <header className="space-y-2">
-          <div className="flex items-baseline gap-5">
+  const head = (
+    <div className="space-y-7">
+      <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
             <h1 className="text-headline-lg">{languageName(language)}</h1>
             <LanguageLinks current={language} path={learnPath} due={Object.fromEntries(otherDue)} />
           </div>
-          <p className="text-graphite tabular-nums">{t(unwritten ? 'progressOpen' : 'progress', { done: done.size, total })}</p>
-        </header>
-        {/* 할 일: 레슨이 남았으면 레슨이, 다 끝냈으면 복습이 주 버튼이다. 할 복습이 없으면 다음 복습 시각을 알린다. */}
-        <div data-todo className="space-y-3">
-          <div className="flex flex-wrap gap-3">
-            {lesson && (
-              <Link href={lesson.href} className="btn btn-primary">
-                {lesson.label}
-              </Link>
-            )}
-            {review.due > 0 && (
-              <Link href={reviewPath(language)} className={`btn ${lesson ? '' : 'btn-primary'}`}>
-                {t('review', { n: review.due })}
-              </Link>
-            )}
-          </div>
-          {review.due === 0 && review.nextAt && <NextReview at={review.nextAt.toISOString()} />}
-          {review.due === 0 && !review.nextAt && allDone && <p className="text-graphite">{t('noReviewYet')}</p>}
+          <p className="text-on-mat tabular-nums">{t(unwritten ? 'progressOpen' : 'progress', { done: done.size, total })}</p>
         </div>
+        <div className="flex h-12">
+          <Tape total={total} done={(i) => i < done.size} />
+        </div>
+      </header>
+      {/* 할 일: 레슨이 남았으면 레슨이, 다 끝냈으면 복습이 주 버튼이다. 할 복습이 없으면 다음 복습 시각을 알린다. */}
+      <div data-todo className="space-y-3">
+        <div className="flex flex-wrap gap-3">
+          {lesson && (
+            <Link href={lesson.href} className="btn btn-primary">
+              {lesson.label}
+            </Link>
+          )}
+          {review.due > 0 && (
+            <Link href={reviewPath(language)} className={`btn ${lesson ? '' : 'btn-primary'}`}>
+              {t('review', { n: review.due })}
+            </Link>
+          )}
+        </div>
+        {review.due === 0 && review.nextAt && <NextReview at={review.nextAt.toISOString()} />}
+        {review.due === 0 && !review.nextAt && allDone && <p>{t('noReviewYet')}</p>}
+      </div>
+    </div>
+  )
+  return (
+    <PageFrame head={head}>
+      <div className="space-y-12">
         {sections.length === 0 && <p>{t('empty')}</p>}
         {sections.map((s) => (
-          <section key={s.title.ko} className="space-y-3">
-            <h2 className="text-headline-md">{pickText(s.title, locale)}</h2>
-            <ol className="border-t border-rule">
+          <section key={s.title.ko} className="grid gap-x-10 gap-y-3 lg:grid-cols-[220px_minmax(0,1fr)]">
+            <h2 className="text-headline-md lg:pt-4">{pickText(s.title, locale)}</h2>
+            <ol className="border-t-2 border-ink">
               {s.lessons.map((l) => {
                 if ('soon' in l)
                   return (
-                    <li key={l.soon.ko} data-soon-lesson className="flex items-center gap-4 border-b border-rule py-3 pr-2 text-graphite">
-                      <span className="w-8 shrink-0 text-right font-mono text-label-md tabular-nums">{++n}</span>
+                    <li key={l.soon.ko} data-soon-lesson className="round-row border-b border-rule text-soft">
+                      <span className="w-9 shrink-0 text-right font-mono text-[14px] tabular-nums">{++n}</span>
                       <span className="min-w-0 flex-1">{pickText(l.soon, locale)}</span>
                       <span className="text-label-md">{t('soonLesson')}</span>
                     </li>
@@ -103,17 +114,15 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
                 const isDone = done.has(key)
                 return (
                   <li key={r.id} className="border-b border-rule">
-                    <Link
-                      href={roundPath(language, unitId, r.id)}
-                      data-next={key === targetKey || undefined}
-                      className="round-row"
-                    >
-                      <span className="w-8 shrink-0 text-right font-mono text-label-md text-graphite tabular-nums">{++n}</span>
-                      <span className="min-w-0 flex-1">{roundLabel(r, concepts, locale)}</span>
-                      {isDone && (
-                        <span role="img" aria-label={t('completed')} className="text-label-md text-jade">
-                          {t('completed')}
+                    <Link href={roundPath(language, unitId, r.id)} data-next={key === targetKey || undefined} className="round-row">
+                      <span className="w-9 shrink-0 text-right font-mono text-[14px] text-soft tabular-nums">{++n}</span>
+                      <span className="min-w-0 flex-1 text-[18px] font-bold">{roundLabel(r, concepts, locale)}</span>
+                      {isDone ? (
+                        <span role="img" aria-label={t('completed')}>
+                          <Stamp word={t('completed')} />
                         </span>
+                      ) : (
+                        <span aria-hidden className="spot" />
                       )}
                     </Link>
                   </li>
@@ -123,13 +132,9 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
           </section>
         ))}
         {/* 레슨이 하나뿐이면 목록이 덜 불러와진 것처럼 보여서 이것이 전부라고 말한다. */}
-        {total === 1 && (
-          <p data-only-lesson className="text-graphite">
-            {t('onlyLesson', { language: languageName(language) })}
-          </p>
-        )}
+        {total === 1 && <p data-only-lesson>{t('onlyLesson', { language: languageName(language) })}</p>}
         {soon.length > 0 && (
-          <p data-soon className="text-sm text-graphite">
+          <p data-soon className="text-soft">
             {t('soon', {
               // 영어는 "A, B, and C"로 잇는다. 한국어는 쉼표만 쓴다("및"은 딱딱하다).
               languages: locale === 'en' ? new Intl.ListFormat('en', { type: 'conjunction' }).format(soon.map((l) => l.name)) : soon.map((l) => l.name).join(', '),

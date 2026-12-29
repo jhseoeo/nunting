@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { CodeView, type LineState } from '@/code/CodeView'
+import { Stamp } from '@/components/Stamp'
 import type { CodeFileView } from '@/code/highlight'
 import { LiveCode } from '@/code/LiveCode'
 import type { ProblemView } from '@/content/views'
@@ -20,7 +21,7 @@ import { ChangeFiles, panelId } from './ChangeFiles'
 import { Figure } from './Figure'
 import { FeedbackText } from './FeedbackText'
 import { MissExamples } from './MissExamples'
-import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
+import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, Score, useGradeSubmit } from './GradeParts'
 import { SummaryQuestion } from './SummaryQuestion'
 import { useVisibleTestCode } from './VisibleTestCode'
 import { useVisibleTests, VisibleTestResults } from './VisibleTests'
@@ -29,7 +30,7 @@ import { missedCards } from './missedCards'
 import { Workspace } from './Workspace'
 
 const VERDICT_STATE: Record<Verdict, LineState> = { correct: 'correct', partial: 'partial', wrong: 'wrong', neutral: 'neutral' }
-const VERDICT_COLOR: Record<Verdict, string> = { correct: 'text-jade', partial: 'text-ink', wrong: 'text-red-pen', neutral: 'text-graphite' }
+const VERDICT_COLOR: Record<Verdict, string> = { correct: 'text-seal', partial: 'text-ink', wrong: 'text-ink', neutral: 'text-soft' }
 
 // 코드 패널. 표시한 줄 바로 밑에 "AI에게 보낼 지시" 칸이 열린다 (DESIGN.md Layout: GitHub 리뷰 코멘트 자리).
 // 아직 표시한 줄이 없으면 코드 위 한 줄로 무엇을 하면 되는지 알린다.
@@ -49,7 +50,7 @@ function ReviewFile({
 }) {
   return (
     <div className="space-y-3">
-      {items.size === 0 && empty && <p className="text-sm text-graphite">{empty}</p>}
+      {items.size === 0 && empty && <p className="px-5 text-[15px] font-semibold">{empty}</p>}
       <CodeView file={file} wrap after={(n) => items.get(n)} {...code} />
     </div>
   )
@@ -60,7 +61,7 @@ function ReviewFile({
 function Lines({ file, lines: [from, to], onOpen, edited = false }: { file: string; lines: [number, number]; onOpen?: (file: string, line: number) => void; edited?: boolean }) {
   const t = useTranslations('live')
   const text = `${edited ? `${t('original')} ` : ''}${file}:${from === to ? from : `${from}-${to}`}`
-  const look = 'font-mono text-sm font-normal text-graphite'
+  const look = 'font-mono text-[13px] font-normal text-soft'
   if (!onOpen) return <span className={look}>{text}</span>
   return (
     <button type="button" onClick={() => onOpen(file, from)} className={`${look} underline underline-offset-4 hover:text-ink`}>
@@ -160,7 +161,7 @@ export function ReviewStep({
   const locked = t.rich('railLocked', {
     question: t(change ? 'summary.changeQuestion' : 'summary.question'),
     link: (text) => (
-      <button type="button" onClick={showQuestion} className="cursor-pointer text-ink underline underline-offset-4 hover:text-graphite">
+      <button type="button" onClick={showQuestion} className="font-bold underline underline-offset-4">
         {text}
       </button>
     ),
@@ -284,28 +285,28 @@ export function ReviewStep({
 
   // 탭 끝 글자: 놓친 곳이 있는 파일, 채점한 표시 중 가장 낮은 판정(자리가 하나라 고칠 것만), 아직 채점하지 않은 표시의 수.
   function fileNote(file: string) {
-    if (view.code.some((f) => f.name === file && f.lines.some((_, i) => lineState(file)(i + 1) === 'answer'))) return <span className="font-sans font-semibold text-blue-pencil">{t('note.missed')}</span>
+    if (view.code.some((f) => f.name === file && f.lines.some((_, i) => lineState(file)(i + 1) === 'answer'))) return <span className="font-sans font-bold text-mat">{t('note.missed')}</span>
     const here = marks.filter((m) => m.file === file)
     const graded = here.flatMap((m) => (m.graded ? [m.graded] : []))
     const worst = graded.find((g) => g.verdict === 'wrong' && !rightLine(g)) ?? (['wrong', 'partial', 'neutral', 'correct'] as const).flatMap((v) => graded.filter((g) => g.verdict === v))[0]
-    if (worst && here.length === graded.length) return <span className={`font-sans font-semibold ${VERDICT_COLOR[worst.verdict]}`}>{verdictWord(worst) ?? t('verdict.rightLine')}</span>
+    if (worst && here.length === graded.length) return <span className={`font-sans font-bold ${VERDICT_COLOR[worst.verdict]}`}>{verdictWord(worst) ?? t('verdict.rightLine')}</span>
     return here.length > 0 ? <span className="font-sans">{t('change.marks', { n: here.length })}</span> : null
   }
 
-  // 줄 끝 글자: 채점한 줄마다 판정, 놓친 정답 줄에는 파란 연필 글자 (상태를 색만으로 알리지 않는다).
+  // 줄 끝 글자: 채점한 줄마다 판정, 놓친 정답 줄에는 파란 글자 (상태를 색만으로 알리지 않는다).
   // 판정은 여기 한 곳에만 둔다. 지시 칸 밑에는 해설만 붙는다.
   function lineNote(file: string) {
     const state = lineState(file)
     return (line: number) => {
       const s = state(line)
-      if (s === 'answer') return <span className="text-blue-pencil">{t('note.missed')}</span>
+      if (s === 'answer') return <span className="text-mat">{t('note.missed')}</span>
       const graded = marks[markIndex(file, line)]?.graded
       if (!graded) return null
       const v = graded.verdict
       return (
         <>
-          {rightLine(graded) && <span className="mr-1 text-jade">{t('verdict.rightLine')} </span>}
-          <span data-verdict={v} className={v === 'correct' ? 'stamp' : VERDICT_COLOR[v]}>
+          {rightLine(graded) && <span className="mr-1 text-seal">{t('verdict.rightLine')} </span>}
+          <span data-verdict={v} className={VERDICT_COLOR[v]}>
             {verdictWord(graded)}
           </span>
         </>
@@ -328,11 +329,11 @@ export function ReviewStep({
     return (
       <>
         <div className="flex items-center justify-between gap-2">
-          <label htmlFor={id} className="min-w-0 truncate text-sm text-graphite">
+          <label htmlFor={id} className="min-w-0 truncate text-[15px] font-bold">
             {t(edited === null ? 'instructionLabel' : 'instructionLabelEdited', { line: m.line })}
           </label>
           {removable(m) && (
-            <button type="button" disabled={submitting} onClick={() => toggle(m.file, m.line)} className="text-sm text-graphite underline underline-offset-4 hover:text-ink">
+            <button type="button" disabled={submitting} onClick={() => toggle(m.file, m.line)} className="text-btn text-[15px]">
               {t('remove')}
             </button>
           )}
@@ -350,17 +351,17 @@ export function ReviewStep({
           onChange={(v) => setMarks((ms) => ms.map((x, j) => (j === i ? { ...x, reason: v } : x)))}
         />
         {empty && (
-          <p id={`${id}-missing`} className="text-sm text-red-pen">
+          <p id={`${id}-missing`} className="text-[15px] font-semibold text-alert">
             {t('missingReason')}
           </p>
         )}
         {hint && (
-          <p id={`${id}-hint`} data-hint={hint} className="text-sm">
+          <p id={`${id}-hint`} data-hint={hint} className="text-[15px] font-semibold">
             {t(change && hint !== 'ungraded' ? `change.${hint}` : `rewrite.${hint}`)}
           </p>
         )}
         {feedback && (
-          <p data-feedback className="text-sm text-graphite">
+          <p data-feedback className="text-[15px]">
             <FeedbackText text={feedback} />
           </p>
         )}
@@ -371,6 +372,9 @@ export function ReviewStep({
   const outside = (is: ReviewKey[number], k: number) =>
     marks.filter((m) => m.graded?.issue === k && (m.file !== is.file || m.line < is.lines[0] || m.line > is.lines[1])).sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)
 
+  // 줄을 찾은 곳: 지시가 틀려도 줄이 맞았으면 센다. 몇 곳인지 숨기는 복습에서는 채점한 뒤에만 수를 적는다.
+  const found = new Set(marks.flatMap((m) => (m.graded?.issue !== undefined ? [m.graded.issue] : [])))
+  const half = (n: number) => (!result || n === 0 ? false : n === issueCount ? true : `${n}/${issueCount}`)
   const openIssues = new Set(marks.flatMap((m) => (canRewrite(m, solved) ? [m.graded!.issue!] : [])))
   const notFound = issueCount - solved.size - openIssues.size
   const examples = result?.examples?.filter((e) => !solved.has(e.issue)) ?? []
@@ -380,7 +384,7 @@ export function ReviewStep({
   // 파일이 하나면 그 자리에서 고치고 돌린다. 지시는 줄 번호를 눌러 단다.
   const live = (f: CodeFileView) => (
     <div className="space-y-3">
-      {marks.length === 0 && !over && <p className="text-sm text-graphite">{unlocked ? t('railEmpty') : locked}</p>}
+      {marks.length === 0 && !over && <p className="px-5 text-[15px] font-semibold">{unlocked ? t('railEmpty') : locked}</p>}
       <LiveCode file={f} onEdit={setEdited} review={{ lineState: lineState(f.name), lineNote: lineNote(f.name), items: items(f), onLine: over || !unlocked ? undefined : (n) => toggle(f.name, n) }} />
     </div>
   )
@@ -417,7 +421,7 @@ export function ReviewStep({
       <RequestPanel request={view.request} />
       {codeNotes.length > 0 && (
         <div data-code-notes className="space-y-1">
-          <p className="text-sm text-graphite">{t('codeNotes')}</p>
+          <p className="text-[15px] text-soft">{t('codeNotes')}</p>
           <Markdown source={codeNotes.join('\n\n')} />
         </div>
       )}
@@ -429,9 +433,11 @@ export function ReviewStep({
           <p data-counts={hideCounts ? 'hidden' : 'shown'} className="text-headline-md tabular-nums">
             {hideCounts ? t('counts.hidden') : <SpotCount counts={view.counts} />}
           </p>
-          {unlocked && !result && hideCounts && <p className="text-sm text-graphite">{t('howToHidden')}</p>}
+          {unlocked && !result && hideCounts && <p className="text-[15px] text-soft">{t('howToHidden')}</p>}
         </div>
       )}
+      {/* 점수판은 질문에 답한 뒤에 나온다. 고칠 것 없는 코드에는 줄도 지시도 없어서 접는다 */}
+      {unlocked && !clean && (!over || result) && <Score line={half(found.size)} said={half(solved.size)} />}
       {/* 채점하면 버튼 줄을 통째로 걷는다. 다시 제출은 결과 자리에 있다 */}
       {!result && (
         <div className="flex flex-wrap items-center gap-3">
@@ -456,37 +462,38 @@ export function ReviewStep({
         <div ref={outcomeRef} data-outcome role="status" className="scroll-mt-6 space-y-4">
           {clean && (
             <div data-clean className="space-y-2">
+              {marks.length === 0 && <Stamp word={t('score.win')} slam className="w-32" />}
               <p className="text-headline-md">{t(marks.length === 0 ? 'clean.right' : 'clean.marked')}</p>
-              <p className="text-sm text-graphite">{t(marks.length === 0 ? 'clean.rightBody' : 'clean.markedBody')}</p>
+              <p className="text-[15px] text-soft">{t(marks.length === 0 ? 'clean.rightBody' : 'clean.markedBody')}</p>
             </div>
           )}
           {!over && result.marks.length === 0 && <p>{t('clean.notClean')}</p>}
-          {!key && result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}
+          {!key && result.fallback && <p className="text-[15px] text-soft">{t(`fallback.${result.fallback}`)}</p>}
           <LearnedBanner learned={result.learned} />
-          {key && result.retry && solved.size === issueCount && <p className="text-sm text-graphite">{t('rewrite.solved')}</p>}
-          {key && (recall || reopened) && first?.length === 0 && <p className="text-sm text-graphite">{t('saidNothing')}</p>}
+          {key && result.retry && solved.size === issueCount && <p className="text-[15px] text-soft">{t('rewrite.solved')}</p>}
+          {key && (recall || reopened) && first?.length === 0 && <p className="text-[15px] text-soft">{t('saidNothing')}</p>}
           {!over && (
             <RewriteBar left={left} settled={result.settled} submitting={submitting} canSubmit={marksToSend(marks).length > 0} onSubmit={submit} onReveal={reveal} examples={examples.length > 0 && <MissExamples examples={examples} open={openIssues} files={view.files} />}>
               <GradeAlerts failed={failed} expiredNext={expiredNext} />
             </RewriteBar>
           )}
           {clean?.map((n, k) => (
-            <div key={k} className="space-y-3 border-t border-rule pt-4">
-              <p className="font-semibold">
+            <div key={k} className="space-y-4 border-t-2 border-ink pt-5">
+              <p className="text-headline-md">
                 {t('clean.why')} <Lines {...n} onOpen={change ? showLine : undefined} />
               </p>
               <Markdown source={n.explanation} />
             </div>
           ))}
           {key?.map((is, k) => (
-            <div key={k} className="space-y-3 border-t border-rule pt-4">
+            <div key={k} className="space-y-4 border-t-2 border-ink pt-5">
               <div className="space-y-1">
-                <p className="font-semibold">
+                <p className="text-headline-md">
                   {is.pitfallName} <Lines {...is} edited={edited !== null} onOpen={change ? showLine : undefined} />
                 </p>
                 {/* 정답 줄 밖에 적었는데 이곳을 고치는 지시로 채점받았으면, 판정이 붙은 줄과 위의 줄 번호가 왜 다른지 알려 준다. */}
                 {outside(is, k).length > 0 && (
-                  <p data-also-line className="text-sm text-graphite">
+                  <p data-also-line className="text-[15px] text-soft">
                     {change
                       ? t('change.alsoLine', { places: outside(is, k).map((m) => `${m.file}:${m.line}`).join(', ') })
                       : t('alsoLine', { lines: outside(is, k).map((m) => m.line).join(', ') })}
@@ -495,8 +502,8 @@ export function ReviewStep({
               </div>
               {/* 학습자가 연습하는 것은 지시 한 줄이라, 긴 해설보다 먼저 자기 지시와 비교할 예를 둔다. */}
               <div data-model-instruction className="space-y-2">
-                <p className="text-sm text-graphite">{t('modelInstruction')}</p>
-                <div className="rounded-md bg-screen px-4 py-3">
+                <p className="text-[15px] text-soft">{t('modelInstruction')}</p>
+                <div className="bg-floor px-4 py-3 font-semibold">
                   <Markdown source={is.instruction} />
                 </div>
               </div>

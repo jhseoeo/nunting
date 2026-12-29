@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useState, type ReactNode } from 'react'
 import { CodeView } from '@/code/CodeView'
 import { LiveCode } from '@/code/LiveCode'
+import type { CodeValue } from '@/code/Values'
 import type { CodeFileView } from '@/code/highlight'
 import { Markdown } from '@/markdown/Markdown'
 import type { FigureView } from '@/content/figure'
@@ -21,6 +22,7 @@ export function Predict({
   answer,
   explanation,
   figure,
+  values,
   picked,
   onPick,
   children,
@@ -31,6 +33,7 @@ export function Predict({
   answer: number
   explanation: string
   figure?: FigureView
+  values?: CodeValue[] | undefined
   picked: number | null
   onPick: (i: number) => void
   children?: ReactNode
@@ -38,14 +41,14 @@ export function Predict({
   const t = useTranslations('quiz')
   const [edited, setEdited] = useState(false) // 그림은 처음 코드의 값이라 고친 코드에서는 숨긴다
   const [pointed, setPointed] = useState<LineRange | null>(null)
-  const drawn = figure && !edited && <Figure figure={figure} />
+  const drawn = figure && !edited && <Figure figure={figure} read={values !== undefined} />
   const after = figure && ['map', 'cases', 'slice'].includes(figure.kind) // 글이 짧은 카드는 글 다음에 그림이다. 나머지는 글이 길어 그림이 화면 밖으로 밀리니 앞에 둔다
   return (
     <PointLines value={setPointed}>
       <Workspace
         code={
           code.length === 1 ? (
-            <LiveCode file={code[0]!} pointed={pointed} autoRun={picked !== null} onEdit={(content) => setEdited(content !== null)} />
+            <LiveCode file={code[0]!} pointed={pointed} answered={picked !== null} values={values} onEdit={(content) => setEdited(content !== null)} />
           ) : (
             <>
               {code.map((f) => (
@@ -57,15 +60,17 @@ export function Predict({
         }
       >
         {intro && <Markdown source={intro} />}
-        <p className="font-semibold">{t('question')}</p>
-        <div className="border-t border-rule">
+        <div className="mats on-mat teeth-top teeth-bottom space-y-4">
+          <p className="text-headline-md">{t('question')}</p>
+          <div className="space-y-2">
           {choices.map((c, i) => (
             <ChoiceButton key={i} result={choiceResult(i, picked, answer)} locked={picked !== null} onPick={() => onPick(i)}>
-              <span data-choice translate="no" className="block whitespace-pre font-mono text-sm">
+              <span data-choice translate="no" className="block whitespace-pre font-mono text-[17px] leading-[1.55] font-bold">
                 {c}
               </span>
             </ChoiceButton>
           ))}
+          </div>
         </div>
         {picked !== null && <ChoiceFeedback data-outcome role="status" correct={picked === answer} explanation={explanation}>{drawn && !after && <div className="py-3">{drawn}</div>}</ChoiceFeedback>}
         {picked !== null && after && drawn}

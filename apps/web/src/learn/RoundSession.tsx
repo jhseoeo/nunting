@@ -4,6 +4,9 @@ import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ProblemView } from '@/content/views'
+import { DexLink } from '@/components/DexLink'
+import { Tape } from '@/components/Tape'
+import { Wordmark } from '@/components/Wordmark'
 import { dexPath, learnPath } from '@/paths'
 import { completeRoundAction, saveStepAction } from '@/progress/actions'
 import { mergeOutcome, type StepOutcome } from '@/progress/results'
@@ -27,6 +30,7 @@ export type RoundStep = { id: string; type: ProblemView['type']; label: string; 
 // 마친 화면에서도 ?step을 남겨 두어야 새로고침 때 서버가 덧붙인 복습 문제를 다시 고르지 않는다.
 export function RoundSession({
   heading,
+  hint,
   round,
   steps,
   optional = [],
@@ -37,6 +41,7 @@ export function RoundSession({
   before = {},
 }: {
   heading: ReactNode
+  hint?: ReactNode // 띠 바로 밑의 한 줄 (먼저 보면 좋은 레슨)
   // null이면 복습만 푸는 화면이다. 회차 진도("마지막 위치")를 건드리지 않는다.
   round: { unitId: string; roundId: string } | null
   steps: RoundStep[]
@@ -93,6 +98,7 @@ export function RoundSession({
       return
     }
     document.querySelectorAll<HTMLElement>(`[data-step-index="${index}"] [data-scroll]`).forEach((el) => el.scrollTo({ top: 0 }))
+    window.scrollTo({ top: 0 }) // 좁은 화면에서는 페이지가 통째로 스크롤된다
     // 누른 줄이 사라지므로 포커스를 연 문제로 옮긴다. 다시 볼 때는 오른쪽은 해설, 왼쪽은 내가 표시한 줄(없으면 놓친 줄)로 옮긴다.
     if (!visit) return
     const step = document.querySelector<HTMLElement>(`[data-step-index="${index}"]`)
@@ -156,35 +162,41 @@ export function RoundSession({
     (current?.type === 'card' && !current.waits) ||
     (current?.type === 'write' ? solved === 'correct' : currentResult?.open === undefined ? solved !== undefined || current?.opened : !currentResult.open)
   return (
-    <div className="flex h-[calc(100dvh-var(--spacing-header))] flex-col">
-      <div className="flex min-h-12 items-center gap-6 border-b border-rule px-6 py-2">
-        <div className="min-w-0 flex-1">{heading}</div>
-        <span aria-live="polite">
-          {combo >= 2 && (
-            // key로 숫자가 바뀔 때마다 다시 붙여 pop 애니메이션을 다시 튼다
-            <span key={combo} data-combo className="combo">
-              {t('round.combo', { n: combo })}
-            </span>
-          )}
-        </span>
-        <div className="flex items-center gap-3">
-          <span aria-hidden className="step-meter">
-            {steps.map((s, i) => (
-              <span key={s.id} data-filled={i < index || undefined} data-current={i === index || undefined} />
-            ))}
+    <div className="flex min-h-dvh flex-col lg:h-dvh">
+      {/* 레슨의 띠: 어디인지, 연속 정답, 그리고 검은 끝단에 감기는 테이프가 진행이다 */}
+      <header data-lesson-belt className="belt">
+        <Link href="/" className="belt-patch shrink-0 max-lg:pr-1 lg:ml-7">
+          <Wordmark label={t('common.appName')} />
+        </Link>
+        <div className="belt-patch min-w-0 flex-1 lg:ml-3 lg:flex-none">{heading}</div>
+        <div className="flex items-center self-stretch lg:ml-auto">
+          <span aria-live="polite" className="max-lg:hidden">
+            {combo >= 2 && (
+              // key로 숫자가 바뀔 때마다 다시 붙여 애니메이션을 다시 튼다
+              <span className="belt-patch block">
+                <span key={combo} data-combo className="combo">
+                  {t('round.combo', { n: combo })}
+                </span>
+              </span>
+            )}
+          </span>
+          <span className="belt-patch text-label-md max-lg:hidden">
+            <DexLink>{t('common.dex')}</DexLink>
           </span>
           {index < steps.length && (
-            <span className="font-mono text-label-md tabular-nums text-graphite">
+            <span className="belt-patch font-bold whitespace-nowrap tabular-nums max-lg:px-2">
               {index + 1} / {steps.length}
             </span>
           )}
+          <Tape total={steps.length} done={(i) => i < index} current={index} />
         </div>
-      </div>
-      <div className="relative min-h-0 flex-1">
+      </header>
+      {hint && <div className="mt-1 bg-mat-tint px-5 py-2 text-[15px] lg:px-10">{hint}</div>}
+      <div className="relative flex-1 pt-1 lg:min-h-0">
         {all.map(
           (s, i) =>
             s && (
-              <div key={s.id} hidden={i !== index} tabIndex={-1} data-step={s.id} data-step-index={i} data-extra={s.extra || undefined} className="h-full outline-none">
+              <div key={s.id} hidden={i !== index} tabIndex={-1} data-step={s.id} data-step-index={i} data-extra={s.extra || undefined} className="outline-none lg:h-full">
                 <RecallContext value={visit?.recall === true && visit.id === s.id}>
                   <StepNode id={s.id} record={record}>
                     {s.node}
@@ -194,9 +206,27 @@ export function RoundSession({
             ),
         )}
         {done && (
-          <div className="h-full overflow-y-auto px-8 py-16">
-            <div className="max-w-2xl space-y-6">
-              <h2 className="text-headline-lg">{round ? t('round.done') : t('round.reviewDone')}</h2>
+          <div className="lg:h-full lg:overflow-y-auto">
+            <div className="on-mat teeth-bottom relative">
+              <div className="mx-auto max-w-content space-y-6 px-5 pt-11 pb-14 lg:px-10">
+                <h2 className="text-headline-lg">{round ? t('round.done') : t('round.reviewDone')}</h2>
+                <div className="flex flex-wrap gap-3">
+                  {next ? (
+                    <Link href={next} className="btn btn-primary">
+                      {t('round.nextRound')}
+                    </Link>
+                  ) : (
+                    <Link href={learnPath(language)} className="btn btn-primary">
+                      {t('round.backToList')}
+                    </Link>
+                  )}
+                  <Link href={dexPath(language)} className="btn">
+                    {t('round.openDex')}
+                  </Link>
+                </div>
+              </div>
+            </div>
+            <div className="mx-auto max-w-content space-y-10 px-5 py-10 lg:px-10">
               {steps.some((s) => s.type !== 'card') && (
                 <Recap
                   rows={steps
@@ -207,22 +237,8 @@ export function RoundSession({
                   focusId={left}
                 />
               )}
-              <div className="flex flex-wrap gap-3">
-                {next ? (
-                  <Link href={next} className="btn btn-primary">
-                    {t('round.nextRound')}
-                  </Link>
-                ) : (
-                  <Link href={learnPath(language)} className="btn btn-primary">
-                    {t('round.backToList')}
-                  </Link>
-                )}
-                <Link href={dexPath(language)} className="btn">
-                  {t('round.openDex')}
-                </Link>
-              </div>
               {optional.map((s, i) => (
-                <div key={s.id} data-optional={s.id} className="space-y-3 border-t border-rule pt-6">
+                <div key={s.id} data-optional={s.id} className="space-y-3">
                   <h3 className="text-headline-md">{t('round.optional.title')}</h3>
                   <div className="flex items-center gap-4">
                     <button type="button" onClick={() => go(steps.length + 1 + i)} className="btn">
@@ -238,16 +254,16 @@ export function RoundSession({
       </div>
       {/* 끝 화면에는 바를 두지 않는다: 할 일은 화면 안의 다음 레슨 버튼 하나다 */}
       {!done && (
-        <nav className="flex items-center justify-between border-t border-rule px-6 py-3">
+        <nav className="on-mat sticky bottom-0 z-10 flex items-center justify-between gap-3 px-5 py-2.5 lg:px-7">
           {!extraStep && !visit && (
             <button type="button" disabled={index === 0} onClick={() => go(index - 1)} className="btn">
               {t('common.prev')}
             </button>
           )}
-          {extraStep && <p className="text-sm text-graphite">{t('round.optional.note')}</p>}
-          {visit && <p className="text-sm text-graphite">{visit.recall && t('round.recap.note')}</p>}
+          {extraStep && <p className="text-[15px]">{t('round.optional.note')}</p>}
+          {visit && <p className="text-[15px]">{visit.recall && t('round.recap.note')}</p>}
           {current?.extra && (
-            <span className="rounded-sm bg-blue-pencil-tint px-2 py-0.5 text-label-md text-blue-pencil">{t('round.review')}</span>
+            <span className="bg-white px-2 py-0.5 text-label-md text-mat">{t('round.review')}</span>
           )}
           <button type="button" onClick={() => (visit ? back() : go(extraStep ? steps.length : index + 1))} className={`btn ${nextIsPrimary ? 'btn-primary' : ''}`}>
             {extraStep || visit ? t('round.optional.back') : t('common.next')}

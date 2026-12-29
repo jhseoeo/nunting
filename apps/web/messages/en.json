@@ -12,10 +12,6 @@
     "logout": "Log out",
     "dex": "Field guide"
   },
-  "desktopOnly": {
-    "title": "This needs a desktop browser",
-    "body": "Reading and fixing code needs a wide screen. Widen the window or open this on a computer."
-  },
   "picker": {
     "title": "Read a new language before you write it",
     "intro": "You don't need all of a new language first. A few of the structures underneath are enough. In Go, for example, a slice points to part of an array, so a copy still sees the same array. Know structures like that and the line where AI-written code misses your request stands out, and the fix fits in one sentence to the AI.",
@@ -136,7 +132,8 @@
     "testsEdited": "Results for your edited code",
     "editor": "{file} code editor. Press Esc to move to the Run button.",
     "mark": "Write an instruction for line {line}",
-    "hint": "Explain the syntax on line {line}"
+    "hint": "Explain the syntax on line {line}",
+    "idle": "Edit the code and run it"
   },
   "runner": {
     "preparing": "Downloading the {language} environment {percent}%",
@@ -252,6 +249,13 @@
       "wrongLine": "The mismatch is not on this line. Try another line or another file.",
       "alsoLine": "Your instruction at {places} was graded as a fix for this spot too.",
       "railEmpty": "Click a line to write an instruction to the AI below it. On the keyboard, ↑↓ moves between lines, ←→ between files, and Enter marks a line."
+    },
+    "score": {
+      "win": "Ippon",
+      "half": "Half",
+      "line": "Find the line",
+      "said": "Write the instruction",
+      "rule": "Get both the line and the instruction right for an ippon, a full win."
     }
   },
   "brief": {

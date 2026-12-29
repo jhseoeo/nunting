@@ -73,6 +73,7 @@ type Problem struct {
 	Prereqs   []string        `json:"prereqs"`  // prerequisite concept ids
 	Prompt    Text            `json:"prompt"`   // passage or card body (Markdown)
 	Hints     []Hint          `json:"hints,omitempty"`
+	Values    []Value         `json:"values,omitempty"`
 	Figure    json.RawMessage `json:"figure,omitempty"` // drawn by the web app; its zod schema checks it
 	Generated *Provenance     `json:"generated,omitempty"`
 	Card      *CardSpec       `json:"card,omitempty"`
@@ -89,6 +90,15 @@ type Hint struct {
 	File string `json:"file,omitempty"`
 	Line int    `json:"line"`
 	Text Text   `json:"text"`
+}
+
+// Value is what an expression on one line of the code was when the line ran,
+// shown under the line once the learner has run the code or picked an answer.
+// Expr is written as it is on the line and Value as %#v prints it.
+type Value struct {
+	Line  int    `json:"line"`
+	Expr  string `json:"expr"`
+	Value string `json:"value"`
 }
 
 // CardSpec: running example/main.go must print ExpectedOutput exactly,

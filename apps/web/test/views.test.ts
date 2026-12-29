@@ -98,3 +98,13 @@ test('write view carries starter and hidden tests', async () => {
   expect(v.starter.map((f) => f.name)).toEqual(['main.go'])
   expect(v.tests.map((f) => f.name)).toEqual(['main_test.go'])
 })
+
+// 줄 밑에 매다는 값 (code/Values.tsx). 값이 실행 결과와 같은지는 파이프라인 검증이 본다.
+test('a value hangs under the expression it belongs to, with tabs as four columns', async () => {
+  const p = b.problems['card.maps.001']!
+  const values = [{ line: 7, expr: 'stock["grape"]', value: '0' }]
+  const files = { example: [{ name: 'main.go', content: `${'\n'.repeat(6)}\tfmt.Println(stock["apple"], stock["grape"])\n` }] }
+  const view = await toProblemView({ ...p, values, files } as typeof p, 'ko')
+  expect(view).toMatchObject({ values: [{ line: 7, col: 32, expr: 'stock["grape"]', value: '0' }] })
+  await expect(toProblemView({ ...p, values: [{ line: 6, expr: 'stock', value: '0' }], files } as typeof p, 'ko')).rejects.toThrow('line 6')
+})

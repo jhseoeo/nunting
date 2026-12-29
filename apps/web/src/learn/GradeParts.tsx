@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
+import { Stamp } from '@/components/Stamp'
 import { Markdown } from '@/markdown/Markdown'
 import type { LearnedEvent } from '@/mastery/learned'
 import { dexPath } from '@/paths'
@@ -15,7 +16,7 @@ export function RequestPanel({ request }: { request: string }) {
   const t = useTranslations('review')
   return (
     // 요청은 라벨 없이 따옴표 인용으로 둔다. 무엇의 요청인지는 지문 첫 문장이 말한다. 화면 낭독기용 이름만 붙인다.
-    <blockquote data-request aria-label={t('request')} className="quote text-lg leading-relaxed">
+    <blockquote data-request aria-label={t('request')} className="quote text-[21px] font-bold">
       <Markdown source={request} />
     </blockquote>
   )
@@ -52,12 +53,12 @@ export function GradeAlerts({ failed, expiredNext }: { failed: 'grade' | 'reveal
   return (
     <>
       {failed && (
-        <p role="alert" className="text-sm text-red-pen">
+        <p role="alert" className="text-[15px] font-semibold text-alert">
           {t(failed === 'reveal' ? 'revealError' : 'error')}
         </p>
       )}
       {expiredNext && (
-        <p role="alert" className="text-sm text-red-pen">
+        <p role="alert" className="text-[15px] font-semibold text-alert">
           {t('sessionExpired')}{' '}
           {/* 이 탭을 떠나면 쓰던 글이 사라진다. 새 탭에서 로그인하고 돌아와 다시 제출한다. */}
           <Link href={`/login?next=${encodeURIComponent(expiredNext)}`} target="_blank" className="underline">
@@ -75,7 +76,7 @@ export function LearnedBanner({ learned }: { learned: LearnedEvent[] }) {
   const language = useLanguage()
   if (learned.length === 0) return null
   return (
-    <p data-learned className="text-sm text-graphite">
+    <p data-learned className="text-[15px] text-soft">
       {learned.map((l) => (
         <span key={l.pitfallId}>{t(`learned.${l.event}`, { name: l.name })}. </span>
       ))}
@@ -110,14 +111,14 @@ export function RewriteBar({
 }) {
   const t = useTranslations('review')
   return (
-    <div data-rewrite className="space-y-3">
+    <div data-rewrite className="space-y-4">
       {left.length > 0 && <p className="text-headline-md tabular-nums">{left.join(', ')}</p>}
       {note && (
-        <p data-feedback className="text-sm text-graphite">
+        <p data-feedback className="text-[16px]">
           {note}
         </p>
       )}
-      {settled && <p className="text-sm text-graphite">{t('rewrite.firstOnly')}</p>}
+      {settled && <p className="text-[15px] text-soft">{t('rewrite.firstOnly')}</p>}
       {examples}
       <div className="flex flex-wrap items-center gap-3">
         <button type="button" disabled={!canSubmit || submitting} onClick={onSubmit} className="btn btn-primary">
@@ -128,6 +129,34 @@ export function RewriteBar({
         </button>
         {children}
       </div>
+    </div>
+  )
+}
+
+// 점수판. 채점기가 줄과 지시를 따로 판정하므로 줄 찾기와 지시 쓰기가 절반씩이고, 둘을 다 맞히면 한판이다.
+// line, said: 다 맞혔으면 true, 일부만 맞혔으면 "1/2" 같은 글자.
+export function Score({ line, said }: { line: boolean | string; said: boolean | string }) {
+  const t = useTranslations('review.score')
+  const both = line === true && said === true
+  const cell = (got: boolean | string, name: 'line' | 'said') => (
+    <div data-got={got === true || undefined}>
+      {got === true ? <b>{t('half')}</b> : null}
+      <span>
+        {t(name)}
+        {typeof got === 'string' && ` ${got}`}
+      </span>
+    </div>
+  )
+  return (
+    <div className="space-y-2">
+      <div className="relative">
+        <div data-score className="score">
+          {cell(line, 'line')}
+          {cell(said, 'said')}
+        </div>
+        {both && <Stamp word={t('win')} slam className="absolute top-1/2 left-1/2 -mt-[52px] -ml-[52px] w-[104px] sm:-mt-[68px] sm:-ml-[68px] sm:w-[136px]" />}
+      </div>
+      <p className={`text-[15px] text-soft ${both ? 'pt-6' : ''}`}>{t('rule')}</p>
     </div>
   )
 }

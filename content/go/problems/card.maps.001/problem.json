@@ -18,6 +18,18 @@
       }
     }
   ],
+  "values": [
+    {
+      "line": 7,
+      "expr": "stock[\"apple\"]",
+      "value": "3"
+    },
+    {
+      "line": 7,
+      "expr": "stock[\"grape\"]",
+      "value": "0"
+    }
+  ],
   "figure": {
     "kind": "map",
     "name": "stock",

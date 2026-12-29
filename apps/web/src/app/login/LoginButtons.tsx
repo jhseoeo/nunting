@@ -49,7 +49,7 @@ export function LoginButtons({ next, devLogin }: { next: string; devLogin: boole
         </button>
       )}
       {failed && (
-        <p role="alert" className="w-full text-sm text-red-pen">
+        <p role="alert" className="w-full font-semibold text-white">
           {t('error')}
         </p>
       )}

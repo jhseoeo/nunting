@@ -4,13 +4,18 @@ import type { FigureView } from '@/content/figure'
 
 // 값이 실제로 어디에 놓이고 무엇이 나오는지 보여 주는 그림. 데이터는 문제의 figure에 있고 여기서는 자리만 계산한다.
 // 글자는 모두 고정폭이라 글자 수로 폭을 안다. 움직이지 않는다. 낭독기에는 alt 한 줄로 읽힌다.
-const CH = 7.8 // 13px IBM Plex Mono 한 글자
+const CH = 8.45 // 13px Martian Mono 한 글자
 const ROW = 34
 const width = (s: string) => [...s].reduce((w, c) => w + (/[ᄀ-힣]/.test(c) ? 12 : CH), 0)
 const widest = (...xs: string[]) => Math.max(0, ...xs.map(width))
 
-export function Figure({ figure }: { figure: FigureView }) {
-  return <div translate="no">{draw(figure)}</div>
+// read: 읽어서 나온 값이 이미 코드 밑에 매달려 있다(code/Values.tsx). 같은 값을 두 번 보이지 않게 map 안에 무엇이 들었는지만 그린다.
+export function Figure({ figure, read = false }: { figure: FigureView; read?: boolean }) {
+  return (
+    <div translate="no" className="overflow-x-auto">
+      {draw(read && figure.kind === 'map' ? { ...figure, heads: [], focus: [], reads: figure.reads.map((r) => ({ ...r, out: [] })) } : figure)}
+    </div>
+  )
 }
 
 function draw(f: FigureView) {
@@ -61,10 +66,10 @@ function MapFigure({ f }: { f: Extract<FigureView, { kind: 'map' | 'cases' }> })
     ? f.cases.map((c) => ({ key: f.key, value: c.value, out: c.out, expr: '', label: c.label }))
     : [
         ...f.entries.filter(([k]) => !f.reads.some((r) => r.key === k)).map(([key, value]) => ({ key, value, out: [] as string[], expr: '', label: '' })), // 읽지 않는 칸도 map에 있으니 그린다
-        ...f.reads.map((r) => ({ key: r.key, value: f.entries.find(([k]) => k === r.key)?.[1] ?? null, out: r.out, expr: `${f.name}[${r.key}]`, label: '' })),
+        ...f.reads.map((r) => ({ key: r.key, value: f.entries.find(([k]) => k === r.key)?.[1] ?? null, out: r.out, expr: f.heads.length > 0 ? `${f.name}[${r.key}]` : '', label: '' })),
       ]
   const unread = rows.length - (cases ? f.cases.length : f.reads.length) // focus는 읽는 줄만 센다
-  const left = cases ? 0 : widest(...rows.map((r) => r.expr)) + 34
+  const left = cases || f.heads.length === 0 ? 0 : widest(...rows.map((r) => r.expr)) + 34
   const keyW = widest(...rows.map((r) => r.key)) + 22
   const valueW = widest(...rows.map((r) => r.value ?? '')) + 26
   const boxR = left + keyW + valueW
@@ -74,7 +79,7 @@ function MapFigure({ f }: { f: Extract<FigureView, { kind: 'map' | 'cases' }> })
   const inMap = rows.filter((r) => r.value !== null).length
   // 없는 키는 map 상자 아래로 한 칸 떨어뜨린다. cases는 줄마다 상자가 따로라 이름표 몫을 띄운다.
   const y = rows.map((r, i) => (cases ? top + 24 + i * (ROW + 34) : top + i * ROW + (r.value === null ? 10 : 0)))
-  const w = colX.at(-1)! + colW.at(-1)! + 1
+  const w = f.heads.length === 0 ? boxR + 1 : colX.at(-1)! + colW.at(-1)! + 1
   const h = y.at(-1)! + ROW + 2
   return (
     <Svg w={w} h={h} alt={f.alt}>

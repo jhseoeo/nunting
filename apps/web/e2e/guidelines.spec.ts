@@ -59,9 +59,9 @@ test('code is excluded from automatic translation', async ({ page }) => {
   await expect(page.locator('.markdown code').first()).toHaveAttribute('translate', 'no')
 })
 
-test('page declares the dark color scheme and a skip link', async ({ page }) => {
+test('page declares the light color scheme and a skip link', async ({ page }) => {
   await page.goto('/')
-  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('dark')
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe('light')
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
   await page.keyboard.press('Tab')
   await expect(page.getByRole('link', { name: '본문으로 건너뛰기' })).toBeFocused()

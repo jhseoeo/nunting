@@ -18,9 +18,9 @@ export function ShownPanel({ shown }: { shown: Shown }) {
   if (!shown) return null
   if ('outcome' in shown) return <OutcomePanel outcome={shown.outcome} />
   return (
-    <div role="alert" className="rounded-md bg-red-pen-tint px-4 py-2 text-sm">
+    <div role="alert" className="rounded-[5px] bg-alert-tint px-4 py-2 text-[15px] text-ink">
       {t(`errors.${runnerErrorKind(shown.error)}`, { language: languageName(language) })}{' '}
-      <span className="font-mono text-xs text-graphite">{runnerErrorCode(shown.error)}</span>
+      <span className="font-mono text-xs text-soft">{runnerErrorCode(shown.error)}</span>
     </div>
   )
 }
@@ -32,7 +32,7 @@ export function OutcomePanel({ outcome }: { outcome: Outcome }) {
   if (outcome.kind === 'compile-error') {
     return (
       <div className="space-y-1">
-        <p className="text-sm font-semibold text-red-pen">{t('compileError', { language })}</p>
+        <p className="font-bold text-alert">{t('compileError', { language })}</p>
         <pre data-testid="diagnostics" translate="no" className="output">
           {outcome.diagnostics.length > 0
             ? outcome.diagnostics
@@ -52,7 +52,7 @@ export function OutcomePanel({ outcome }: { outcome: Outcome }) {
     <div className="space-y-3">
       {outcome.kind === 'tested' && (
         <div className="space-y-2">
-          <p className={`font-semibold ${outcome.allPassed ? 'text-jade' : 'text-red-pen'}`}>
+          <p className={`font-bold ${outcome.allPassed ? 'text-mat' : 'text-alert'}`}>
             {outcome.allPassed
               ? t('allPassed')
               : t('someFailed', { failed: outcome.tests.filter((c) => !c.passed).length, total: outcome.tests.length })}
@@ -62,16 +62,16 @@ export function OutcomePanel({ outcome }: { outcome: Outcome }) {
               const status = c.passed ? 'pass' : c.skipped ? 'skip' : 'fail'
               return (
                 // 테스트 항목이 하나씩 켜진다 (설계 3.8)
-                <li key={c.name} data-testid="test-result" data-test-result={status} className="light-up text-sm" style={{ '--i': i } as CSSProperties}>
+                <li key={c.name} data-testid="test-result" data-test-result={status} className="light-up text-[15px]" style={{ '--i': i } as CSSProperties}>
                   <span
                     data-status={status}
-                    className={`mr-2 inline-block w-14 rounded-sm px-1 text-center text-xs font-semibold ${
-                      status === 'pass' ? 'bg-jade-tint text-jade' : status === 'skip' ? 'bg-page text-graphite' : 'bg-red-pen-tint text-red-pen'
+                    className={`mr-2 inline-block min-w-14 px-1.5 text-center text-[13px] font-bold ${
+                      status === 'pass' ? 'bg-mat-tint text-mat' : status === 'skip' ? 'bg-floor text-soft' : 'bg-alert-tint text-alert'
                     }`}
                   >
                     {t(status === 'pass' ? 'passed' : status === 'skip' ? 'skipped' : 'failed')}
                   </span>
-                  <span className="font-mono">{c.name}</span>
+                  <span className="font-mono text-[13px]">{c.name}</span>
                   {!c.passed && c.output && <pre translate="no" className="output mt-1">{c.output}</pre>}
                 </li>
               )
@@ -80,17 +80,17 @@ export function OutcomePanel({ outcome }: { outcome: Outcome }) {
           {/* init panic처럼 테스트별 출력이 없이 실패하면 프로그램 출력 전체로 이유를 보여 준다. */}
           {!outcome.allPassed && !outcome.tests.some((c) => !c.passed && c.output) && (exec.stdout || exec.stderr) && (
             <div className="space-y-1">
-              <p className="text-sm text-graphite">{t('rawOutput')}</p>
+              <p className="text-[15px] text-soft">{t('rawOutput')}</p>
               <pre translate="no" className="output">{exec.stdout + exec.stderr}</pre>
             </div>
           )}
         </div>
       )}
-      {exec.timedOut && <p className="text-sm text-red-pen">{t('timedOut', { seconds: DEFAULT_TIMEOUT_MS / 1000 })}</p>}
-      {exec.truncated && <p className="text-sm text-red-pen">{t('truncated')}</p>}
+      {exec.timedOut && <p className="text-[15px] text-alert">{t('timedOut', { seconds: DEFAULT_TIMEOUT_MS / 1000 })}</p>}
+      {exec.truncated && <p className="text-[15px] text-alert">{t('truncated')}</p>}
       {outcome.kind === 'executed' && (
         <div className="space-y-1">
-          <p className="text-sm text-graphite">{t('stdout')}</p>
+          <p className="text-[15px] text-soft">{t('stdout')}</p>
           <pre data-testid="stdout" translate="no" className="output">
             {exec.stdout}
           </pre>
@@ -98,12 +98,12 @@ export function OutcomePanel({ outcome }: { outcome: Outcome }) {
       )}
       {outcome.kind === 'executed' && exec.stderr && (
         <div className="space-y-1">
-          <p className="text-sm text-graphite">{t('stderr')}</p>
-          <pre translate="no" className="output text-red-pen">{exec.stderr}</pre>
+          <p className="text-[15px] text-soft">{t('stderr')}</p>
+          <pre translate="no" className="output text-board-alert">{exec.stderr}</pre>
         </div>
       )}
       {outcome.kind === 'executed' && exec.exitCode > 0 && (
-        <p className="text-sm text-graphite">{t('exitCode', { code: exec.exitCode })}</p>
+        <p className="text-[15px] text-soft">{t('exitCode', { code: exec.exitCode })}</p>
       )}
     </div>
   )

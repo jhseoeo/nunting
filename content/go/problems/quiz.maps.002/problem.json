@@ -19,6 +19,28 @@
       }
     }
   ],
+  "values": [
+    {
+      "line": 8,
+      "expr": "pear",
+      "value": "0"
+    },
+    {
+      "line": 8,
+      "expr": "ok",
+      "value": "true"
+    },
+    {
+      "line": 11,
+      "expr": "grape",
+      "value": "0"
+    },
+    {
+      "line": 11,
+      "expr": "ok",
+      "value": "false"
+    }
+  ],
   "figure": {
     "kind": "map",
     "name": "stock",

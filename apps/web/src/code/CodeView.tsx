@@ -2,6 +2,7 @@
 
 import { Fragment, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react'
 import type { CodeFileView, HighlightedLine } from './highlight'
+import { wideCode } from './wide'
 
 const TAB = 4 // 탭 폭. 써 보기 편집기와 같다
 
@@ -38,6 +39,7 @@ export function CodeView({
   ref?: Ref<HTMLElement>
 }) {
   const { change } = file
+  const long = wideCode(file)
   const [current, setCurrent] = useState(1) // onSide가 있을 때 Tab으로 들어가는 줄
   const codeClass = `pr-4 ${wrap ? 'min-w-0 flex-1 whitespace-pre-wrap wrap-anywhere' : 'whitespace-pre'}`
   const hangBy = file.name.endsWith('.go') ? 2 * TAB : 6
@@ -58,8 +60,8 @@ export function CodeView({
     change?.removed
       .filter((r) => r.at === at)
       .map((r, i) => (
-        <div key={`removed-${i}`} data-removed className={`flex items-start text-graphite ${wrap ? '' : 'min-w-max'}`}>
-          <span className="w-10 shrink-0" />
+        <div key={`removed-${i}`} data-removed className={`flex items-start text-soft ${wrap ? '' : 'min-w-max'}`}>
+          <span className="w-12 shrink-0 max-lg:w-9" />
           <Sign char="−" />
           <code className={codeClass} style={hang(r.line)}>{r.line.tokens.map((t) => t.content).join('') || ' '}</code>
         </div>
@@ -70,17 +72,17 @@ export function CodeView({
       ref={ref}
       data-testid={bare ? undefined : 'code-view'}
       translate="no"
-      className={bare ? 'min-w-0' : 'min-w-0 overflow-hidden rounded-lg border border-rule bg-surface'}
+      className="min-w-0"
     >
-      {!change && !bare && <figcaption className="border-b border-rule px-3 py-1 font-mono text-code-sm text-graphite">{file.name}</figcaption>}
-      <div style={{ tabSize: TAB }} className={`py-2 font-mono text-[14px] leading-[1.75] ${wrap ? '' : 'overflow-x-auto'}`}>
+      {!change && !bare && <figcaption className="px-5 pb-1 font-mono text-code-sm text-soft">{file.name}</figcaption>}
+      <div style={{ tabSize: TAB }} className={`code py-1 ${long ? 'code-wide' : ''} ${wrap ? '' : 'overflow-x-auto'}`}>
         {file.lines.map((line, i) => {
           const n = i + 1
           const state = lineState?.(n) ?? 'none'
           const note = lineNote?.(n)
           const content = (
             <>
-              <span className="w-10 shrink-0 select-none pr-3 text-right text-graphite">{n}</span>
+              <span className="line-no w-12 shrink-0 select-none pr-3.5 text-right text-soft max-lg:w-9 max-lg:pr-2.5">{n}</span>
               {change && <Sign char={change.added.includes(n) ? '+' : ''} />}
               <code className={codeClass} style={hang(line)}>
                 {line.tokens.length === 0
@@ -121,7 +123,7 @@ export function CodeView({
               {removed(n)}
               {row}
               {extra && (
-                <div data-rail-item={n} className="space-y-2 border-y border-rule bg-surface py-3 pr-4 pl-10 font-sans text-[15px] leading-normal">
+                <div data-rail-item={n} className="space-y-2 pt-2 pr-5 pb-4 pl-12 font-sans text-[16px] leading-[1.6] max-lg:pl-9">
                   {extra}
                 </div>
               )}
@@ -136,5 +138,5 @@ export function CodeView({
 
 // 줄 번호와 코드 사이의 + 또는 −. 새 줄은 세로줄로 이어져서 어디가 바뀌었는지 훑을 수 있다.
 function Sign({ char }: { char: '+' | '−' | '' }) {
-  return <span className={`w-5 shrink-0 self-stretch border-l-2 pl-1 select-none ${char === '+' ? 'border-graphite text-ink' : 'border-transparent'}`}>{char}</span>
+  return <span className={`w-5 shrink-0 self-stretch border-l-2 pl-1 select-none ${char === '+' ? 'border-mat text-mat' : 'border-transparent'}`}>{char}</span>
 }

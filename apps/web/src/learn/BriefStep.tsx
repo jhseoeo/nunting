@@ -7,6 +7,7 @@ import { applyConditions, boxVerdict, withOpened, type BriefWork } from '@/brief
 import { MAX_REASON, summarizeBrief, type BriefGradeResult, type BriefKey, type BriefSummary, type BriefVerdict, type OpenedBrief } from '@/brief/types'
 import { CodeView } from '@/code/CodeView'
 import type { ProblemView } from '@/content/views'
+import { Stamp } from '@/components/Stamp'
 import { InlineMarkdown, Markdown } from '@/markdown/Markdown'
 import { AnswerBox } from './AnswerBox'
 import { CardRecall } from './CardRecall'
@@ -19,8 +20,7 @@ import { useLanguage } from './LanguageProvider'
 import { missedCards } from './missedCards'
 import { Workspace } from './Workspace'
 
-const VERDICT_COLOR: Record<BriefVerdict, string> = { covered: 'text-jade', partial: 'text-ink', missed: 'text-red-pen' }
-const VERDICT_BORDER: Record<BriefVerdict, string> = { covered: 'border-jade', partial: 'border-rule', missed: 'border-red-pen' }
+const VERDICT_COLOR: Record<BriefVerdict, string> = { covered: 'text-seal', partial: 'text-ink', missed: 'text-mat' }
 
 // 조건 쓰기 (설계 구조·지시 4.2): 요청(과 읽기 전용 코드)을 보고, AI에게 맡기기 전에 꼭 적을 조건을 한 줄에 하나씩 쓴다.
 // 빈 칸은 보내지 않는다. 채점 뒤에는 칸마다 판정과 피드백, 놓친 조건은 개수만 보여 주고 그 자리에서 고쳐 다시 낸다.
@@ -129,12 +129,12 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
     if (!work || key || judged[i] === undefined) return null
     const notes = new Set(work.flatMap((w) => (w.box === i ? [say(w)] : [])))
     const v = boxVerdict(work, i)
-    if (v === 'none') return lines[i]!.trim() === judged[i] ? <p className="text-sm text-graphite">{t('rewrite.notNeeded')}</p> : null
+    if (v === 'none') return lines[i]!.trim() === judged[i] ? <p className="text-[15px] text-soft">{t('rewrite.notNeeded')}</p> : null
     return (
       <>
         <p className={`text-label-md ${VERDICT_COLOR[v]}`}>{t(`verdict.${v}`)}</p>
         {[...notes].filter(Boolean).map((note) => (
-          <p key={note} data-feedback className="text-sm text-graphite">
+          <p key={note} data-feedback className="text-[15px]">
             <FeedbackText text={note} />
           </p>
         ))}
@@ -154,13 +154,13 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
       <RequestPanel request={view.request} />
       <div className="space-y-1">
         <h2 className="text-headline-md">{t('title')}</h2>
-        <p className="text-sm text-graphite">{t('howTo')}</p>
+        <p className="text-[15px] text-soft">{t('howTo')}</p>
       </div>
       <ol className="space-y-2">
         {shown.map((i) => (
           <li key={i} data-box={i + 1} data-verdict={work && !key && judged[i] !== undefined ? boxVerdict(work, i) : undefined} className="space-y-1.5">
             <div className="flex items-start gap-3">
-              <label htmlFor={inputId(i)} className="w-12 shrink-0 pt-2 text-label-md text-graphite">
+              <label htmlFor={inputId(i)} className="w-14 shrink-0 pt-3 text-label-md text-soft">
                 {t('lineLabel', { n: i + 1 })}
               </label>
               <AnswerBox
@@ -176,7 +176,7 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
                 onChange={(v) => setLines((ls) => ls.map((x, j) => (j === i ? v : x)))}
               />
             </div>
-            <div className="space-y-1 pl-15 empty:hidden">{boxNote(i)}</div>
+            <div className="space-y-1 pl-17 empty:hidden">{boxNote(i)}</div>
           </li>
         ))}
       </ol>
@@ -189,7 +189,7 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
             </button>
           )}
           {showEmpty && (
-            <p id={`${view.id}-empty`} role="alert" className="text-sm text-red-pen">
+            <p id={`${view.id}-empty`} role="alert" className="text-[15px] font-semibold text-alert">
               {t('empty')}
             </p>
           )}
@@ -198,17 +198,22 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
       )}
       {result && (
         <div ref={outcomeRef} data-outcome role="status" className="scroll-my-6 space-y-4">
-          {!key && result.fallback && <p className="text-sm text-graphite">{t(`fallback.${result.fallback}`)}</p>}
+          {!key && result.fallback && <p className="text-[15px] text-soft">{t(`fallback.${result.fallback}`)}</p>}
           <LearnedBanner learned={result.learned} />
-          {key && result.retry && work?.every((w) => w.verdict === 'covered') && <p className="text-sm text-graphite">{tr('rewrite.solved')}</p>}
+          {key && result.retry && work?.every((w) => w.verdict === 'covered') && <p className="text-[15px] text-soft">{tr('rewrite.solved')}</p>}
           {!key && (
             <RewriteBar left={left} note={count('missed') > 0 ? t('feedback.unmet') : undefined} settled={result.settled} submitting={submitting} canSubmit={changed} onSubmit={submit} onReveal={reveal}>
               <GradeAlerts failed={failed} expiredNext={expiredNext} />
             </RewriteBar>
           )}
-          {key && <p className="font-semibold">{t('keyHeading')}</p>}
           {key && (
-            <ol className="space-y-3">
+            <div className="flex items-center gap-4">
+              {work?.every((w) => w.verdict === 'covered') && <Stamp word={tr('score.win')} slam className="w-24" />}
+              <p className="text-headline-md">{t('keyHeading')}</p>
+            </div>
+          )}
+          {key && (
+            <ol className="space-y-6">
               {key.map((c, k) => {
                 const w = work?.[k]
                 return (
@@ -216,22 +221,22 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
                     key={k}
                     data-condition={k}
                     data-verdict={w?.verdict}
-                    className={`space-y-2 rounded-lg border bg-surface p-4 ${w ? VERDICT_BORDER[w.verdict] : 'border-rule'}`}
+                    className="space-y-3 border-t-2 border-ink pt-4"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <p className="font-semibold">
-                        <InlineMarkdown source={c.text} /> <span className="text-sm font-normal text-graphite">{c.name}</span>
+                      <p className="font-bold">
+                        <InlineMarkdown source={c.text} /> <span className="text-[15px] font-normal text-soft">{c.name}</span>
                       </p>
                       {w && <span className={`shrink-0 text-label-md ${VERDICT_COLOR[w.verdict]}`}>{t(`verdict.${w.verdict}`)}</span>}
                     </div>
                     {w && w.box !== null && (
-                      <p className="text-sm text-graphite">
+                      <p className="text-[15px] text-soft">
                         {t('lineLabel', { n: w.box + 1 })}: {w.said}
                       </p>
                     )}
                     <Markdown source={c.explanation} />
                     {w && say(w) && (
-                      <p data-feedback className="text-sm text-graphite">
+                      <p data-feedback className="text-[15px]">
                         <FeedbackText text={say(w)} />
                       </p>
                     )}

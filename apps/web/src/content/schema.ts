@@ -79,6 +79,9 @@ export const TrySchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('restore') }),
 ])
 
+// 돌린 뒤나 답을 고른 뒤 그 줄 밑에 매다는 값(card, quiz). expr은 그 줄에 적힌 그대로, value는 Go가 찍는 그대로다. 실행 결과와 같은지는 파이프라인 검증이 본다.
+export const ValueSchema = z.strictObject({ line: z.number().int().min(1), expr: z.string().min(1), value: z.string().min(1) })
+
 const common = {
   id,
   status: z.enum(['candidate', 'approved']),
@@ -88,6 +91,7 @@ const common = {
   prompt: TextSchema,
   figure: FigureSchema.optional(), // card와 quiz에서 고른 뒤에 나온다. 리뷰의 그림은 issue에 둔다
   hints: z.array(HintSchema).min(1).optional(),
+  values: z.array(ValueSchema).min(1).optional(),
   revision: z.number().int().min(2).optional(), // 같은 id에서 코드나 어긋난 곳을 바꾼 횟수 + 1. 없으면 1이다 (progress/results.ts의 answersNow)
   generated: z.strictObject({ model: z.string(), at: z.string() }).optional(),
 }

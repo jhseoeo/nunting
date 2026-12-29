@@ -13,16 +13,16 @@ export function PrepareStatus() {
   if (s.status === 'loading') {
     const percent = s.totalBytes > 0 ? Math.floor((s.loadedBytes / s.totalBytes) * 100) : 0
     return (
-      <p role="status" className="text-sm tabular-nums text-graphite">
+      <p role="status" className="text-[15px] tabular-nums opacity-85">
         {t('preparing', { language: name, percent })}
       </p>
     )
   }
   if (s.status === 'error') {
     return (
-      <div role="alert" className="flex items-center gap-3 rounded-lg bg-red-pen-tint px-4 py-2 text-sm">
+      <div role="alert" className="flex items-center gap-3 rounded-[5px] bg-alert-tint px-4 py-2 text-[15px] text-ink">
         <span>{t(`errors.${kindOfCode(s.code)}`, { language: name })}</span>
-        <span className="font-mono text-xs text-graphite">{s.code}</span>
+        <span className="font-mono text-xs text-soft">{s.code}</span>
         <button type="button" onClick={prepare} className="ml-auto rounded border border-current px-2 py-0.5">
           {t('retry')}
         </button>

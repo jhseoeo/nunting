@@ -32,14 +32,14 @@ export default async function ReviewPage({
   return (
     <RoundSession
       heading={
-        <div className="flex min-w-0 items-baseline gap-x-4">
-          <nav aria-label={t('breadcrumb')} className="flex min-w-0 items-baseline gap-2 text-label-md text-graphite">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <nav aria-label={t('breadcrumb')} className="flex shrink-0 items-baseline gap-2 text-label-md text-soft max-lg:hidden">
             <Link href={learnPath(language)} className="hover:text-ink">
               {languageName(language)}
             </Link>
             <span aria-hidden>/</span>
           </nav>
-          <h1 className="truncate text-headline-md">{t('todayReview')}</h1>
+          <h1 className="truncate text-[18px] font-extrabold">{t('todayReview')}</h1>
         </div>
       }
       round={null}

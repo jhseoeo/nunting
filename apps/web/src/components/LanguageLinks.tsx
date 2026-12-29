@@ -12,9 +12,9 @@ export async function LanguageLinks({ current, path, due = {} }: { current: Lang
   if (others.length === 0) return null
   const t = await getTranslations('home')
   return (
-    <nav aria-label={t('otherLanguages')} data-languages className="flex gap-4 text-label-md">
+    <nav aria-label={t('otherLanguages')} data-languages className="flex flex-wrap gap-x-5 gap-y-1 font-semibold">
       {others.map((l) => (
-        <Link key={l} href={path(l)} className="text-graphite underline underline-offset-4 hover:text-ink">
+        <Link key={l} href={path(l)} className="text-on-mat underline underline-offset-4 hover:text-white">
           {due[l] ? t('languageWithReviews', { language: languageName(l), n: due[l] }) : languageName(l)}
         </Link>
       ))}

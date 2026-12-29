@@ -6,15 +6,16 @@ import { LocaleSwitcher } from './LocaleSwitcher'
 import { UserMenu } from './UserMenu'
 import { Wordmark } from './Wordmark'
 
+// 사이트의 띠. 레슨을 푸는 화면에서는 레슨의 띠(RoundSession)가 대신한다 (globals.css의 data-lesson-belt).
 export async function Header() {
   const t = await getTranslations('common')
   const user = await getUser()
   return (
-    <header className="sticky top-0 z-40 flex h-header items-center justify-between border-b border-rule bg-page px-6">
-      <Link href="/" className="rounded-sm">
+    <header data-site-belt className="belt justify-between px-2 lg:px-7">
+      <Link href="/" className="belt-patch">
         <Wordmark label={t('appName')} />
       </Link>
-      <div className="flex items-center gap-5 text-label-md">
+      <div className="belt-patch flex min-w-0 items-center gap-4 text-label-md lg:gap-5">
         {user && <DexLink>{t('dex')}</DexLink>}
         <LocaleSwitcher />
         {user && <UserMenu name={user.name} image={user.image} />}

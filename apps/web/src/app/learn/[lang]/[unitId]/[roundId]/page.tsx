@@ -55,39 +55,40 @@ export default async function RoundPage({
   const nr = nextRound(content.curriculum, unit.id, round.id)
 
   const heading = (
-    <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
-      <nav aria-label={t('breadcrumb')} className="flex min-w-0 items-baseline gap-2 text-label-md text-graphite">
+    <div className="flex min-w-0 items-baseline gap-2">
+      <nav aria-label={t('breadcrumb')} className="flex shrink-0 items-baseline gap-2 text-label-md text-soft max-lg:hidden">
         <Link href={learnPath(language)} className="hover:text-ink">
           {languageName(language)}
         </Link>
         <span aria-hidden>/</span>
-        <span className="truncate">{pickText(sectionTitle(content.curriculum, round.id) ?? unit.title, locale)}</span>
+        <span>{pickText(sectionTitle(content.curriculum, round.id) ?? unit.title, locale)}</span>
         <span aria-hidden>/</span>
       </nav>
-      <h1 className="truncate text-headline-md">{roundLabel(round, content.concepts, locale)}</h1>
-      {missing.length > 0 && (
-        <p data-prereq-hint className="text-sm text-blue-pencil">
-          {t('prereqHint')}{' '}
-          {missing.map((m, i) => (
-            <span key={m.conceptId}>
-              {i > 0 && ', '}
-              {m.href ? (
-                <Link href={m.href} className="underline">
-                  {conceptName.get(m.conceptId) ?? m.conceptId}
-                </Link>
-              ) : (
-                (conceptName.get(m.conceptId) ?? m.conceptId)
-              )}
-            </span>
-          ))}
-        </p>
-      )}
+      <h1 className="truncate text-[18px] font-extrabold">{roundLabel(round, content.concepts, locale)}</h1>
     </div>
+  )
+  const hint = missing.length > 0 && (
+    <p data-prereq-hint>
+      {t('prereqHint')}{' '}
+      {missing.map((m, i) => (
+        <span key={m.conceptId}>
+          {i > 0 && ', '}
+          {m.href ? (
+            <Link href={m.href} className="font-bold underline underline-offset-4">
+              {conceptName.get(m.conceptId) ?? m.conceptId}
+            </Link>
+          ) : (
+            (conceptName.get(m.conceptId) ?? m.conceptId)
+          )}
+        </span>
+      ))}
+    </p>
   )
 
   return (
     <RoundSession
       heading={heading}
+      hint={hint}
       round={{ unitId: unit.id, roundId: round.id }}
       steps={steps}
       optional={optional}

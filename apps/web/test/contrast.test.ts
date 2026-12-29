@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
+import { SYNTAX } from '../src/code/syntax'
 
 const css = readFileSync(new URL('../src/app/globals.css', import.meta.url), 'utf8')
 const color = (name: string) => css.match(new RegExp(`--c-${name}: (#[0-9a-f]{6});`))![1]!
@@ -17,7 +18,34 @@ const contrast = (a: string, b: string) => {
   return (light + 0.05) / (dark + 0.05)
 }
 
-// 줄 번호와 없어진 줄은 회색 글자라서 줄마다 칠한 바탕 위에서도 읽혀야 한다. rule은 고른 줄의 바탕이다.
-test.each(['page', 'surface', 'screen', 'rule', 'highlighter-tint', 'jade-tint', 'red-pen-tint', 'blue-pencil-tint'])('gray text is readable on %s', (background) => {
-  expect(contrast(color('graphite'), color(background))).toBeGreaterThanOrEqual(4.5)
+// 코드가 놓이는 바탕: 코드 자리, 내가 고른 줄과 맞힌 줄, 틀린 줄, 가리킨 줄과 정답 줄.
+const CODE = ['gi', 'floor', 'seal-tint', 'miss-tint', 'mat-tint']
+
+// 줄 번호와 주석은 회색 글자라서 줄마다 칠한 바탕 위에서도 읽혀야 한다 (WCAG AA 4.5:1).
+test.each(CODE)('code is readable on %s', (background) => {
+  for (const [name, c] of Object.entries(SYNTAX)) expect(contrast(c, color(background)), name).toBeGreaterThanOrEqual(4.5)
+  expect(contrast(color('soft'), color(background)), 'soft').toBeGreaterThanOrEqual(4.5)
+})
+
+test.each([
+  ['gi', 'mat'], // 파란 매트 위의 흰 글자
+  ['on-mat', 'mat'],
+  ['mat', 'gi'],
+  ['mat', 'floor'],
+  ['mat', 'mat-tint'],
+  ['seal', 'gi'], // 도장과 맞음
+  ['seal', 'seal-tint'],
+  ['alert', 'gi'],
+  ['alert', 'floor'],
+  ['alert', 'alert-tint'],
+  ['on-board', 'board'],
+  ['on-board', 'board-key'],
+  ['board-alert', 'board'],
+  ['spark', 'mat'],
+])('%s text is readable on %s', (text, background) => {
+  expect(contrast(color(text), color(background))).toBeGreaterThanOrEqual(4.5)
+})
+
+test('the syntax colors are the ones the styles use', () => {
+  expect([color('ink'), color('code-word'), color('code-text'), color('soft')]).toEqual([SYNTAX.ink, SYNTAX.word, SYNTAX.text, SYNTAX.quiet])
 })

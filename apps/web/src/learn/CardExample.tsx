@@ -14,13 +14,13 @@ export function CardExample({ view }: { view: Extract<ProblemView, { type: 'card
   )
 }
 
-// 실행 결과는 코드 바로 밑, 코드 패널과 같은 모양의 창이다 (위에 따로 라벨을 달지 않는다)
+// 실행 결과는 코드 바로 밑의 전광판이다
 export function Output({ text }: { text: string }) {
   const t = useTranslations('card')
   return (
-    <figure className="overflow-hidden rounded-lg border border-rule bg-surface">
-      <figcaption className="border-b border-rule px-3 py-1 text-code-sm text-graphite">{t('output')}</figcaption>
-      <pre data-testid="expected-output" translate="no" className="max-h-80 overflow-auto whitespace-pre px-4 py-3 font-mono text-code-sm">
+    <figure className="mx-4 overflow-hidden rounded-[6px] bg-board text-white lg:mx-5">
+      <figcaption className="px-5 pt-3 text-[15px] text-on-board">{t('output')}</figcaption>
+      <pre data-testid="expected-output" translate="no" className="max-h-80 overflow-auto whitespace-pre px-5 pt-1 pb-4 font-mono text-[15px] leading-[1.7] font-medium">
         {text}
       </pre>
     </figure>

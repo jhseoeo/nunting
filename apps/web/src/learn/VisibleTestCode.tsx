@@ -32,7 +32,7 @@ export function useVisibleTestCode(files: CodeFileView[]) {
         <p>
           {intro.slice(0, at)}
           <span className="whitespace-nowrap">
-            <button type="button" aria-controls={id} onClick={show} className="cursor-pointer underline underline-offset-4 hover:text-graphite">
+            <button type="button" aria-controls={id} onClick={show} className="cursor-pointer underline underline-offset-4 hover:text-mat">
               {word}
             </button>
             {particle}
@@ -43,8 +43,8 @@ export function useVisibleTestCode(files: CodeFileView[]) {
     },
     code: files.length > 0 && (
       <details ref={ref} id={id} data-test-code className="scroll-my-6">
-        <summary className="w-fit cursor-pointer rounded-sm text-sm">{t('testCode')}</summary>
-        <div className="space-y-3 pt-3">
+        <summary className="w-fit cursor-pointer text-[16px] font-bold">{t('testCode')}</summary>
+        <div className="mt-3 space-y-3 bg-floor py-3">
           {files.map((f) => (
             <CodeView key={f.name} file={f} />
           ))}

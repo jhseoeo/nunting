@@ -7,6 +7,7 @@ import CodeMirror from '@uiw/react-codemirror'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import type { ProblemView } from '@/content/views'
+import { Stamp } from '@/components/Stamp'
 import { Markdown } from '@/markdown/Markdown'
 import { recordAttemptAction } from '@/progress/actions'
 import { useCombo } from './combo'
@@ -22,6 +23,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
   const language = useLanguage()
   const syntax = useSyntax(language)
   const t = useTranslations('write')
+  const win = useTranslations('review.score')('win')
   const { runner, prepare } = useRunner()
   const [files, setFiles] = useState<SourceFile[]>(view.starter)
   const [active, setActive] = useState(0)
@@ -77,19 +79,19 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
   return (
     <Workspace
       code={
-        <div ref={root} translate="no" className="overflow-hidden rounded-md border border-rule bg-screen">
+        <div ref={root} translate="no" className="min-w-0">
           {/* 파일이 하나면 읽기 화면의 코드 패널과 같은 파일 이름 줄, 여럿일 때만 탭 */}
           {files.length === 1 ? (
-            <p className="border-b border-rule px-3 py-1 font-mono text-code-sm text-graphite">{files[0]!.name}</p>
+            <p className="px-5 pb-1 font-mono text-code-sm text-soft">{files[0]!.name}</p>
           ) : (
-            <div className="flex border-b border-rule text-code-sm">
+            <div className="flex flex-wrap gap-2 px-5 pb-2">
               {files.map((f, i) => (
                 <button
                   key={f.name}
                   type="button"
                   aria-pressed={i === active}
                   onClick={() => setActive(i)}
-                  className="px-3 py-1.5 font-mono text-graphite aria-pressed:bg-surface aria-pressed:text-ink"
+                  className="file-tab"
                 >
                   {f.name}
                 </button>
@@ -105,7 +107,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
               // 괄호 자동 닫기와 자동 완성은 끈다: 학습자가 친 그대로 들어가야 한다.
               basicSetup={{ closeBrackets: false, autocompletion: false, foldGutter: false, syntaxHighlighting: false }}
               minHeight="24rem"
-              className="cm-night text-sm"
+              className="cm-live"
             />
           )}
         </div>
@@ -127,21 +129,22 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
         )}
       </div>
       <div aria-live="polite" className="space-y-6">
-        {busy && <p className="text-sm text-graphite">{t('running')}</p>}
+        {busy && <p className="text-[15px] text-soft">{t('running')}</p>}
         <ShownPanel shown={shown} />
       </div>
       {explain && (
-        <div className="rounded-md bg-surface p-4">
+        <div className="space-y-4 border-t-2 border-ink pt-5">
+          {passed && <Stamp word={win} slam className="w-28" />}
           <Markdown source={view.explanation} />
         </div>
       )}
       {/* 해설은 한 번 채점해 본 뒤에만 열 수 있다. 초기화와 해설은 주 동작이 아니라 글자 버튼이다. */}
-      <div className="flex flex-wrap gap-6 text-sm text-graphite">
-        <button type="button" disabled={busy} onClick={() => setFiles(view.starter)} className="underline underline-offset-4 hover:text-ink disabled:opacity-50">
+      <div className="flex flex-wrap gap-6 text-[15px] text-soft">
+        <button type="button" disabled={busy} onClick={() => setFiles(view.starter)} className="text-btn">
           {t('reset')}
         </button>
         {graded && (
-          <button type="button" onClick={() => setExplain((x) => !x)} className="underline underline-offset-4 hover:text-ink">
+          <button type="button" onClick={() => setExplain((x) => !x)} className="text-btn">
             {explain ? t('hideExplanation') : t('showExplanation')}
           </button>
         )}

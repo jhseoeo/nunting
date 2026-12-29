@@ -1,0 +1,5 @@
+/* Martian Mono 1.1.0 (https://github.com/evilmartians/mono/releases/tag/v1.1.0), OFL 1.1 (OFL.txt). 폭은 Narrow, 받은 파일 그대로다. */
+@font-face { font-family: "Martian Mono"; font-weight: 400; font-display: swap; src: url("./MartianMono-NrRg.woff2") format("woff2"); }
+@font-face { font-family: "Martian Mono"; font-weight: 500; font-display: swap; src: url("./MartianMono-NrMd.woff2") format("woff2"); }
+@font-face { font-family: "Martian Mono"; font-weight: 700; font-display: swap; src: url("./MartianMono-NrBd.woff2") format("woff2"); }
+@font-face { font-family: "Martian Mono"; font-weight: 800; font-display: swap; src: url("./MartianMono-NrxBd.woff2") format("woff2"); }

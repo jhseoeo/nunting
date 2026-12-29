@@ -10,36 +10,36 @@ const bodyColors = (page: Page) =>
     return [s.backgroundColor, s.color]
   })
 
-// 어두운 테마 하나만 둔다 (DESIGN.md Colors): OS가 밝은 테마여도 같은 색이다.
-test('night tokens regardless of OS scheme', async ({ page }) => {
+// 밝은 테마 하나만 둔다 (DESIGN.md Colors): OS가 어두운 테마여도 같은 색이다.
+test('the same tokens regardless of OS scheme', async ({ page }) => {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme })
     await page.goto('/')
-    expect(await bodyColors(page)).toEqual(['rgb(21, 23, 27)', 'rgb(236, 234, 228)'])
+    expect(await bodyColors(page)).toEqual(['rgb(252, 253, 254)', 'rgb(20, 22, 27)'])
   }
 })
 
 test('fonts', async ({ page }) => {
   await page.goto('/learn/go/basics/maps')
-  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"IBM Plex Sans KR"/)
+  expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"Wanted Sans Variable"/)
   const code = page.getByTestId('code-view').first().locator('code').first()
-  expect(await code.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^"IBM Plex Mono"/)
+  expect(await code.evaluate((e) => getComputedStyle(e).fontFamily)).toMatch(/^"Martian Mono"/)
   expect(
     await page.evaluate(async () => {
       await document.fonts.ready
-      return document.fonts.check('16px "IBM Plex Sans KR"', '가')
+      return document.fonts.check('16px "Wanted Sans Variable"', '가')
     }),
   ).toBe(true)
 })
 
-test('line states use the pen colors', async ({ page }) => {
+test('line states use the seal colors', async ({ page }) => {
   await page.goto('/learn/go/basics/maps?step=4')
   await mark(page, 18, '안쪽 map이 nil이라 panic')
   const marker = () => line(page, 18).evaluate((e) => getComputedStyle(e, '::before').backgroundColor)
-  expect(await marker()).toBe('rgb(56, 49, 19)') // highlighter-tint
+  expect(await marker()).toBe('rgb(250, 223, 224)') // seal-tint
   await submit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
-  expect(await line(page, 18).evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(22, 54, 40)') // jade-tint
+  expect(await line(page, 18).evaluate((e) => getComputedStyle(e).backgroundColor)).toBe('rgb(250, 223, 224)') // seal-tint
 })
 
 test('code line focus ring stays inside the line', async ({ page }) => {

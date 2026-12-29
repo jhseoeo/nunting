@@ -67,8 +67,8 @@ export function VisibleTestResults({ busy, shown, edited }: { busy: boolean; sho
     <div ref={ref} aria-live="polite" className="scroll-mb-24 space-y-3">
       {/* 실행기 받는 상태는 학습자가 테스트를 돌릴 때만 보여 준다(회차가 미리 받는 중일 수 있다). */}
       {busy && <PrepareStatus />}
-      {busy && <p className="text-sm text-graphite">{t('running')}</p>}
-      {shown && edited && <p className="text-sm text-graphite">{live('testsEdited')}</p>}
+      {busy && <p className="text-[15px] text-soft">{t('running')}</p>}
+      {shown && edited && <p className="text-[15px] text-soft">{live('testsEdited')}</p>}
       <ShownPanel shown={shown} />
     </div>
   )

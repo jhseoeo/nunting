@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { LiveCode, sourceOf } from '@/code/LiveCode'
+import { Stamp } from '@/components/Stamp'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { useCombo } from './combo'
@@ -29,25 +30,32 @@ export function TryCard({ view }: { view: Extract<ProblemView, { type: 'card' }>
   }
   return (
     <PointLines value={setPointed}>
-      <Workspace code={<LiveCode file={file} pointed={pointed} primary={done < tries.length} onRun={onRun} />}>
+      <Workspace code={<LiveCode file={file} pointed={pointed} primary={done < tries.length} onRun={onRun} values={view.values} />}>
         {view.intro && <Markdown source={view.intro} />}
-        <ol data-tries className="border-t border-rule">
+        <ol data-tries className="mats on-mat teeth-top teeth-bottom space-y-2">
           {tries.map((x, i) => (
-            <li key={i} data-done={i < done || undefined} aria-current={i === done ? 'step' : undefined} className="flex items-baseline gap-4 border-b border-rule py-3">
-              <div className={`min-w-0 flex-1 space-y-2 ${i === done ? 'font-semibold' : 'text-graphite'}`}>
+            <li key={i} data-done={i < done || undefined} aria-current={i === done ? 'step' : undefined} className="mat-choice">
+              <div className={`min-w-0 flex-1 space-y-2 ${i === done ? 'font-bold' : 'text-soft'}`}>
                 <p>{t(x.do, { line: 'line' in x ? x.line : 0, run: live('run'), reset: live('reset') })}</p>
                 {x.do === 'replace' && (
-                  <pre translate="no" className="overflow-x-auto font-mono text-code-sm">
+                  <pre translate="no" className="overflow-x-auto font-mono text-[15px] text-ink">
                     {x.with.trim()}
                   </pre>
                 )}
               </div>
-              {i < done && <span className="shrink-0 text-label-md text-jade">{t('done')}</span>}
+              {i < done ? (
+                <span data-done-stamp className="shrink-0">
+                  <span className="sr-only">{t('done')}</span>
+                  <Stamp word={t('done')} slam />
+                </span>
+              ) : (
+                <span aria-hidden className="spot" />
+              )}
             </li>
           ))}
         </ol>
-        <div role="status" className="space-y-6">
-          {stuck && <p className="text-sm text-graphite">{t('stuck', { reset: live('reset') })}</p>}
+        <div role="status" className="space-y-6 empty:hidden">
+          {stuck && <p className="text-soft">{t('stuck', { reset: live('reset') })}</p>}
           {done >= triesBeforeText(tries) && (
             <div data-try-text>
               <Markdown source={view.prompt} />

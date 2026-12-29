@@ -47,9 +47,13 @@ anonTest.describe('English browser, logged out', () => {
 test.describe('narrow window', () => {
   test.use({ locale: 'ko-KR', viewport: { width: 390, height: 844 } })
 
-  test('shows the desktop-only notice', async ({ page }) => {
-    await page.goto('/')
-    await expect(page.getByText('데스크톱에서 이용해 주세요')).toBeVisible()
-    await expect(page.locator('main')).toBeHidden()
+  // 코드 다음에 글과 할 일이 이어지고 페이지가 통째로 스크롤된다 (learn/Workspace.tsx).
+  test('opens every screen without sideways scrolling', async ({ page }) => {
+    for (const path of ['/learn/go', '/dex/go', '/learn/go/basics/maps', '/learn/go/basics/maps?step=4']) {
+      await page.goto(path)
+      await expect(page.locator('main')).toBeVisible()
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), path).toBeLessThanOrEqual(390)
+    }
+    await expect(page.getByRole('button', { name: '다음', exact: true })).toBeInViewport()
   })
 })

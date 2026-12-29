@@ -10,7 +10,7 @@ import { dexPath } from '@/paths'
 export function DexLink({ children }: { children: ReactNode }) {
   const { lang } = useParams<{ lang?: string }>()
   return (
-    <Link href={isLanguageId(lang) ? dexPath(lang) : '/dex'} className="text-graphite hover:text-ink">
+    <Link href={isLanguageId(lang) ? dexPath(lang) : '/dex'} className="text-soft hover:text-ink">
       {children}
     </Link>
   )

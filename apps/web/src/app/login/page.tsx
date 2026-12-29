@@ -4,7 +4,6 @@ import { readAuthEnv } from '@/auth/config'
 import { safeNext } from '@/auth/next'
 import { getUser } from '@/auth/server'
 import { Hero } from '@/components/Hero'
-import { PageFrame } from '@/components/PageFrame'
 import { getContent } from '@/content/server'
 import { LANGUAGES } from '@/languages'
 import { LoginButtons } from './LoginButtons'
@@ -19,22 +18,20 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getUser()) redirect(next)
   const t = await getTranslations('login')
   return (
-    <PageFrame>
       <Hero
         actions={
           <div className="space-y-3">
             {sp.error && (
-              <p role="alert" className="text-sm text-red-pen">
+              <p role="alert" className="font-semibold">
                 {t('error')}
               </p>
             )}
             <LoginButtons next={next} devLogin={readAuthEnv().devLogin} />
-            <p data-lessons className="text-sm text-graphite">
+            <p data-lessons className="text-on-mat">
               {t('lessons', { list: lessonCounts().map(([language, n]) => t('lessonCount', { language, n })).join(', ') })}
             </p>
           </div>
         }
       />
-    </PageFrame>
   )
 }

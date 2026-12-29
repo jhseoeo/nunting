@@ -96,6 +96,7 @@ func ValidateProblem(ctx context.Context, env Env, p *content.Problem) Result {
 		r.Findings = schema(p, "unknown problem type %q", p.Type)
 	}
 	r.Findings = append(r.Findings, checkHints(env, p)...)
+	r.Findings = append(r.Findings, checkValues(ctx, env, p)...)
 	return r
 }
 

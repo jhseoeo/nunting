@@ -27,7 +27,7 @@ export function LocaleSwitcher() {
               router.refresh()
             })
           }
-          className="rounded-sm px-2 py-1 text-graphite hover:text-ink aria-pressed:bg-surface aria-pressed:text-ink"
+          className="px-2 py-1 text-soft hover:text-ink aria-pressed:bg-floor aria-pressed:text-ink"
         >
           {t(`localeName.${l}`)}
         </button>

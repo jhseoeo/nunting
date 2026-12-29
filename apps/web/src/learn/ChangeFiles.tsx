@@ -35,7 +35,7 @@ export function ChangeFiles({
 
   return (
     <>
-      <div role="tablist" aria-label={t('files')} className="sticky -top-6 z-10 -mt-6 flex flex-wrap gap-2 bg-screen pt-6 pb-2">
+      <div role="tablist" aria-label={t('files')} className="sticky -top-5 z-10 -mt-5 flex flex-wrap gap-2 bg-floor px-5 pt-5 pb-2">
         {files.map((f, i) => (
           <button
             key={f.name}
@@ -58,12 +58,12 @@ export function ChangeFiles({
             className="file-tab"
           >
             <span>{f.name}</span>
-            <span className={`text-graphite ${f.change?.status === 'changed' ? '' : 'font-sans tabular-nums'}`}>{size(f)}</span>
+            <span className={`text-soft ${f.change?.status === 'changed' ? '' : 'font-sans tabular-nums'}`}>{size(f)}</span>
             {note(f.name)}
           </button>
         ))}
       </div>
-      {open === null && <p className="text-sm text-graphite">{empty}</p>}
+      {open === null && <p className="px-5 text-[15px] font-semibold">{empty}</p>}
       {files.map((f) => (
         <div key={f.name} role="tabpanel" id={panelId(id, f.name)} aria-labelledby={tabId(id, f.name)} tabIndex={-1} hidden={f.name !== open} className="outline-none">
           {children(f)}

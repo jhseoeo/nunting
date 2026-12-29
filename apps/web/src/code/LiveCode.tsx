@@ -16,6 +16,8 @@ import { useSyntax } from './editorSyntax'
 import { editorHighlight } from './editorTheme'
 import type { CodeFileView } from './highlight'
 import { carryLines, sameLines, type Origin } from './origin'
+import { Values, type CodeValue } from './Values'
+import { wideCode } from './wide'
 
 // 바로 고치고 돌릴 수 있는 코드. 설명 카드, 출력 예측, 리뷰가 같이 쓴다. 편집 모드가 따로 없다: 코드 글자를 누르면 고치고,
 // 리뷰에서는 줄 번호를 누르면 그 줄에 지시를 단다(onLine). 지시와 판정은 처음 코드의 줄 번호로 다룬다. 줄이 밀리면 붙은 줄을 따라간다.
@@ -88,7 +90,26 @@ class LineNumber extends GutterMarker {
 }
 
 // onRun: 돌리고 나면 돌린 코드와 결과를 알린다. primary: 실행이 이 화면의 주 버튼이다. pointed: 글이 지금 가리키는 줄(처음 코드의 번호).
-export function LiveCode({ file, review, pointed, onEdit, onRun, autoRun = false, primary = false, below }: { file: CodeFileView; review?: LiveReview; pointed?: LineRange | null; onEdit?: (content: string | null) => void; onRun?: (run: { content: string; outcome: RunOutcome }) => void; autoRun?: boolean; primary?: boolean; below?: (last: LastRun | null, edited: boolean) => ReactNode }) {
+// values: 줄 밑에 매다는 값. 처음 코드를 돌렸거나 답을 고른 뒤(answered)에만 보이고, 코드를 고치면 사라진다: 처음 코드의 값이라 고친 코드에는 맞지 않을 수 있다.
+export function LiveCode({
+  file,
+  review,
+  pointed,
+  onEdit,
+  onRun,
+  answered = false,
+  primary = false,
+  values = [],
+}: {
+  file: CodeFileView
+  review?: LiveReview
+  pointed?: LineRange | null
+  onEdit?: (content: string | null) => void
+  onRun?: (run: { content: string; outcome: RunOutcome }) => void
+  answered?: boolean
+  primary?: boolean
+  values?: CodeValue[] | undefined
+}) {
   const t = useTranslations('live')
   const original = useState(() => sourceOf(file))[0]
   const syntax = useSyntax(useLanguage())
@@ -180,6 +201,8 @@ export function LiveCode({ file, review, pointed, onEdit, onRun, autoRun = false
     }
     return el
   }
+  const ranOriginal = last !== null && !last.edited && 'outcome' in last.result && last.result.outcome.kind === 'executed'
+  const shown = !edited && (answered || ranOriginal) ? values : []
   const ends: { line: number; key: string; node: ReactNode }[] = []
   const blocks: { line: number; key: string; node: ReactNode }[] = []
   for (let n = 1; n <= file.lines.length; n++) {
@@ -201,18 +224,20 @@ export function LiveCode({ file, review, pointed, onEdit, onRun, autoRun = false
         line: n,
         key: `hint-${n}`,
         node: (
-          <p data-hint-text className="py-1 pr-12 pl-4 font-sans text-sm text-graphite">
+          <p data-hint-text className="py-1 pr-12 font-sans text-[15px] leading-relaxed text-soft">
             <InlineMarkdown source={help.text} />
           </p>
         ),
       })
+    const here = shown.filter((v) => v.line === n)
+    if (here.length > 0) blocks.push({ line: n, key: `values-${n}`, node: <Values values={here} /> })
     const item = review?.items.get(n)
     if (item)
       blocks.push({
         line: n,
         key: `item-${n}`,
         node: (
-          <div data-rail-item={n} className="space-y-2 border-y border-rule bg-surface px-4 py-3 font-sans text-[15px] leading-normal">
+          <div data-rail-item={n} className="mr-4 space-y-2 border-l-0 pt-2 pb-4 font-sans text-[16px] leading-[1.6]">
             {item}
           </div>
         ),
@@ -275,9 +300,9 @@ export function LiveCode({ file, review, pointed, onEdit, onRun, autoRun = false
 
   // 답을 고르면 처음 코드를 돌려 보여 준다. 이미 돌렸거나 고쳐 놓은 코드가 있으면 그대로 둔다.
   useEffect(() => {
-    if (autoRun && !last && !edited && !busy) void run()
+    if (answered && !last && !edited && !busy) void run()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 답을 고른 순간 한 번
-  }, [autoRun])
+  }, [answered])
 
   function reset() {
     const v = view.current!
@@ -301,27 +326,35 @@ export function LiveCode({ file, review, pointed, onEdit, onRun, autoRun = false
     to.focus()
   }
 
+  // 글이 가리키는 줄이 화면 밖이면 데려온다 (좁은 화면에서는 코드가 글 위로 지나가 있다).
+  useEffect(() => {
+    if (pointed) host.current?.querySelector('[data-pointed]')?.scrollIntoView({ block: 'nearest' })
+  }, [pointed])
+
+  const label = busy ? t('running') : last ? t(last.edited ? 'outputEdited' : edited ? 'outputOriginal' : 'output') : t('idle')
   return (
-    <div ref={panel} data-live-code data-edited={edited || undefined} className="space-y-4">
-      <figure data-testid="code-view" translate="no" className="min-w-0 overflow-hidden rounded-lg border border-rule bg-surface">
-        <figcaption className="flex min-h-10 items-center gap-3 border-b border-rule py-1 pr-1.5 pl-3 text-code-sm text-graphite">
-          <span className="mr-auto font-mono">{file.name}</span>
-          {edited && (
-            <button type="button" onClick={reset} className="btn btn-sm">
-              {t('reset')}
-            </button>
-          )}
-          <button ref={runButton} type="button" title={t('runKey')} aria-keyshortcuts="Meta+Enter Control+Enter" onClick={busy ? () => runner.cancel() : go} className={`btn btn-sm ${primary ? 'btn-primary' : ''}`}>
-            {t(busy ? 'stop' : 'run')}
-          </button>
-        </figcaption>
+    <div ref={panel} data-live-code data-edited={edited || undefined} className={`space-y-4 ${wideCode(file) ? 'code-wide' : ''}`}>
+      <figure data-testid="code-view" translate="no" className="min-w-0">
+        <figcaption className="px-5 pb-1 font-mono text-code-sm text-soft">{file.name}</figcaption>
         {!ready && <CodeView file={{ ...file, hints: undefined }} bare wrap />}
         <div ref={host} hidden={!ready} className="cm-live" onClick={(e) => onNumber(e.target)} onKeyDown={moveNumber} />
       </figure>
       {ready && ends.map((e) => createPortal(e.node, slot(e.key, false), e.key))}
       {ready && blocks.map((b) => createPortal(b.node, slot(b.key, true), b.key))}
-      <RunOutput busy={busy} last={last} edited={edited} />
-      {below?.(last, edited)}
+      <div className="board mx-4 lg:mx-5">
+        <div data-run-output aria-live="polite">
+          <RunOutput busy={busy} last={last} />
+        </div>
+        <div className="flex gap-0.5">
+          <p className="flex min-w-0 flex-1 items-center px-5 text-[15px] leading-snug text-on-board max-sm:px-3">{label}</p>
+          <button type="button" disabled={!edited} onClick={reset} className="btn">
+            {t('reset')}
+          </button>
+          <button ref={runButton} type="button" title={t('runKey')} aria-keyshortcuts="Meta+Enter Control+Enter" onClick={busy ? () => runner.cancel() : go} className={`btn ${primary ? 'btn-primary' : ''}`}>
+            {t(busy ? 'stop' : 'run')}
+          </button>
+        </div>
+      </div>
     </div>
   )
 }

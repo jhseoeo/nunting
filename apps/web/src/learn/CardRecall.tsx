@@ -13,17 +13,19 @@ export function CardRecall({ cards }: { cards: LessonCard[] }) {
   return (
     <div className="space-y-4">
       {cards.map((c) => (
-        <details key={c.id} data-card-recall={c.id} className="border-t border-rule pt-4">
-          <summary className="w-fit cursor-pointer rounded-sm font-medium">{t('recall', { title: c.title })}</summary>
+        <details key={c.id} data-card-recall={c.id} className="border-t-2 border-ink pt-4">
+          <summary className="w-fit cursor-pointer font-bold">{t('recall', { title: c.title })}</summary>
           <div className="space-y-4 pt-4">
             {/* 레슨에서는 코드 옆에 글이 있다. 여기는 한 열이라 글을 먼저 둔다. 코드가 먼저면 글이 화면 밖에서 시작한다 */}
             {/* 글에 나오는 줄 번호를 왼쪽에 있는 문제 코드의 번호로 읽지 않게 한다 */}
-            <p className="text-sm text-graphite">{t('recallLines')}</p>
+            <p className="text-[15px] text-soft">{t('recallLines')}</p>
             {c.pages.map((v) => (
               <div key={v.id} className="space-y-4">
                 {v.intro && <Markdown source={v.intro} />}
                 <Markdown source={v.prompt} />
-                <CardExample view={v} />
+                <div className="space-y-4 bg-floor py-4">
+                  <CardExample view={v} />
+                </div>
               </div>
             ))}
           </div>

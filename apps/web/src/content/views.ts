@@ -2,6 +2,7 @@
 // 리뷰 정답 키(issues, instruction, hiddenTests), 어긋나는 때의 예시(examples), 브리프 conditions는 넣지 않는다: 제출 전에는 클라이언트로 보내지 않는다.
 import type { SourceFile } from '@prolang/runner'
 import { diffLines, splitLines } from '../code/diff.ts'
+import type { CodeValue } from '../code/Values.tsx'
 import { highlightCode, type CodeFileView } from '../code/highlight.ts'
 import type { Locale } from '../i18n/locale.ts'
 import type { BundledProblem } from './build.ts'
@@ -10,8 +11,8 @@ import type { Try } from './schema.ts'
 import { pickText } from './text.ts'
 
 export type ProblemView =
-  | { id: string; type: 'card'; intro?: string; prompt: string; example: CodeFileView[]; expectedOutput: string; predict?: { choices: string[]; answer: number }; tries?: Try[]; figure?: FigureView }
-  | { id: string; type: 'quiz'; prompt: string; code: CodeFileView[]; choices: string[]; answer: number; explanation: string; figure?: FigureView }
+  | { id: string; type: 'card'; intro?: string; prompt: string; example: CodeFileView[]; expectedOutput: string; predict?: { choices: string[]; answer: number }; tries?: Try[]; figure?: FigureView; values?: CodeValue[] }
+  | { id: string; type: 'quiz'; prompt: string; code: CodeFileView[]; choices: string[]; answer: number; explanation: string; figure?: FigureView; values?: CodeValue[] }
   | {
       id: string
       type: 'write'
@@ -46,6 +47,19 @@ function withHints(p: BundledProblem, files: CodeFileView[], locale: Locale): Co
   return files.map((f, i) => ({ ...f, hints: hints.filter((h) => (h.file ? h.file === f.name : i === 0)).map((h) => ({ line: h.line, text: pickText(h.text, locale) })) }))
 }
 
+// 줄 밑에 매달 값에 식이 시작하는 칸을 붙인다. 탭은 화면처럼 4칸으로 센다.
+function codeValues(p: BundledProblem, files: SourceFile[] = []): { values?: CodeValue[] } {
+  if (!p.values) return {}
+  const lines = splitLines(files[0]?.content ?? '')
+  const values = p.values.map((v) => {
+    const line = lines[v.line - 1] ?? ''
+    const at = line.indexOf(v.expr)
+    if (at < 0) throw new Error(`${p.id}: line ${v.line} has no ${v.expr}`)
+    return { ...v, col: line.slice(0, at).replaceAll('\t', '    ').length }
+  })
+  return { values }
+}
+
 // 변경 리뷰의 파일: 바뀌기 전과 비교해 새 줄과 없어진 줄을 붙인다.
 async function changedFiles(before: SourceFile[], after: SourceFile[]): Promise<CodeFileView[]> {
   const files = await highlightFiles(after)
@@ -75,6 +89,7 @@ export async function toProblemView(p: BundledProblem, locale: Locale): Promise<
         example: withHints(p, await highlightFiles(p.files.example), locale),
         expectedOutput: p.card.expectedOutput,
         ...figure,
+        ...codeValues(p, p.files.example),
         ...(p.card.choices && p.card.answer !== undefined && { predict: { choices: p.card.choices, answer: p.card.answer } }),
         ...(p.card.tries && { tries: p.card.tries }),
       }
@@ -83,6 +98,7 @@ export async function toProblemView(p: BundledProblem, locale: Locale): Promise<
         ...base,
         type: 'quiz',
         ...figure,
+        ...codeValues(p, p.files.code),
         code: withHints(p, await highlightFiles(p.files.code), locale),
         choices: p.quiz.choices,
         answer: p.quiz.answer,

@@ -1,86 +1,92 @@
 @import "tailwindcss";
 
-/* DESIGN.md 토큰 (Night Desk). 어두운 테마 하나만 둔다. @theme inline으로 유틸리티(bg-page, text-ink…)를 만든다.
-   컴포넌트에는 dark: 변형이 없다. */
+/* DESIGN.md 토큰 (도장). 밝은 테마 하나만 둔다. @theme inline으로 유틸리티(bg-gi, text-ink…)를 만든다.
+   읽는 자리(gi, floor)는 가라앉히고 진한 파랑(mat)은 배우는 사람이 할 일이 있는 곳에만, 빨강(seal)은 도장에만 쓴다. */
 :root {
-  --c-page: #15171b;
-  --c-surface: #1d2025;
-  --c-screen: #0f1114;
-  --c-ink: #eceae4;
-  --c-graphite: #9f9d96;
-  --c-rule: #30343b;
-  --c-highlighter: #f4d35e;
-  --c-on-highlighter: #15171b;
-  --c-highlighter-tint: #383113;
-  --c-jade: #4fc48d;
-  --c-jade-tint: #163628;
-  --c-red-pen: #f2786d;
-  --c-red-pen-tint: #3d1f1d;
-  --c-blue-pencil: #8cabf5;
-  --c-blue-pencil-tint: #1f2b48;
+  --c-gi: #fcfdfe;
+  --c-floor: #e6edf7;
+  --c-ink: #14161b;
+  --c-soft: #4c5566;
+  --c-rule: #c6d1e1;
+  --c-mat: #0d51ae;
+  --c-mat-deep: #0a3c86;
+  --c-mat-tint: #cfe0f8;
+  --c-on-mat: #d9e7fc;
+  --c-seal: #c41b27;
+  --c-seal-tint: #fadfe0;
+  --c-alert: #8a3800;
+  --c-alert-tint: #fdebd8;
+  --c-miss-tint: #d5dbe5;
+  --c-board: #16181e;
+  --c-board-key: #2c303a;
+  --c-on-board: #bcc5d3;
+  --c-board-alert: #ffb692;
+  --c-spark: #ffd84a;
+  /* 문법 색 (code/syntax.ts가 같은 값을 쓴다) */
+  --c-code-word: #0b4aa3;
+  --c-code-text: #744600;
 }
 
 @theme inline {
-  --color-page: var(--c-page);
-  --color-surface: var(--c-surface);
-  --color-screen: var(--c-screen);
-  --color-on-highlighter: var(--c-on-highlighter);
-  --color-highlighter-tint: var(--c-highlighter-tint);
+  --color-gi: var(--c-gi);
+  --color-floor: var(--c-floor);
   --color-ink: var(--c-ink);
-  --color-graphite: var(--c-graphite);
+  --color-soft: var(--c-soft);
   --color-rule: var(--c-rule);
-  --color-highlighter: var(--c-highlighter);
-  --color-jade: var(--c-jade);
-  --color-jade-tint: var(--c-jade-tint);
-  --color-red-pen: var(--c-red-pen);
-  --color-red-pen-tint: var(--c-red-pen-tint);
-  --color-blue-pencil: var(--c-blue-pencil);
-  --color-blue-pencil-tint: var(--c-blue-pencil-tint);
+  --color-mat: var(--c-mat);
+  --color-mat-deep: var(--c-mat-deep);
+  --color-mat-tint: var(--c-mat-tint);
+  --color-on-mat: var(--c-on-mat);
+  --color-seal: var(--c-seal);
+  --color-seal-tint: var(--c-seal-tint);
+  --color-alert: var(--c-alert);
+  --color-alert-tint: var(--c-alert-tint);
+  --color-miss-tint: var(--c-miss-tint);
+  --color-board: var(--c-board);
+  --color-on-board: var(--c-on-board);
+  --color-board-alert: var(--c-board-alert);
+  --color-spark: var(--c-spark);
 }
 
 @theme {
-  --font-sans: "IBM Plex Sans KR", ui-sans-serif, system-ui, sans-serif;
-  /* Plex Mono에 없는 한글은 같은 가족인 Plex Sans KR로 떨어진다 (DESIGN.md Typography) */
-  --font-mono: "IBM Plex Mono", "IBM Plex Sans KR", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --text-display: 40px;
-  --text-display--line-height: 1.15;
-  --text-display--letter-spacing: -0.02em;
-  --text-display--font-weight: 600;
-  --text-headline-lg: 26px;
-  --text-headline-lg--line-height: 1.3;
-  --text-headline-lg--letter-spacing: -0.01em;
-  --text-headline-lg--font-weight: 600;
-  --text-headline-md: 18px;
+  --font-sans: "Wanted Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  /* Martian Mono에 없는 한글은 Wanted Sans로 떨어진다 (DESIGN.md Typography) */
+  --font-mono: "Martian Mono", "Wanted Sans Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --text-headline-lg: 38px;
+  --text-headline-lg--line-height: 1.2;
+  --text-headline-lg--letter-spacing: -0.02em;
+  --text-headline-lg--font-weight: 900;
+  --text-headline-md: 20px;
   --text-headline-md--line-height: 1.4;
-  --text-headline-md--font-weight: 600;
-  --text-label-md: 13px;
+  --text-headline-md--letter-spacing: -0.01em;
+  --text-headline-md--font-weight: 800;
+  --text-label-md: 14px;
   --text-label-md--line-height: 1.4;
-  --text-label-md--font-weight: 500;
+  --text-label-md--font-weight: 600;
   --text-code-sm: 13px;
-  --text-code-sm--line-height: 1.6;
-  --container-prose: 68ch;
-  --container-content: 1280px;
-  --spacing-header: 52px;
+  --text-code-sm--line-height: 1.65;
+  --container-content: 1200px;
+  --spacing-header: 60px;
   --ease-out-expo: cubic-bezier(0.2, 0, 0, 1);
 }
 
-/* 어두운 테마 하나: 스크롤바와 입력칸도 어둡게 */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 @layer base {
   body {
-    background: var(--c-page);
+    background: var(--c-gi);
     color: var(--c-ink);
     /* 한글은 낱말 중간에서 줄을 바꾸지 않는다 */
     word-break: keep-all;
     overflow-wrap: break-word;
+    /* :=, != 같은 기호를 한 글자로 합치지 않는다. 배우는 사람이 친 글자 그대로 보여야 한다 */
+    font-variant-ligatures: none;
   }
   :focus-visible {
-    outline: 2px solid var(--c-blue-pencil);
+    outline: 3px solid var(--c-mat);
     outline-offset: 2px;
   }
-  /* 제목은 Plex Sans다. 모노는 코드·파일 이름·숫자에만 쓴다 (DESIGN.md Typography) */
   h1,
   h2,
   h3 {
@@ -90,45 +96,45 @@
   li {
     text-wrap: pretty;
   }
+  button {
+    cursor: pointer;
+  }
   ::selection {
-    background: var(--c-highlighter-tint);
+    background: #ffe28a;
   }
 }
 
-/* shiki 듀얼 테마 중 어두운 쪽(--shiki-dark)만 쓴다 */
-.shiki-token {
-  color: var(--shiki-dark) !important;
-}
-
-/* 컴포넌트 클래스는 components 레이어에 둔다: 같은 요소의 유틸리티(px-2, [animation:none] 등)가 이긴다. */
+/* 컴포넌트 클래스는 components 레이어에 둔다: 같은 요소의 유틸리티(px-2, text-xs 등)가 이긴다. */
 @layer components {
-  /* 지문·해설 Markdown. 한 줄은 68ch를 넘기지 않는다 */
+  /* 지문·해설 Markdown. 한 줄은 38자 안팎을 넘기지 않는다 */
   .markdown {
-    max-width: 68ch;
-    line-height: 1.75;
+    max-width: 38em;
+    line-height: 1.8;
   }
   .markdown > * + * {
-    margin-top: 0.75rem;
+    margin-top: 1em;
   }
   .markdown ul {
     list-style: disc;
-    padding-left: 1.5rem;
+    padding-left: 1.4rem;
   }
   .markdown ol {
     list-style: decimal;
-    padding-left: 1.5rem;
+    padding-left: 1.4rem;
   }
   .markdown li + li {
-    margin-top: 0.25rem;
+    margin-top: 0.35rem;
   }
   .markdown strong {
-    font-weight: 600;
+    font-weight: 700;
   }
   /* 본문 속 코드는 칩으로 감싸지 않는다: 바탕·여백이 있으면 뒤에 붙는 조사가 떨어져 보인다. 글꼴과 색만 바꾼다. */
   .markdown :not(pre) > code,
   [data-feedback] code {
-    font-size: 0.875em;
-    color: color-mix(in oklab, var(--c-ink) 80%, var(--c-highlighter));
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+    font-weight: 500;
+    color: var(--c-code-word);
   }
   /* 요청 인용: 첫 문단 앞과 끝 문단 뒤에 둥근 따옴표 */
   .quote .markdown > :first-child::before {
@@ -137,167 +143,385 @@
   .quote .markdown > :last-child::after {
     content: "”";
   }
+  .quote .markdown {
+    line-height: 1.6;
+  }
   .markdown table {
     width: 100%;
     border-collapse: collapse;
   }
   .markdown th {
     font-size: 0.875rem;
-    font-weight: 400;
+    font-weight: 600;
     text-align: left;
-    color: var(--c-graphite);
+    color: var(--c-soft);
   }
   .markdown th,
   .markdown td {
     border-bottom: 1px solid var(--c-rule);
-    padding: 0.375rem 0.75rem 0.375rem 0;
+    padding: 0.45rem 0.75rem 0.45rem 0;
+  }
+  .markdown thead th {
+    border-bottom: 2px solid var(--c-ink);
   }
   .markdown pre {
     overflow-x: auto;
-    border-radius: 6px;
-    border: 1px solid var(--c-rule);
-    background: var(--c-screen);
-    padding: 0.75rem 1rem;
-    font-size: 0.875rem;
+    background: var(--c-floor);
+    padding: 0.875rem 1rem;
+    font-family: var(--font-mono);
+    font-size: 13px;
     white-space: pre;
   }
 
-  /* 버튼과 실행 결과. 손에 쥐는 것은 4px, 창은 6px. 노란 주 버튼은 화면에 하나 (DESIGN.md Components) */
+  /* 버튼. 주 버튼은 화면에 하나: 흰 바탕에서는 검은 띠, 파란 매트와 전광판에서는 흰 도복 (DESIGN.md Components) */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 4px;
-    border: 1px solid var(--c-rule);
+    border-radius: 5px;
+    border: 2px solid var(--c-ink);
     background: transparent;
-    min-height: 2.5rem;
-    padding: 0.5rem 1rem;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.4;
+    min-height: 2.75rem;
+    padding: 0.5rem 1.125rem;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
     color: var(--c-ink);
-    transition:
-      background-color 100ms ease-out,
-      border-color 100ms ease-out;
+    transition: background-color 100ms ease-out;
   }
   .btn:hover:enabled,
   a.btn:hover {
-    border-color: var(--c-graphite);
-    background: var(--c-surface);
+    background: var(--c-floor);
   }
   .btn:disabled {
-    color: var(--c-graphite);
+    border-color: var(--c-rule);
+    color: var(--c-soft);
     cursor: not-allowed;
   }
-  /* 코드 패널 머리에 얹는 작은 버튼 */
-  .btn-sm {
-    min-height: 1.75rem;
-    padding: 0.125rem 0.625rem;
-    font-size: 13px;
-  }
   .btn-primary {
-    border-color: var(--c-highlighter);
-    background: var(--c-highlighter);
-    color: var(--c-on-highlighter);
-    font-weight: 600;
+    background: var(--c-ink);
+    color: #fff;
+    font-weight: 800;
   }
   .btn-primary:disabled {
-    border-color: var(--c-rule);
     background: transparent;
-    color: var(--c-graphite);
-    font-weight: 500;
   }
   .btn-primary:hover:enabled,
   a.btn-primary:hover {
-    border-color: color-mix(in oklab, var(--c-highlighter) 88%, white);
-    background: color-mix(in oklab, var(--c-highlighter) 88%, white);
+    background: #353a45;
+  }
+  .on-mat .btn {
+    border-color: var(--c-on-mat);
+    color: #fff;
+  }
+  .on-mat .btn:hover:enabled,
+  .on-mat a.btn:hover {
+    background: var(--c-mat-deep);
+  }
+  .on-mat .btn:disabled {
+    border-color: transparent;
+    color: var(--c-on-mat);
+  }
+  .on-mat .btn-primary {
+    border-color: #fff;
+    background: #fff;
+    color: var(--c-ink);
+  }
+  .on-mat .btn-primary:hover:enabled,
+  .on-mat a.btn-primary:hover {
+    border-color: var(--c-on-mat);
+    background: var(--c-on-mat);
+  }
+  .on-mat :focus-visible {
+    outline-color: var(--c-spark);
+  }
+  .text-btn {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    color: var(--c-soft);
+  }
+  .text-btn:hover {
+    color: var(--c-ink);
   }
   .output {
     max-height: 20rem;
     overflow: auto;
     white-space: pre;
-    border-radius: 6px;
-    border: 1px solid var(--c-rule);
-    background: var(--c-screen);
+    background: var(--c-board);
+    color: #fff;
+    border-radius: 5px;
     padding: 0.75rem 1rem;
     font-family: var(--font-mono);
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.65;
   }
 
-  /* 코드 줄 상태 (DESIGN.md Components). 배경색으로만 표시하고 글자색은 shiki 그대로 둔다.
-     표시(형광펜)는 ::before가 왼쪽에서 오른쪽으로 그어진다. */
+  /* ── 띠: 이름은 자수로, 레슨의 진행은 검은 끝단에 감는 흰 테이프로 ── */
+  .belt {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    height: var(--spacing-header);
+    align-items: center;
+    background: repeating-linear-gradient(#fff 0 8px, #e2e8f1 8px 9px);
+    box-shadow: 0 4px 0 var(--c-mat-deep);
+    font-weight: 600;
+  }
+  /* 글자가 놓이는 자리에는 박음질 줄이 지나가지 않게 한다 */
+  .belt-patch {
+    background: #fff;
+    padding: 0.25rem 0.75rem;
+  }
+  /* 레슨에는 레슨의 띠가 있다. 사이트의 띠를 접는다 */
+  body:has([data-lesson-belt]) [data-site-belt] {
+    display: none;
+  }
+  .wordmark {
+    display: block;
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  /* 검은 띠 끝: 칸 하나가 단계 하나, 끝낸 만큼 흰 테이프가 감긴다 */
+  .tape {
+    display: flex;
+    align-self: stretch;
+    justify-content: center;
+    gap: 14px;
+    background: var(--c-ink);
+    padding: 0 28px;
+  }
+  .tape > span {
+    width: 13px;
+    background: #3a3f4a;
+  }
+  .tape > span[data-filled] {
+    background: #fff;
+    animation: wind 240ms var(--ease-out-expo);
+  }
+  .tape > span[data-current] {
+    background: repeating-linear-gradient(#fff 0 6px, #3a3f4a 6px 12px);
+  }
+  @keyframes wind {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
+
+  /* ── 매트: 답을 고르거나 해 볼 일이 있는 자리. 위아래가 퍼즐 매트처럼 물린다 ── */
+  .on-mat {
+    background: var(--c-mat);
+    color: #fff;
+  }
+  .teeth-top::before,
+  .teeth-bottom::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background: 50% 0 / 48px 12px repeat-x;
+  }
+  .teeth-top::before {
+    top: -1px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cpath d='M0 0H48V1H35L39 10Q40 12 38 12H10Q8 12 9 10L13 1H0Z' fill='%23fcfdfe'/%3E%3C/svg%3E");
+  }
+  .teeth-bottom::after {
+    bottom: -1px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cpath d='M0 12V11H13L9 2Q8 0 10 0H38Q40 0 39 2L35 11H48V12Z' fill='%23fcfdfe'/%3E%3C/svg%3E");
+  }
+  .mats {
+    position: relative;
+    margin-inline: calc(-1 * var(--pad));
+    padding: 30px var(--pad) 32px;
+  }
+  /* 답 하나가 흰 매트 한 장이다. 오른쪽 점선이 도장 찍을 자리 */
+  .mat-choice {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-height: 68px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    background: var(--c-gi);
+    color: var(--c-ink);
+    padding: 0.75rem 1.25rem;
+    text-align: left;
+    transition: background-color 100ms ease-out;
+  }
+  .mat-choice:enabled:hover {
+    background: var(--c-floor);
+  }
+  .mat-choice:focus-visible {
+    outline-offset: 3px;
+  }
+  .mat-choice[data-result="none"]:disabled {
+    color: var(--c-soft);
+  }
+  .mat-choice[data-result="wrong"] {
+    background: var(--c-miss-tint);
+  }
+  .mat-choice .stamp {
+    position: absolute;
+    right: 2px;
+    top: 50%;
+    width: 92px;
+    margin-top: -46px;
+  }
+  .spot {
+    display: block;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    border-radius: 50%;
+    border: 2px dashed #8296b3;
+  }
+  .mat-choice:enabled:hover .spot {
+    border-color: var(--c-seal);
+  }
+  .mat-choice[data-result="correct"] .spot {
+    visibility: hidden;
+  }
+  .mat-choice[data-result="answer"] .spot {
+    border: 3px solid var(--c-seal);
+  }
+  .mat-choice[data-result="wrong"] .spot {
+    border: 3px solid var(--c-soft);
+    background: linear-gradient(135deg, transparent calc(50% - 1.5px), var(--c-soft) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
+  }
+
+  /* ── 도장 ── */
+  .stamp {
+    display: block;
+    color: var(--c-seal);
+    transform: rotate(-9deg);
+    mix-blend-mode: multiply;
+    pointer-events: none;
+  }
+  .stamp text {
+    font-family: var(--font-sans);
+    font-weight: 1000;
+    fill: currentColor;
+    text-anchor: middle;
+    letter-spacing: -0.04em;
+  }
+  .slam {
+    animation: slam 240ms cubic-bezier(0.5, 0, 0.9, 0.4) both;
+  }
+  @keyframes slam {
+    from {
+      opacity: 0;
+      transform: rotate(4deg) scale(2.1);
+    }
+  }
+
+  /* ── 코드 ── */
+  .code {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    line-height: 1.8;
+  }
+  .code-wide {
+    font-size: 13.5px;
+  }
+  /* 줄 상태 (DESIGN.md Components). 바탕으로만 표시하고 글자색은 그대로 둔다. 고른 줄은 번호에 인주로 동그라미를 친다. */
   .code-line {
     position: relative;
     isolation: isolate;
     transition: background-color 100ms ease-out;
   }
-  .code-line[data-state="partial"] {
-    background: var(--c-highlighter-tint);
+  .code-line[data-state="partial"],
+  .code-line[data-state="correct"] {
+    background: var(--c-seal-tint);
   }
   .code-line[data-state="correct"] {
-    background: var(--c-jade-tint);
-    animation: catch 320ms ease-out;
+    animation: catch 360ms ease-out;
   }
-  .code-line[data-state="wrong"] {
-    background: var(--c-red-pen-tint);
-  }
+  .code-line[data-state="wrong"],
   .code-line[data-state="neutral"] {
-    background: var(--c-rule);
+    background: var(--c-miss-tint);
   }
-  .code-line[data-state="answer"] {
-    background: var(--c-blue-pencil-tint);
-  }
-  /* 글이 가리키는 줄 (learn/lines.tsx) */
+  .code-line[data-state="answer"],
   .code-line[data-pointed] {
-    background: var(--c-blue-pencil-tint);
-  }
-  .line-ref {
-    border-radius: 3px;
-    color: var(--c-blue-pencil);
-    text-decoration: underline dotted;
-    text-underline-offset: 4px;
-  }
-  .line-ref:hover,
-  .line-ref:focus-visible {
-    background: var(--c-blue-pencil-tint);
+    background: var(--c-mat-tint);
   }
   .code-line[data-state="selected"]::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--c-highlighter-tint);
+    background: var(--c-seal-tint);
     transform-origin: left;
     animation: stroke 180ms var(--ease-out-expo);
   }
   button.code-line[data-state="none"]:hover {
-    background: var(--c-surface);
+    background: var(--c-mat-tint);
   }
   /* 줄은 가로 스크롤 상자 안에 있어 바깥 링이 잘린다 */
   .code-line:focus-visible {
     outline-offset: -2px;
   }
-  /* 변경 리뷰의 파일 탭 (DESIGN.md Components). 연 파일만 면과 글자가 밝다 */
+  .line-no,
+  .live-number {
+    position: relative;
+  }
+  .code-line[data-state="selected"] > .line-no::after,
+  .code-line[data-state="partial"] > .line-no::after,
+  .code-line[data-state="correct"] > .line-no::after,
+  .live-number[data-state="selected"]::after,
+  .live-number[data-state="partial"]::after,
+  .live-number[data-state="correct"]::after {
+    content: "";
+    position: absolute;
+    right: 0.25rem;
+    top: 50%;
+    width: 2.2rem;
+    height: 1.8rem;
+    margin-top: -0.95rem;
+    border: 3px solid var(--c-seal);
+    border-radius: 49% 51% 47% 53% / 52% 47% 53% 48%;
+    transform: rotate(-10deg);
+    pointer-events: none;
+  }
+  .line-ref {
+    color: var(--c-code-word);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-decoration-color: #9dbce8;
+    text-underline-offset: 4px;
+  }
+  .line-ref:hover,
+  .line-ref:focus-visible {
+    background: var(--c-mat-tint);
+  }
+  /* 변경 리뷰의 파일 탭. 연 파일만 흰 도복이다 */
   .file-tab {
     display: inline-flex;
     gap: 0.5rem;
     align-items: baseline;
-    border: 1px solid var(--c-rule);
-    border-radius: 6px;
+    border: 2px solid transparent;
+    border-radius: 5px;
+    background: var(--c-floor);
     padding: 0.25rem 0.75rem;
+    box-shadow: inset 0 0 0 1px var(--c-rule);
     font-family: var(--font-mono);
     font-size: 13px;
     line-height: 1.6;
-    color: var(--c-graphite);
+    color: var(--c-soft);
   }
   .file-tab:hover {
     color: var(--c-ink);
   }
-  .file-tab[aria-selected="true"] {
-    border-color: var(--c-graphite);
-    background: var(--c-surface);
+  .file-tab[aria-selected="true"],
+  .file-tab[aria-pressed="true"] {
+    border-color: var(--c-ink);
+    background: var(--c-gi);
     color: var(--c-ink);
   }
   @keyframes stroke {
@@ -308,72 +532,171 @@
       transform: scaleX(1);
     }
   }
-  /* 잡은 줄: 왼쪽 가장자리에 초록 줄이 한 번 그어진다 */
   @keyframes catch {
     from {
-      box-shadow: inset 4px 0 0 var(--c-jade);
-    }
-    to {
-      box-shadow: inset 0 0 0 transparent;
+      background: #f2a9ad;
     }
   }
-  /* 줄 끝 글자: 잡았다 도장, 놓친 곳 */
   /* 문법 설명을 여는 ? */
   .code-hint {
-    width: 1.375rem;
-    height: 1.375rem;
-    border: 1px solid var(--c-rule);
-    border-radius: 4px;
-    background: var(--c-surface);
-    color: var(--c-graphite);
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 1.5px solid #8296b3;
+    border-radius: 50%;
+    background: var(--c-gi);
+    color: var(--c-soft);
     font-size: 12px;
+    font-weight: 700;
     line-height: 1;
-    cursor: pointer;
   }
   .code-hint:hover,
   .code-hint[aria-expanded="true"] {
-    border-color: var(--c-graphite);
+    border-color: var(--c-ink);
     color: var(--c-ink);
   }
   .line-note {
     align-self: center;
     margin-left: auto;
     padding: 0 0.75rem;
-    font-size: 13px;
-    font-weight: 600;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 800;
     white-space: nowrap;
   }
-  .stamp {
-    display: inline-block;
-    color: var(--c-jade);
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1;
-    animation: catch-stamp 240ms var(--ease-out-expo) both;
+
+  /* 값 표시: 코드의 그 자리 밑에 꺾쇠를 대고 값을 매단다 (code/Values.tsx) */
+  .values {
+    position: relative;
+    height: 36px;
+    font-family: var(--font-mono);
   }
-  @keyframes catch-stamp {
+  .values > span {
+    position: absolute;
+    top: 0;
+    height: 9px;
+    border: 2px solid var(--c-mat);
+    border-top: 0;
+    animation: hang 180ms ease-out both;
+  }
+  .values b {
+    position: absolute;
+    left: 50%;
+    top: 7px;
+    transform: translateX(-50%);
+  }
+  .value-tag {
+    background: var(--c-mat);
+    color: #fff;
+    border-radius: 3px;
+    padding: 0 0.375rem;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 24px;
+    white-space: pre;
+  }
+  .value-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    padding: 0.2rem 1rem 0.6rem 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .value-list > span {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+  }
+  @keyframes hang {
     from {
       opacity: 0;
-      transform: scale(1.15);
+      clip-path: inset(0 -100% 100% -100%);
     }
     to {
-      opacity: 1;
-      transform: scale(1);
+      clip-path: inset(0 -100% -400% -100%);
     }
   }
 
-  /* 손맛 (설계 3.8): 정답 보기 튀어 오름, 테스트 항목 차례로 켜짐, 콤보 */
-  @keyframes pop {
-    from {
-      transform: scale(1.15);
-    }
-    to {
-      transform: scale(1);
-    }
+  /* 전광판: 실행 결과가 나오고 실행을 누르는 곳. 긴 코드에서도 늘 보이게 바닥에 붙는다 */
+  .board {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--c-board);
+    color: #fff;
+    /* 긴 코드 위에 떠 있을 때 둘레로 코드가 비치지 않게 바탕색을 깐다 */
+    box-shadow: 0 14px 0 10px var(--c-floor);
   }
-  .pop {
-    animation: pop 240ms var(--ease-out-expo);
+  .board .btn {
+    min-width: 7rem;
+    border: 0;
+    border-radius: 0;
+    background: var(--c-board-key);
+    color: #fff;
   }
+  .board .btn:hover:enabled {
+    background: #414754;
+  }
+  .board .btn-primary {
+    background: #fff;
+    color: var(--c-ink);
+  }
+  .board .btn-primary:hover:enabled {
+    background: var(--c-on-mat);
+  }
+  .board .btn:focus-visible {
+    outline-color: var(--c-spark);
+    outline-offset: -5px;
+  }
+  .board .btn-primary:focus-visible {
+    outline-color: var(--c-mat);
+  }
+  .board-short {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  /* 점수판: 줄 찾기와 지시 쓰기가 절반씩, 둘이면 한판 */
+  .score {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    overflow: hidden;
+    border-radius: 6px;
+    border: 2px solid var(--c-board);
+    background: var(--c-board);
+  }
+  .score:not(:has(> div:not([data-got]))) {
+    gap: 0;
+  }
+  .score > div {
+    display: flex;
+    min-height: 92px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--c-board-key);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .score > div[data-got] {
+    background: #fff;
+    color: var(--c-ink);
+    animation: light-up 200ms ease-out;
+  }
+  .score > div[data-got] b {
+    color: var(--c-seal);
+    font-size: 32px;
+    font-weight: 1000;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
   @keyframes light-up {
     from {
       opacity: 0.15;
@@ -386,12 +709,11 @@
     animation: light-up 120ms ease-out both;
     animation-delay: calc(var(--i, 0) * 150ms);
   }
-  /* 연속 정답: 칩이나 크기 변화 없이 회색 글자 하나. 숫자가 바뀔 때만 아래에서 밀려 올라온다 */
+  /* 연속 정답: 숫자가 바뀔 때만 아래에서 밀려 올라온다 */
   .combo {
     display: inline-block;
-    font-size: 13px;
+    font-size: 14px;
     font-variant-numeric: tabular-nums;
-    color: var(--c-graphite);
     animation: combo-bump 200ms var(--ease-out-expo);
   }
   @keyframes combo-bump {
@@ -403,6 +725,106 @@
       opacity: 1;
       transform: none;
     }
+  }
+
+  /* 단원 목록의 회차 한 줄, 끝 화면의 문제 한 줄 */
+  .round-row,
+  .recap-row {
+    display: flex;
+    width: 100%;
+    min-height: 64px;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    text-align: left;
+  }
+  a.round-row:hover,
+  .recap-row:hover {
+    background: var(--c-floor);
+  }
+  .round-row .stamp,
+  .recap-row .stamp {
+    width: 60px;
+    margin: -8px;
+  }
+  .mat-choice [data-done-stamp] {
+    display: block;
+    width: 44px;
+  }
+  .mat-choice [data-done-stamp] .stamp {
+    right: 1rem;
+    width: 60px;
+    margin-top: -30px;
+  }
+
+  /* 지시나 조건을 쓰는 칸. 뒤에 깔린 ::after가 같은 글을 같은 모양으로 접어서 높이를 만들고, textarea가 그 높이를 채운다 */
+  .answer-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    font-size: 16px;
+    line-height: 1.55;
+  }
+  .answer-box > textarea,
+  .answer-box::after {
+    grid-area: 1 / 1;
+    margin: 0;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--c-ink);
+    border-radius: 5px;
+    font: inherit;
+    letter-spacing: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+  }
+  .answer-box::after {
+    content: attr(data-value) ' ';
+    visibility: hidden;
+  }
+  .answer-box > textarea {
+    background: #fff;
+    resize: none;
+    overflow: hidden;
+  }
+  .answer-box > textarea::placeholder {
+    color: var(--c-soft);
+    opacity: 1;
+  }
+  .answer-box > textarea[aria-invalid='true'] {
+    border-color: var(--c-alert);
+  }
+  .answer-box > textarea:disabled {
+    border-color: var(--c-rule);
+    color: var(--c-ink);
+    -webkit-text-fill-color: var(--c-ink);
+  }
+
+  /* 도감: 도장 벽의 명패. 가로대에 못이 박혀 있고, 잡은 것만 패가 걸린다 */
+  .rail {
+    border-top: 10px solid var(--c-ink);
+  }
+  .plate {
+    position: relative;
+    padding: 34px 10px 0;
+  }
+  .plate::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 4px;
+    height: 34px;
+    margin-left: -2px;
+    background: var(--c-ink);
+  }
+  .plate[data-state="locked"]::before {
+    width: 14px;
+    height: 24px;
+    margin-left: -12px;
+    border: solid var(--c-ink);
+    border-width: 0 4px 4px 0;
+    border-radius: 0 0 10px 0;
+    background: none;
   }
 }
 
@@ -417,174 +839,7 @@
 }
 
 @layer components {
-  /* 워드마크: 이름 위로 형광펜을 한 번 그은 모양. 노랑 위 글자는 on-highlighter (12.2:1) */
-  .wordmark {
-    display: inline-block;
-    padding: 0.1em 0.55em 0.15em 0.45em;
-    background: var(--c-highlighter);
-    color: var(--c-on-highlighter);
-    font-size: 16px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.3;
-    /* 형광펜을 한 번 그은 자국: 끝이 비스듬하고 고르지 않다. 둥근 알약(버튼·꼬리표)처럼 보이지 않게 */
-    clip-path: polygon(3% 12%, 40% 4%, 97% 0%, 100% 38%, 98% 88%, 60% 96%, 1% 100%, 0% 55%);
-    transform: rotate(-1.5deg);
-  }
-  /* 단계 진행 막대: 칸 하나가 단계 하나 */
-  .step-meter {
-    display: flex;
-    gap: 3px;
-  }
-  .step-meter > span {
-    width: 14px;
-    height: 6px;
-    background: var(--c-rule);
-  }
-  .step-meter > span[data-filled] {
-    background: var(--c-highlighter);
-  }
-  .step-meter > span[data-current] {
-    background: var(--c-ink);
-  }
-}
-
-@layer components {
-  /* 트랙 표 한 줄: 언어 이름과 진도, 밑에 진도 막대 (DESIGN.md Layout 홈) */
-  .track-row {
-    position: relative;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 0.875rem 0.25rem;
-  }
-  a.track-row:hover {
-    background: var(--c-surface);
-  }
-  .track-meter {
-    position: absolute;
-    left: 0;
-    bottom: -1px;
-    height: 2px;
-    width: calc(var(--p, 0) * 100%);
-    background: var(--c-highlighter);
-  }
-  /* 홈 예시: 도장은 형광펜이 다 그어진 뒤에 찍힌다 */
-  .hero-stamp {
-    animation-delay: 260ms;
-  }
-}
-
-@layer components {
-  /* CodeMirror를 코드 화면(screen) 색에 맞춘다 */
-  .cm-night .cm-editor,
-  .cm-night .cm-gutters {
-    background: var(--c-screen) !important;
-  }
-  .cm-night .cm-gutters {
-    border-right: 1px solid var(--c-rule) !important;
-    color: var(--c-graphite) !important;
-  }
-  .cm-night .cm-activeLine,
-  .cm-night .cm-activeLineGutter {
-    background: color-mix(in oklab, var(--c-surface) 60%, transparent) !important;
-  }
-  /* 테마는 "none"이다. 문법 색은 editorTheme.ts(github-dark와 같은 색), 나머지는 여기서 */
-  .cm-night .cm-content {
-    color: var(--c-ink);
-    caret-color: var(--c-highlighter);
-  }
-  .cm-night .cm-cursor {
-    border-left-color: var(--c-highlighter) !important;
-  }
-  .cm-night .cm-selectionBackground,
-  .cm-night .cm-focused .cm-selectionBackground {
-    background: var(--c-highlighter-tint) !important;
-  }
-  .cm-night .cm-lineNumbers .cm-gutterElement {
-    padding: 0 0.75rem 0 1rem !important;
-  }
-  .cm-night .cm-focused {
-    outline: none;
-  }
-}
-
-@layer components {
-  /* 단원 목록의 회차 한 줄. 다음에 할 회차는 줄 끝에 '다음' 글자로 알린다 */
-  .round-row {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.75rem 0.5rem 0.75rem 0;
-  }
-  .round-row:hover {
-    background: var(--c-surface);
-  }
-  /* 지시나 조건을 쓰는 칸. 뒤에 깔린 ::after가 같은 글을 같은 모양으로 접어서 높이를 만들고, textarea가 그 높이를 채운다 */
-  .answer-box {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    width: 100%;
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
-  }
-  .answer-box > textarea,
-  .answer-box::after {
-    grid-area: 1 / 1;
-    margin: 0;
-    padding: 0.375rem 0.625rem;
-    border: 1px solid var(--c-rule);
-    border-radius: var(--radius-sm);
-    font: inherit;
-    letter-spacing: inherit;
-    white-space: pre-wrap;
-    overflow-wrap: break-word;
-  }
-  .answer-box::after {
-    content: attr(data-value) ' ';
-    visibility: hidden;
-  }
-  .answer-box > textarea {
-    background: var(--c-screen);
-    resize: none;
-    overflow: hidden;
-  }
-  .answer-box > textarea::placeholder {
-    color: var(--c-graphite);
-  }
-  .answer-box > textarea[aria-invalid='true'] {
-    border-color: var(--c-red-pen);
-  }
-  .answer-box > textarea:disabled {
-    opacity: 0.7;
-  }
-  /* 끝 화면의 문제 한 줄. 줄 전체가 버튼이다 */
-  .recap-row {
-    display: flex;
-    width: 100%;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.75rem 0.5rem 0.75rem 0;
-    text-align: left;
-    cursor: pointer;
-  }
-  .recap-row:hover {
-    background: var(--c-surface);
-  }
-}
-
-@layer components {
-  /* 편집기 글꼴·줄 높이를 코드 패널(code-md)과 맞춘다 */
-  .cm-night .cm-scroller {
-    font-family: var(--font-mono) !important;
-    font-size: 14px;
-    line-height: 1.75 !important;
-  }
-}
-
-@layer components {
-  /* 값이 놓인 자리를 보여 주는 그림 (learn/Figure.tsx). 선은 코드 패널의 테두리와 같은 1px */
+  /* 값이 놓인 자리를 보여 주는 그림 (learn/Figure.tsx) */
   .figure {
     overflow: visible;
     font-family: var(--font-mono);
@@ -592,22 +847,25 @@
     fill: var(--c-ink);
   }
   .figure .fig-dim {
-    fill: var(--c-graphite);
+    fill: var(--c-soft);
   }
   .figure .fig-note {
-    fill: var(--c-graphite);
+    fill: var(--c-soft);
     font-family: var(--font-sans);
+    font-weight: 500;
   }
   .figure .fig-blue {
-    fill: var(--c-blue-pencil);
+    fill: var(--c-mat);
+    font-weight: 700;
   }
   .figure .fig-old {
-    fill: var(--c-graphite);
+    fill: var(--c-soft);
     text-decoration: line-through;
   }
   .figure .fig-box {
-    fill: var(--c-screen);
-    stroke: var(--c-graphite);
+    fill: #fff;
+    stroke: var(--c-ink);
+    stroke-width: 1.5;
   }
   .figure .fig-clear {
     fill: none;
@@ -615,7 +873,8 @@
   .figure .fig-empty,
   .figure .fig-gone {
     fill: none;
-    stroke: var(--c-graphite);
+    stroke: var(--c-soft);
+    stroke-width: 1.5;
   }
   .figure .fig-gone {
     stroke-dasharray: 4 4;
@@ -625,15 +884,16 @@
   }
   .figure .fig-line {
     fill: none;
-    stroke: var(--c-graphite);
+    stroke: var(--c-soft);
+    stroke-width: 1.5;
   }
   .figure .fig-focus {
-    fill: var(--c-blue-pencil-tint);
+    fill: var(--c-mat-tint);
   }
 }
 
 @layer components {
-  /* 바로 고치는 코드 (LiveCode). 읽기 화면(CodeView)과 글꼴, 줄 높이, 번호 자리가 같다 */
+  /* 바로 고치는 코드 (LiveCode, WriteStep). 읽기 화면(CodeView)과 글꼴, 줄 높이, 번호 자리가 같다 */
   .cm-live .cm-editor {
     background: transparent;
   }
@@ -642,46 +902,55 @@
   }
   .cm-live .cm-scroller {
     font-family: var(--font-mono) !important;
-    font-size: 14px;
-    line-height: 1.75 !important;
+    font-size: 15px;
+    line-height: 1.8 !important;
+  }
+  .code-wide .cm-live .cm-scroller {
+    font-size: 13.5px;
   }
   .cm-live .cm-content {
-    padding: 0.5rem 0;
+    padding: 0.25rem 0;
     color: var(--c-ink);
-    caret-color: var(--c-highlighter);
+    caret-color: var(--c-seal);
   }
   .cm-live .cm-line {
     padding: 0 1rem 0 0 !important;
   }
-  .cm-live .cm-line ::selection,
-  .cm-live .cm-line::selection {
-    background: var(--c-highlighter-tint);
+  .cm-live .cm-activeLine,
+  .cm-live .cm-activeLineGutter {
+    background: transparent !important;
   }
   .cm-live .cm-gutters {
     border: 0 !important;
     background: transparent !important;
-    color: var(--c-graphite) !important;
+    color: var(--c-soft) !important;
   }
   .cm-live .cm-gutterElement {
     display: flex;
-    width: 2.5rem;
+    width: 3rem;
+  }
+  .cm-live .cm-lineNumbers .cm-gutterElement {
+    justify-content: flex-end;
+    padding: 0 0.875rem 0 0 !important;
   }
   .live-number {
     width: 100%;
-    height: 1.75em;
-    padding-right: 0.75rem;
+    height: 1.8em;
+    padding-right: 0.875rem;
     font: inherit;
     text-align: right;
     user-select: none;
   }
   button.live-number {
     color: var(--c-ink);
-    cursor: pointer;
+    font-weight: 500;
   }
-  button.live-number:hover,
+  button.live-number:hover {
+    background: var(--c-mat-tint);
+  }
   button.live-number[aria-pressed="true"] {
-    background: var(--c-highlighter);
-    color: var(--c-on-highlighter);
+    color: var(--c-seal);
+    font-weight: 700;
   }
   button.live-number:focus-visible {
     outline-offset: -2px;
@@ -691,12 +960,12 @@
     top: 0;
     right: 0;
     display: flex;
-    height: 1.75em;
+    height: 1.8em;
     align-items: center;
-    font-size: 14px;
+    font-size: 15px;
   }
   .live-end > .code-hint {
-    margin-right: 0.75rem;
+    margin-right: 0.5rem;
   }
   .live-block {
     white-space: normal;
@@ -704,8 +973,84 @@
   }
 }
 
-/* 한국어 큰 제목은 자간을 거의 줄이지 않는다. text-display 유틸리티(-0.02em)보다 이겨야 해서 레이어 밖에 둔다 */
-:lang(ko) .text-display,
-:lang(ko) .text-headline-lg {
-  letter-spacing: -0.005em;
+/* 좁은 화면에서는 코드 다음에 글이 이어지고 페이지가 통째로 스크롤된다 (learn/Workspace.tsx) */
+@media (max-width: 1023px) {
+  .code,
+  .cm-live .cm-scroller,
+  .code-wide .cm-live .cm-scroller {
+    font-size: 13px;
+  }
+  .belt {
+    --spacing-header: 52px;
+  }
+  .wordmark {
+    font-size: 19px;
+  }
+  .tape {
+    gap: 6px;
+    padding: 0 12px;
+  }
+  .tape > span {
+    width: 7px;
+  }
+  .cm-live .cm-gutterElement {
+    width: 2.25rem;
+  }
+  .live-number,
+  .cm-live .cm-lineNumbers .cm-gutterElement {
+    padding-right: 0.6rem !important;
+  }
+  .text-headline-lg {
+    font-size: 30px;
+  }
+  /* 페이지가 통째로 스크롤되므로 전광판은 코드 밑에 그대로 둔다 */
+  .board {
+    position: relative;
+    box-shadow: none;
+  }
+  .board .btn {
+    min-width: 0;
+    padding: 0 0.9rem;
+  }
+  .board .btn-primary {
+    min-width: 4.75rem;
+  }
+  .cm-live .cm-line:has(.code-hint) {
+    padding-right: 2.75rem !important;
+  }
+}
+
+/* 첫 화면의 큰 제목: 가장 긴 줄의 글자 수(--n)로 크기를 정한다 (components/titleLines.ts) */
+@layer components {
+  .hero-title {
+    font-size: clamp(30px, calc((100vw - 96px) / var(--n) / 0.9), 108px);
+    font-weight: 1000;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+  }
+  /* 넓은 화면의 첫 화면에는 큰 띠에 이름이 있어서 위쪽 띠를 접는다 */
+  @media (min-width: 1024px) {
+    body:has([data-hero]) [data-site-belt] {
+      display: none;
+    }
+  }
+}
+
+@layer components {
+  /* 읽는 열: 글자 17px, 줄 간격 1.8. 파란 매트(.mats)는 --pad만큼 밖으로 나가 열의 폭을 채운다 */
+  .reading {
+    --pad: 20px;
+    padding: 26px var(--pad) 36px;
+    font-size: 17px;
+    line-height: 1.7;
+    overflow-x: clip; /* 도장이 크게 나타났다 줄어들 때 화면이 옆으로 늘어나지 않게 한다 */
+  }
+  .reading > * + * {
+    margin-top: 1.5rem;
+  }
+  @media (min-width: 1024px) {
+    .reading {
+      --pad: 36px;
+    }
+  }
 }

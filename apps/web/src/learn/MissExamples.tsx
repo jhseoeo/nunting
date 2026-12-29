@@ -55,14 +55,14 @@ export function MissExamples({ examples: all, open, files }: { examples: Example
         if (lines)
           return (
             <div key={e.issue} data-example className="scroll-my-6 space-y-3">
-              <p ref={e.issue === opened.current ? title : undefined} tabIndex={-1} className="font-semibold outline-none">
+              <p ref={e.issue === opened.current ? title : undefined} tabIndex={-1} className="font-bold outline-none">
                 {t('title', name)}
               </p>
-              {e === first && <p className="text-sm text-graphite">{t('compare', { steps: Math.max(...examples.map((x) => x.steps.length)) })}</p>}
+              {e === first && <p className="text-[15px] text-soft">{t('compare', { steps: Math.max(...examples.map((x) => x.steps.length)) })}</p>}
               <ol className="space-y-3">
                 {e.steps.map((does, i) => (
                   <li key={i} className="space-y-1">
-                    <p className="text-sm">{does}</p>
+                    <p className="text-[16px]">{does}</p>
                     <pre translate="no" className="output">
                       {lines[i]}
                     </pre>
@@ -79,7 +79,7 @@ export function MissExamples({ examples: all, open, files }: { examples: Example
             {running === e.issue && (
               <>
                 <PrepareStatus />
-                <p className="text-sm text-graphite">{t('running')}</p>
+                <p className="text-[15px] text-soft">{t('running')}</p>
               </>
             )}
             {r && running !== e.issue && <ShownPanel shown={r} />}

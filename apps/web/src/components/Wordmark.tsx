@@ -1,4 +1,4 @@
-// 워드마크: 이름 위로 형광펜을 한 번 그은 모양 (DESIGN.md Overview: 대담함은 한 곳에만).
+// 워드마크: 흰 띠에 놓은 이름 자수 (DESIGN.md Overview).
 export function Wordmark({ label }: { label: string }) {
   return <span className="wordmark">{label}</span>
 }

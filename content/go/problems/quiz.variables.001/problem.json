@@ -10,6 +10,13 @@
   "prompt": {
     "ko": "[6~8번 줄](#L6-L8)은 타입만 적고 값은 넣지 않은 선언이다. [10번 줄](#L10)의 `==`는 양쪽 값이 같으면 `true`가 되고 다르면 `false`가 된다."
   },
+  "values": [
+    {
+      "line": 10,
+      "expr": "name == \"\"",
+      "value": "true"
+    }
+  ],
   "figure": {
     "kind": "vars",
     "vars": [
