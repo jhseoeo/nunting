@@ -38,6 +38,8 @@ export function Predict({
   const t = useTranslations('quiz')
   const [edited, setEdited] = useState(false) // 그림은 처음 코드의 값이라 고친 코드에서는 숨긴다
   const [pointed, setPointed] = useState<LineRange | null>(null)
+  const drawn = figure && !edited && <Figure figure={figure} />
+  const after = figure && ['map', 'cases', 'slice'].includes(figure.kind) // 글이 짧은 카드는 글 다음에 그림이다. 나머지는 글이 길어 그림이 화면 밖으로 밀리니 앞에 둔다
   return (
     <PointLines value={setPointed}>
       <Workspace
@@ -65,8 +67,8 @@ export function Predict({
             </ChoiceButton>
           ))}
         </div>
-        {picked !== null && <ChoiceFeedback data-outcome role="status" correct={picked === answer} explanation={explanation} />}
-        {picked !== null && figure && !edited && <Figure figure={figure} />}
+        {picked !== null && <ChoiceFeedback data-outcome role="status" correct={picked === answer} explanation={explanation}>{drawn && !after && <div className="py-3">{drawn}</div>}</ChoiceFeedback>}
+        {picked !== null && after && drawn}
         {children}
       </Workspace>
     </PointLines>

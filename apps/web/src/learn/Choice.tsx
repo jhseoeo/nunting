@@ -53,12 +53,13 @@ export function ChoiceButton({
   )
 }
 
-// 고른 뒤의 맞았다/틀렸다와 해설.
-export function ChoiceFeedback({ correct, explanation, ...props }: { correct: boolean; explanation: string } & ComponentProps<'div'>) {
+// 고른 뒤의 맞았다/틀렸다와 해설. children은 해설 앞에 둘 그림.
+export function ChoiceFeedback({ correct, explanation, children, ...props }: { correct: boolean; explanation: string } & ComponentProps<'div'>) {
   const t = useTranslations('quiz')
   return (
     <div {...props} className="space-y-2">
       <p className={`font-semibold ${correct ? 'text-jade' : 'text-red-pen'}`}>{correct ? t('correct') : t('wrong')}</p>
+      {children}
       <Markdown source={explanation} />
     </div>
   )
