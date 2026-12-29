@@ -133,6 +133,9 @@
     font-size: 0.86em;
     font-weight: 500;
   }
+  .markdown :not(pre) > code[data-short] {
+    white-space: nowrap;
+  }
   /* 요청 인용: 첫 문단 앞과 끝 문단 뒤에 둥근 따옴표 */
   .quote .markdown > :first-child::before {
     content: "“";
@@ -240,6 +243,18 @@
   }
   .text-btn:hover {
     color: var(--c-ink);
+  }
+  /* 전광판의 에러. 에러마다 한 덩이이고 접힌 줄은 들여 쓴다 */
+  .board-error {
+    font-size: 14px;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    color: var(--c-board-alert);
+  }
+  .board-error > span {
+    display: block;
+    padding-left: 4ch;
+    text-indent: -4ch;
   }
   .output {
     max-height: 20rem;
@@ -591,6 +606,7 @@
     transform: translateX(-50%);
   }
   .value-tag {
+    box-shadow: 0 0 0 1.5px var(--c-floor); /* 좁은 화면에서 옆 값과 붙지 않게 */
     background: var(--c-mat);
     color: #fff;
     border-radius: 3px;
@@ -929,6 +945,10 @@
   .cm-live .cm-line {
     padding: 0 1rem 0 var(--hang, 0) !important;
     text-indent: calc(-1 * var(--hang, 0ch));
+  }
+  /* 접을 곳이 들여쓰기 바로 뒤뿐이어도 첫 줄을 비우지 않는다 */
+  .cm-lead {
+    white-space: pre;
   }
   .cm-live .cm-activeLine,
   .cm-live .cm-activeLineGutter {

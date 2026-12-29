@@ -8,6 +8,9 @@ import type { LastRun } from './LiveCode'
 
 const text = 'max-h-56 overflow-auto font-mono'
 
+// 줄바꿈 글자는 덩이 안에 남긴다. 복사해도 줄이 그대로 나뉜다.
+const errorLines = (s: string) => s.split(/(?<=\n)/).map((line, i) => <span key={i}>{line}</span>)
+
 // 전광판에 나오는 실행 결과. 나온 그대로 보여 준다: 컴파일 에러와 panic도 다듬지 않는다. 한두 줄짜리 짧은 결과는 크게 띄운다.
 export function RunOutput({ busy, last }: { busy: boolean; last: LastRun | null }) {
   const w = useTranslations('write')
@@ -21,8 +24,8 @@ export function RunOutput({ busy, last }: { busy: boolean; last: LastRun | null 
       {busy && <PrepareStatus />}
       {last && 'error' in last.result && <ShownPanel shown={last.result} />}
       {outcome?.kind === 'compile-error' && (
-        <pre data-testid="run-text" translate="no" className={`${text} text-code-sm whitespace-pre-wrap text-board-alert`}>
-          {outcome.diagnostics.length > 0 ? outcome.diagnostics.map((d) => `${d.file}:${d.line}:${d.column}: ${d.code === 'unavailable-package' ? w('unavailablePackage', { pkg: d.pkg ?? '' }) : d.message}`).join('\n') : outcome.raw}
+        <pre data-testid="run-text" translate="no" className={`${text} board-error`}>
+          {errorLines(outcome.diagnostics.length > 0 ? outcome.diagnostics.map((d) => `${d.file}:${d.line}:${d.column}: ${d.code === 'unavailable-package' ? w('unavailablePackage', { pkg: d.pkg ?? '' }) : d.message}`).join('\n') : outcome.raw)}
         </pre>
       )}
       {outcome?.kind === 'executed' && (
@@ -33,8 +36,8 @@ export function RunOutput({ busy, last }: { busy: boolean; last: LastRun | null 
             </pre>
           )}
           {outcome.exec.stderr && (
-            <pre translate="no" className={`${text} text-code-sm whitespace-pre-wrap text-board-alert`}>
-              {outcome.exec.stderr}
+            <pre translate="no" className={`${text} board-error`}>
+              {errorLines(outcome.exec.stderr)}
             </pre>
           )}
           {outcome.exec.timedOut && <p className="text-[15px] text-board-alert">{w('timedOut', { seconds: DEFAULT_TIMEOUT_MS / 1000 })}</p>}

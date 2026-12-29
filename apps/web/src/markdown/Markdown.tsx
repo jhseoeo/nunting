@@ -3,8 +3,10 @@ import remarkGfm from 'remark-gfm'
 import { LineRef, lineRange } from '@/learn/lines'
 
 // 코드 조각은 자동 번역에서 뺀다. #L6으로 가는 링크는 옆 코드의 그 줄을 밝힌다.
+// 짧은 코드는 줄 끝에서 쪼개지 않는다(globals.css의 data-short). `age := 20`이 두 줄로 갈리면 어디까지가 코드인지 안 보인다.
+const SHORT = 28
 const components: Components = {
-  code: ({ node: _node, ...props }) => <code translate="no" {...props} />,
+  code: ({ node: _node, ...props }) => <code translate="no" data-short={(typeof props.children === 'string' && props.children.length <= SHORT) || undefined} {...props} />,
   pre: ({ node: _node, ...props }) => <pre translate="no" {...props} />,
   a: ({ node: _node, ...props }) => {
     const lines = lineRange(props.href)

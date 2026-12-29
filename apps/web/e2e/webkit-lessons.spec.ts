@@ -46,7 +46,8 @@ test('running tests lesson after lesson keeps the page alive', async ({ page, pl
           const home = `/learn/${language}`
           if (!page.url().endsWith(home)) await page.locator(`[data-languages] a[href="${home}"]`).click()
           await expect(page).toHaveURL(new RegExp(`${home}$`))
-          expect(page.workers()).toHaveLength(0)
+          // 앞 언어의 워커는 새 화면을 그린 뒤에 닫힌다. 주소가 바뀐 순간에는 아직 있을 수 있다
+          await expect.poll(() => page.workers().length).toBe(0)
           await page.locator(`ol a[href="${lesson}"]`).click()
           await runVisibleTest(page)
           if (language === 'go') expect(page.workers()).toHaveLength(1) // 컴파일러는 레슨에 있는 동안 떠 있다

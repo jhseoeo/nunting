@@ -369,6 +369,8 @@ const hanging = (by: number) =>
       const line = state.doc.line(n)
       const indent = /^[\t ]*/.exec(line.text)![0].replaceAll('\t', '    ').length
       ranges.push(Decoration.line({ attributes: { style: `--hang:${indent + by}ch` } }).range(line.from))
+      const lead = /^[\t ]+\S/.exec(line.text)
+      if (lead) ranges.push(Decoration.mark({ class: 'cm-lead' }).range(line.from, line.from + lead[0].length))
     }
     return Decoration.set(ranges)
   })
