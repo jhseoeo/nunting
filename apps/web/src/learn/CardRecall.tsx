@@ -21,6 +21,7 @@ export function CardRecall({ cards }: { cards: LessonCard[] }) {
             <p className="text-sm text-graphite">{t('recallLines')}</p>
             {c.pages.map((v) => (
               <div key={v.id} className="space-y-4">
+                {v.intro && <Markdown source={v.intro} />}
                 <Markdown source={v.prompt} />
                 <CardExample view={v} />
               </div>

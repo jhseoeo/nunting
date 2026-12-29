@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from '@/learn/LanguageProvider'
+import type { LineRange } from '@/learn/lines'
 import { InlineMarkdown } from '@/markdown/Markdown'
 import { RunOutput } from './RunOutput'
 import { useRunner } from '@/runner/RunnerProvider'
@@ -86,8 +87,8 @@ class LineNumber extends GutterMarker {
   }
 }
 
-// onRun: 돌리고 나면 돌린 코드와 결과를 알린다. primary: 실행이 이 화면의 주 버튼이다.
-export function LiveCode({ file, review, onEdit, onRun, autoRun = false, primary = false, below }: { file: CodeFileView; review?: LiveReview; onEdit?: (content: string | null) => void; onRun?: (run: { content: string; outcome: RunOutcome }) => void; autoRun?: boolean; primary?: boolean; below?: (last: LastRun | null, edited: boolean) => ReactNode }) {
+// onRun: 돌리고 나면 돌린 코드와 결과를 알린다. primary: 실행이 이 화면의 주 버튼이다. pointed: 글이 지금 가리키는 줄(처음 코드의 번호).
+export function LiveCode({ file, review, pointed, onEdit, onRun, autoRun = false, primary = false, below }: { file: CodeFileView; review?: LiveReview; pointed?: LineRange | null; onEdit?: (content: string | null) => void; onRun?: (run: { content: string; outcome: RunOutcome }) => void; autoRun?: boolean; primary?: boolean; below?: (last: LastRun | null, edited: boolean) => ReactNode }) {
   const t = useTranslations('live')
   const original = useState(() => sourceOf(file))[0]
   const syntax = useSyntax(useLanguage())
@@ -220,7 +221,7 @@ export function LiveCode({ file, review, onEdit, onRun, autoRun = false, primary
 
   // 붙일 자리나 줄 상태가 바뀔 때만 편집기에 알린다. 칸 안의 글은 React가 그 자리에서 고친다.
   const states = file.lines.map((_, i) => review?.lineState(i + 1) ?? 'none')
-  const signature = JSON.stringify([ready, doc.origin, states, ends.map((e) => e.key), blocks.map((b) => b.key), !!review?.onLine])
+  const signature = JSON.stringify([ready, doc.origin, states, ends.map((e) => e.key), blocks.map((b) => b.key), !!review?.onLine, pointed])
   useLayoutEffect(() => {
     const v = view.current
     if (!v) return
@@ -236,7 +237,7 @@ export function LiveCode({ file, review, onEdit, onRun, autoRun = false, primary
     for (const [o, n] of at) {
       const state = states[o - 1]!
       rows.set(n, { origin: o, state, label: latest.current.review?.onLine ? t('mark', { line: n }) : null })
-      ranges.push(Decoration.line({ attributes: { class: 'code-line', 'data-state': state } }).range(v.state.doc.line(n).from))
+      ranges.push(Decoration.line({ attributes: { class: 'code-line', 'data-state': state, ...(pointed && pointed[0] <= o && o <= pointed[1] && { 'data-pointed': '' }) } }).range(v.state.doc.line(n).from))
     }
     for (const e of ends) if (at.has(e.line)) ranges.push(Decoration.widget({ widget: new Slot(slot(e.key, false), false), side: 1 }).range(v.state.doc.line(at.get(e.line)!).to))
     blocks.forEach((b, i) => ranges.push(Decoration.widget({ widget: new Slot(slot(b.key, true), true), side: 10 + i, block: true }).range(v.state.doc.line(place(b.line)).to)))

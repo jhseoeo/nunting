@@ -1,10 +1,15 @@
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { LineRef, lineRange } from '@/learn/lines'
 
-// 코드 조각은 자동 번역에서 뺀다.
+// 코드 조각은 자동 번역에서 뺀다. #L6으로 가는 링크는 옆 코드의 그 줄을 밝힌다.
 const components: Components = {
   code: ({ node: _node, ...props }) => <code translate="no" {...props} />,
   pre: ({ node: _node, ...props }) => <pre translate="no" {...props} />,
+  a: ({ node: _node, ...props }) => {
+    const lines = lineRange(props.href)
+    return lines ? <LineRef lines={lines}>{props.children}</LineRef> : <a {...props} />
+  },
 }
 
 // 지문·해설 Markdown. 서버와 클라이언트 양쪽에서 쓴다 (훅 없음). 원시 HTML은 그리지 않는다 (react-markdown 기본).

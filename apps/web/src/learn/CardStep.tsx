@@ -9,7 +9,7 @@ import { Predict } from './Predict'
 import { TryCard } from './TryCard'
 import { Workspace } from './Workspace'
 
-// 설명 카드. 보기가 있으면(predict) 출력을 먼저 고르고, 카드의 글은 고른 뒤에 나온다. 고른 것은 기록하지 않는다. 해 볼 것이 있으면(tries) TryCard다.
+// 설명 카드. 보기가 있으면(predict) 출력을 먼저 고르고, 카드의 글은 고른 뒤에 나온다. 여는 글(intro)은 그 전에도 보인다. 고른 것은 기록하지 않는다. 해 볼 것이 있으면(tries) TryCard다.
 export function CardStep({ view }: { view: Extract<ProblemView, { type: 'card' }> }) {
   const [picked, setPicked] = useState<number | null>(null)
   const { report } = useCombo()
@@ -19,7 +19,7 @@ export function CardStep({ view }: { view: Extract<ProblemView, { type: 'card' }
       setPicked(i)
       report(i === predict!.answer ? 'correct' : 'wrong', 'step')
     }
-    return <Predict code={view.example} {...predict} explanation={view.prompt} figure={view.figure} picked={picked} onPick={pick} />
+    return <Predict code={view.example} intro={view.intro} {...predict} explanation={view.prompt} figure={view.figure} picked={picked} onPick={pick} />
   }
   if (view.tries) return <TryCard view={view} />
   return (

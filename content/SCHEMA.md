@@ -117,6 +117,7 @@ content/go/
 - `concepts`, `pitfalls`, `prereqs`는 항상 배열이다. 비어 있으면 `[]`이고 `null`은 쓰지 않는다.
 - `pitfalls`: 관련 함정 id. review 문제는 `review.issues`가, brief 문제는 `brief.conditions`가 가리키는 함정 집합과 정확히 같아야 한다.
 - `prompt`: 지문 또는 카드 본문 (Markdown, `Text`).
+  카드와 quiz의 글이 코드의 줄을 말할 때는 `[6번 줄](#L6)`, `[6~9번 줄](#L6-L9)`로 적는다. 화면이 왼쪽의 그 줄을 밝힌다. 번호가 맞는지는 `apps/web/test/line-refs.test.ts`가 본다.
 - `revision`: 같은 id로 코드, 어긋난 곳, 보기를 바꿀 때마다 올리는 번호. 처음 낸 문제에는 없고(1로 본다) 처음 바꾸면 `2`다.
   답을 낼 때 그때의 번호를 함께 저장하고, 번호가 다른 옛 답은 화면에 되살리지 않는다. 진도와 복습 날짜는 그대로다. 글만 다듬을 때는 올리지 않는다.
 - `generated`: 생성 출처 (`model`, `at` — RFC 3339). 사람이 쓴 문제에는 없다.
@@ -124,11 +125,12 @@ content/go/
 
 - `hints`: 문법에서 막힌 사람만 눌러 보는 한 줄. `{"file", "line", "text"}`의 목록이고 없으면 뺀다. 그 줄 끝에 `?`로 나온다. 본문에서는 문법을 설명하지 않는다.
 - `figure`: 답을 고른 뒤에 나오는 그림의 값과 이름(`card`, `quiz`). 리뷰는 issue에 둔다. 색과 자리는 앱(`learn/Figure.tsx`)에만 있다.
-  - `kind`: `map`(map 하나에서 키를 읽는다) | `cases`(같은 식을 서로 다른 map에서 읽는다) | `slice`(배열 하나를 slice 둘이 본다). 항목은 `apps/web/src/content/schema.ts`의 `FigureSchema`.
+  - `kind`: `map`(map 하나에서 키를 읽는다) | `cases`(같은 식을 서로 다른 map에서 읽는다) | `slice`(배열 하나를 slice 둘이 본다) | `vars`(선언한 변수의 이름, 값, 타입. `auto`는 코드에 안 적어서 Go가 채운 칸) | `calls`(함수마다 불렸는지와 찍은 것. 안 불렸으면 `out`이 `null`) | `divide`(나눗셈마다 남은 것과 버린 것). 항목은 `apps/web/src/content/schema.ts`의 `FigureSchema`.
   - 이름과 값은 코드에 있는 그대로 적는다. **검증기는 그림의 값이 실행 결과와 같은지 보지 않는다.** 코드를 바꾸면 그림도 손으로 맞춘다.
   - `alt`: 낭독기가 읽을 한 줄 (`Text`).
 
 ### CardSpec
+- `intro`: 답을 고르거나 돌려 보기 전에도 보이는 글 (`Text`). 없으면 뺀다. 코드를 읽는 데 필요한 뜻을 적고, 출력을 고르는 카드에서는 답을 말하지 않는다.
 - `choices`, `answer`: 있으면 글보다 먼저 출력을 고르게 한다. 규칙은 QuizSpec과 같다. 글(`prompt`)은 고른 뒤에 나온다. 둘 다 있거나 둘 다 없어야 한다.
 - `tries`: 코드를 직접 돌리고 고쳐 보게 한다. 글(`prompt`)은 첫 번째를 한 뒤에, 컴파일 에러를 보는 카드는 에러를 본 뒤에 나온다. `choices`와 함께 쓰지 않고, `example/`은 파일 하나여야 한다. 화면의 할 일 문장은 `messages`의 `try`에 있고, 했는지는 `apps/web/src/learn/tries.ts`가 실행 결과로 정한다.
   - `{"do": "run"}`: 그대로 돌린다. `{"do": "text", "line": 6}`: 그 줄의 따옴표 안을 바꿔 돌린다.

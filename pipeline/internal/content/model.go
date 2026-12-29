@@ -97,6 +97,7 @@ type Hint struct {
 // With Tries the learner runs and edits the code, and Prompt is shown after the
 // first try, or after the error of a try that breaks the program. A card has Choices or Tries, not both.
 type CardSpec struct {
+	Intro          *Text    `json:"intro,omitempty"` // shown before the output is picked or the code is run
 	ExpectedOutput string   `json:"expectedOutput"`
 	Choices        []string `json:"choices,omitempty"`
 	Answer         *int     `json:"answer,omitempty"`

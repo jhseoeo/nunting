@@ -137,6 +137,21 @@
   .quote .markdown > :last-child::after {
     content: "”";
   }
+  .markdown table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .markdown th {
+    font-size: 0.875rem;
+    font-weight: 400;
+    text-align: left;
+    color: var(--c-graphite);
+  }
+  .markdown th,
+  .markdown td {
+    border-bottom: 1px solid var(--c-rule);
+    padding: 0.375rem 0.75rem 0.375rem 0;
+  }
   .markdown pre {
     overflow-x: auto;
     border-radius: 6px;
@@ -232,6 +247,20 @@
     background: var(--c-rule);
   }
   .code-line[data-state="answer"] {
+    background: var(--c-blue-pencil-tint);
+  }
+  /* 글이 가리키는 줄 (learn/lines.tsx) */
+  .code-line[data-pointed] {
+    background: var(--c-blue-pencil-tint);
+  }
+  .line-ref {
+    border-radius: 3px;
+    color: var(--c-blue-pencil);
+    text-decoration: underline dotted;
+    text-underline-offset: 4px;
+  }
+  .line-ref:hover,
+  .line-ref:focus-visible {
     background: var(--c-blue-pencil-tint);
   }
   .code-line[data-state="selected"]::before {

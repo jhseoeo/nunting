@@ -10,11 +10,14 @@ type NamedText struct {
 }
 
 // ProblemTexts lists every Text of p. Keys are field paths such as "prompt",
-// "quiz.explanation", "write.explanation", "review.issues[0].instruction", "brief.conditions[0].text".
+// "quiz.explanation", "card.intro", "write.explanation", "review.issues[0].instruction", "brief.conditions[0].text".
 func ProblemTexts(p *Problem) []NamedText {
 	out := []NamedText{{"prompt", &p.Prompt}}
 	for i := range p.Hints {
 		out = append(out, NamedText{fmt.Sprintf("hints[%d].text", i), &p.Hints[i].Text})
+	}
+	if p.Card != nil && p.Card.Intro != nil {
+		out = append(out, NamedText{"card.intro", p.Card.Intro})
 	}
 	if p.Quiz != nil {
 		out = append(out, NamedText{"quiz.explanation", &p.Quiz.Explanation})

@@ -27,6 +27,7 @@ export const CurriculumSchema = z.strictObject({ units: z.array(UnitSchema), out
 
 // 답을 고르거나 연 뒤에 글을 줄여 주는 그림 (learn/Figure.tsx). 처음 코드의 값이라, 코드를 고치면 화면이 숨긴다.
 // map: map 하나에서 키 여럿을 읽는다. cases: 같은 키를 서로 다른 map에서 읽는다. slice: 배열 하나를 slice 둘이 본다.
+// vars: 선언한 변수마다 이름, 값, 타입. auto는 코드에 안 적어서 Go가 채운 칸이다. calls: 함수마다 불렸는지와 찍은 것(out이 null이면 안 불렸다). divide: 나눗셈마다 남은 것과 버린 것.
 // heads와 out은 나온 값의 칸이고, focus는 눈여겨볼 칸(줄과 칸 번호, 0부터)이다. alt는 낭독기가 읽는 한 줄.
 const focus = z.array(z.strictObject({ rows: z.array(z.number().int().min(0)).min(1), cols: z.array(z.number().int().min(0)).min(1) }))
 export const FigureSchema = z.discriminatedUnion('kind', [
@@ -39,6 +40,9 @@ export const FigureSchema = z.discriminatedUnion('kind', [
     write: z.strictObject({ at: z.number().int().min(0), value: z.string() }),
     alt: TextSchema,
   }),
+  z.strictObject({ kind: z.literal('vars'), vars: z.array(z.strictObject({ name: id, type: id, value: z.string().min(1), auto: z.enum(['type', 'value']).optional() })).min(1).max(4), alt: TextSchema }),
+  z.strictObject({ kind: z.literal('calls'), funcs: z.array(z.strictObject({ name: id, body: z.string().min(1), out: z.string().nullable() })).min(1), alt: TextSchema }),
+  z.strictObject({ kind: z.literal('divide'), rows: z.array(z.strictObject({ type: id, expr: z.string().min(1), kept: z.string().min(1), dropped: z.string().optional() })).min(1), alt: TextSchema }),
 ])
 
 export const IssueSchema = z.strictObject({
@@ -90,7 +94,7 @@ const common = {
 
 // type마다 그 유형의 spec 키 하나만 있다.
 export const ProblemSchema = z.discriminatedUnion('type', [
-  z.strictObject({ ...common, type: z.literal('card'), card: z.strictObject({ expectedOutput: z.string(), choices: z.array(z.string()).min(2).max(6).optional(), answer: z.number().int().min(0).optional(), tries: z.array(TrySchema).min(1).optional() }) }), // choices가 있으면 출력을 먼저 고르게 하고, 고른 뒤에 결과와 prompt를 보여 준다. tries가 있으면 직접 돌려 보게 하고, prompt는 그 뒤에 보여 준다
+  z.strictObject({ ...common, type: z.literal('card'), card: z.strictObject({ intro: TextSchema.optional(), expectedOutput: z.string(), choices: z.array(z.string()).min(2).max(6).optional(), answer: z.number().int().min(0).optional(), tries: z.array(TrySchema).min(1).optional() }) }), // choices가 있으면 출력을 먼저 고르게 하고, 고른 뒤에 결과와 prompt를 보여 준다. tries가 있으면 직접 돌려 보게 하고, prompt는 그 뒤에 보여 준다. intro는 그 전에도 보인다
   z.strictObject({
     ...common,
     type: z.literal('quiz'),

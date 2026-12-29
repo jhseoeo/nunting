@@ -3,7 +3,9 @@ package main
 import "fmt"
 
 func main() {
-	age := 20
-	age = 21
-	fmt.Println(age)
+	count := 3
+	price := 9.5
+	name := "mina"
+	done := true
+	fmt.Println(count, price, name, done)
 }

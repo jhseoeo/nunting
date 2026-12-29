@@ -10,7 +10,23 @@ const width = (s: string) => [...s].reduce((w, c) => w + (/[ᄀ-힣]/.test(c) ? 
 const widest = (...xs: string[]) => Math.max(0, ...xs.map(width))
 
 export function Figure({ figure }: { figure: FigureView }) {
-  return <div translate="no">{figure.kind === 'slice' ? <SliceFigure f={figure} /> : <MapFigure f={figure} />}</div>
+  return <div translate="no">{draw(figure)}</div>
+}
+
+function draw(f: FigureView) {
+  switch (f.kind) {
+    case 'map':
+    case 'cases':
+      return <MapFigure f={f} />
+    case 'slice':
+      return <SliceFigure f={f} />
+    case 'vars':
+      return <VarsFigure f={f} />
+    case 'calls':
+      return <CallsFigure f={f} />
+    case 'divide':
+      return <DivideFigure f={f} />
+  }
 }
 
 function Svg({ w, h, alt, children }: { w: number; h: number; alt: string; children: ReactNode }) {
@@ -38,7 +54,7 @@ function Arrow({ x1, x2, y }: { x1: number; x2: number; y: number }) {
 
 // map에서 키를 찾는 그림. 줄마다 왼쪽은 읽는 식, 가운데는 map의 그 칸, 오른쪽은 나온 값이다. 없는 키는 map 밖의 점선 칸이다.
 // cases: 같은 식을 서로 다른 map에서 읽는다(map마다 상자 하나와 그 위에 누구의 것인지).
-function MapFigure({ f }: { f: Exclude<FigureView, { kind: 'slice' }> }) {
+function MapFigure({ f }: { f: Extract<FigureView, { kind: 'map' | 'cases' }> }) {
   const t = useTranslations('figure')
   const cases = f.kind === 'cases'
   const rows = cases
@@ -166,6 +182,120 @@ function SliceFigure({ f }: { f: Extract<FigureView, { kind: 'slice' }> }) {
       </T>
       {bracket(down, bottom + 34, bottom + 26)}
       <T x={x(down.from) + 4} y={bottom + 48}>{down.name}</T>
+    </Svg>
+  )
+}
+
+const Note = ({ x, y, at = 'start', children }: { x: number; y: number; at?: 'start' | 'middle' | 'end'; children: ReactNode }) => (
+  <text x={x} y={y} dy="0.35em" textAnchor={at} className="fig-note">
+    {children}
+  </text>
+)
+
+// 변수마다 상자 하나. 위가 이름, 상자 안이 값, 아래가 타입이다. 코드에 안 적어서 Go가 채운 칸은 바탕이 파랗다.
+function VarsFigure({ f }: { f: Extract<FigureView, { kind: 'vars' }> }) {
+  const t = useTranslations('figure')
+  const gap = 14
+  const cols = f.vars.map((v) => Math.max(68, widest(v.name, v.value, v.type) + 28))
+  const left = 40
+  const x = cols.map((_, i) => left + cols.slice(0, i).reduce((a, b) => a + b + gap, 0))
+  const [name, value, type] = [10, 46, 84]
+  const auto = f.vars.some((v) => v.auto)
+  return (
+    <Svg w={x.at(-1)! + cols.at(-1)! + 1} h={auto ? 124 : 98} alt={f.alt}>
+      <Note x={0} y={name}>{t('name')}</Note>
+      <Note x={0} y={value}>{t('value')}</Note>
+      <Note x={0} y={type}>{t('type')}</Note>
+      {f.vars.map((v, i) => {
+        const w = cols[i]!
+        const mid = x[i]! + w / 2
+        return (
+          <g key={v.name}>
+            <T x={mid} y={name} at="middle">{v.name}</T>
+            <rect x={x[i]! + 0.5} y={value - 20.5} width={w} height={41} rx={4} className="fig-box" />
+            {v.auto === 'value' && <rect x={x[i]! + 3} y={value - 18} width={w - 5} height={36} rx={3} className="fig-focus" />}
+            {v.auto === 'type' && <rect x={mid - width(v.type) / 2 - 8} y={type - 11} width={width(v.type) + 16} height={22} rx={3} className="fig-focus" />}
+            <T x={mid} y={value} at="middle">{v.value}</T>
+            <T x={mid} y={type} at="middle">{v.type}</T>
+          </g>
+        )
+      })}
+      {auto && (
+        <>
+          <rect x={left} y={108} width={14} height={14} rx={3} className="fig-focus" />
+          <Note x={left + 21} y={115}>{t('auto')}</Note>
+        </>
+      )}
+    </Svg>
+  )
+}
+
+// 함수마다 상자 하나, 코드에 적힌 순서대로. 실행이 닿은 함수에만 화살표가 들어가고 찍은 것이 나온다. 안 불린 함수는 점선이다.
+function CallsFigure({ f }: { f: Extract<FigureView, { kind: 'calls' }> }) {
+  const t = useTranslations('figure')
+  const left = 60
+  const boxW = widest(...f.funcs.flatMap((x) => [`func ${x.name}()`, `  ${x.body}`])) + 24
+  const boxR = left + boxW
+  const outW = widest(...f.funcs.map((x) => x.out ?? t('notCalled')))
+  return (
+    <Svg w={boxR + 36 + outW + 2} h={f.funcs.length * 68 - 8} alt={f.alt}>
+      {f.funcs.map((x, i) => {
+        const y = i * 68
+        const called = x.out !== null
+        return (
+          <g key={x.name}>
+            <rect x={left + 0.5} y={y + 0.5} width={boxW} height={58} rx={4} className={called ? 'fig-box' : 'fig-gone'} />
+            <T x={left + 12} y={y + 19} tone={called ? undefined : 'dim'}>{`func ${x.name}()`}</T>
+            <T x={left + 12 + 2 * CH} y={y + 41} tone={called ? undefined : 'dim'}>{x.body}</T>
+            {called ? (
+              <>
+                <Note x={0} y={y + 19}>{t('start')}</Note>
+                <Arrow x1={30} x2={left - 4} y={y + 19} />
+                <Arrow x1={boxR + 7} x2={boxR + 30} y={y + 41} />
+                <T x={boxR + 36} y={y + 41}>{x.out}</T>
+              </>
+            ) : (
+              <Note x={boxR + 12} y={y + 30}>{t('notCalled')}</Note>
+            )}
+          </g>
+        )
+      })}
+    </Svg>
+  )
+}
+
+// 나눗셈마다 한 줄. 결과 상자 안은 남은 값이고, 버린 소수점 아래는 점선 칸에 줄을 그어 둔다.
+function DivideFigure({ f }: { f: Extract<FigureView, { kind: 'divide' }> }) {
+  const t = useTranslations('figure')
+  const typeW = widest(...f.rows.map((r) => r.type)) + 18
+  const exprW = widest(...f.rows.map((r) => r.expr))
+  const boxX = typeW + exprW + 36
+  const keptW = widest(...f.rows.map((r) => r.kept)) + 28
+  const dropW = widest(...f.rows.map((r) => r.dropped ?? '')) + 22
+  return (
+    <Svg w={boxX + keptW + dropW + 40} h={f.rows.length * 46 - 10} alt={f.alt}>
+      {f.rows.map((r, i) => {
+        const y = i * 46
+        const mid = y + 18
+        return (
+          <g key={i}>
+            <T x={0} y={mid} tone="dim">{r.type}</T>
+            <T x={typeW} y={mid}>{r.expr}</T>
+            <Arrow x1={typeW + exprW + 8} x2={boxX - 5} y={mid} />
+            {r.dropped && (
+              <>
+                <rect x={boxX + keptW + 0.5} y={y + 0.5} width={dropW} height={35} rx={4} className="fig-gone" />
+                <text x={boxX + keptW + dropW / 2} y={mid} dy="0.35em" textAnchor="middle" className="fig-old">
+                  {r.dropped}
+                </text>
+                <Note x={boxX + keptW + dropW + 9} y={mid}>{t('dropped')}</Note>
+              </>
+            )}
+            <rect x={boxX + 0.5} y={y + 0.5} width={keptW} height={35} rx={4} className="fig-box" />
+            <T x={boxX + keptW / 2} y={mid} at="middle">{r.kept}</T>
+          </g>
+        )
+      })}
     </Svg>
   )
 }

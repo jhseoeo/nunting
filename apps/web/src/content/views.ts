@@ -10,7 +10,7 @@ import type { Try } from './schema.ts'
 import { pickText } from './text.ts'
 
 export type ProblemView =
-  | { id: string; type: 'card'; prompt: string; example: CodeFileView[]; expectedOutput: string; predict?: { choices: string[]; answer: number }; tries?: Try[]; figure?: FigureView }
+  | { id: string; type: 'card'; intro?: string; prompt: string; example: CodeFileView[]; expectedOutput: string; predict?: { choices: string[]; answer: number }; tries?: Try[]; figure?: FigureView }
   | { id: string; type: 'quiz'; prompt: string; code: CodeFileView[]; choices: string[]; answer: number; explanation: string; figure?: FigureView }
   | {
       id: string
@@ -71,6 +71,7 @@ export async function toProblemView(p: BundledProblem, locale: Locale): Promise<
       return {
         ...base,
         type: 'card',
+        ...(p.card.intro && { intro: pickText(p.card.intro, locale) }),
         example: withHints(p, await highlightFiles(p.files.example), locale),
         expectedOutput: p.card.expectedOutput,
         ...figure,

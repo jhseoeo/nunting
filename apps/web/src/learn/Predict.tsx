@@ -10,9 +10,10 @@ import type { FigureView } from '@/content/figure'
 import { Figure } from './Figure'
 import { Output } from './CardExample'
 import { ChoiceButton, ChoiceFeedback, choiceResult } from './Choice'
+import { PointLines, type LineRange } from './lines'
 import { Workspace } from './Workspace'
 
-// 출력을 고르면 보기 밑에 한두 문장이 나온다. 코드는 고르기 전에도 돌리고 고칠 수 있고, 안 돌려 봤으면 고를 때 돌린다. 설명 카드와 출력 예측이 같이 쓴다.
+// 출력을 고르면 보기 밑에 설명이 나온다. 코드는 고르기 전에도 돌리고 고칠 수 있고, 안 돌려 봤으면 고를 때 돌린다. 설명 카드와 출력 예측이 같이 쓴다.
 export function Predict({
   code,
   intro,
@@ -36,35 +37,38 @@ export function Predict({
 }) {
   const t = useTranslations('quiz')
   const [edited, setEdited] = useState(false) // 그림은 처음 코드의 값이라 고친 코드에서는 숨긴다
+  const [pointed, setPointed] = useState<LineRange | null>(null)
   return (
-    <Workspace
-      code={
-        code.length === 1 ? (
-          <LiveCode file={code[0]!} autoRun={picked !== null} onEdit={(content) => setEdited(content !== null)} />
-        ) : (
-          <>
-            {code.map((f) => (
-              <CodeView key={f.name} file={f} />
-            ))}
-            {picked !== null && <Output text={choices[answer]!} />}
-          </>
-        )
-      }
-    >
-      {intro && <Markdown source={intro} />}
-      <p className="font-semibold">{t('question')}</p>
-      <div className="border-t border-rule">
-        {choices.map((c, i) => (
-          <ChoiceButton key={i} result={choiceResult(i, picked, answer)} locked={picked !== null} onPick={() => onPick(i)}>
-            <span data-choice translate="no" className="block whitespace-pre font-mono text-sm">
-              {c}
-            </span>
-          </ChoiceButton>
-        ))}
-      </div>
-      {picked !== null && <ChoiceFeedback data-outcome role="status" correct={picked === answer} explanation={explanation} />}
-      {picked !== null && figure && !edited && <Figure figure={figure} />}
-      {children}
-    </Workspace>
+    <PointLines value={setPointed}>
+      <Workspace
+        code={
+          code.length === 1 ? (
+            <LiveCode file={code[0]!} pointed={pointed} autoRun={picked !== null} onEdit={(content) => setEdited(content !== null)} />
+          ) : (
+            <>
+              {code.map((f) => (
+                <CodeView key={f.name} file={f} />
+              ))}
+              {picked !== null && <Output text={choices[answer]!} />}
+            </>
+          )
+        }
+      >
+        {intro && <Markdown source={intro} />}
+        <p className="font-semibold">{t('question')}</p>
+        <div className="border-t border-rule">
+          {choices.map((c, i) => (
+            <ChoiceButton key={i} result={choiceResult(i, picked, answer)} locked={picked !== null} onPick={() => onPick(i)}>
+              <span data-choice translate="no" className="block whitespace-pre font-mono text-sm">
+                {c}
+              </span>
+            </ChoiceButton>
+          ))}
+        </div>
+        {picked !== null && <ChoiceFeedback data-outcome role="status" correct={picked === answer} explanation={explanation} />}
+        {picked !== null && figure && !edited && <Figure figure={figure} />}
+        {children}
+      </Workspace>
+    </PointLines>
   )
 }

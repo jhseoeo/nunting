@@ -14,7 +14,8 @@
           "card": "card.hello-world.001",
           "moreCards": [
             "card.hello-world.002",
-            "card.hello-world.003"
+            "card.hello-world.003",
+            "card.hello-world.004"
           ],
           "practice": [
             "quiz.hello-world.001"
@@ -28,7 +29,9 @@
           ],
           "card": "card.variables.001",
           "moreCards": [
-            "card.variables.002"
+            "card.variables.002",
+            "card.variables.003",
+            "card.variables.004"
           ],
           "practice": [
             "quiz.variables.001",
