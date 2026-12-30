@@ -348,7 +348,7 @@ export function LiveCode({
           <RunOutput busy={busy} last={last} />
         </div>
         <div className="flex gap-0.5">
-          <p className="flex min-w-0 flex-1 items-center px-5 text-[15px] leading-snug text-soft max-sm:px-3">{label}</p>
+          <p className="flex min-w-0 flex-1 items-center px-5 text-[15px] leading-snug text-soft max-sm:px-3 max-sm:py-2">{label}</p>
           <button type="button" disabled={!edited} onClick={reset} className="btn">
             {t('reset')}
           </button>
