@@ -104,7 +104,7 @@ export function OutcomePanel({ outcome }: { outcome: Outcome }) {
       {outcome.kind === 'executed' && exec.stderr && (
         <div className="space-y-1">
           <p className="text-[15px] text-soft">{t('stderr')}</p>
-          <pre translate="no" className="output text-board-alert">{exec.stderr}</pre>
+          <pre translate="no" className="output text-alert">{exec.stderr}</pre>
         </div>
       )}
       {outcome.kind === 'executed' && exec.exitCode > 0 && (

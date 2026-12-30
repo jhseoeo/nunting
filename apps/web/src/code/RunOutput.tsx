@@ -65,8 +65,8 @@ export function RunOutput({ busy, last }: { busy: boolean; last: LastRun | null 
       )}
       {(outcome?.kind === 'executed' || outcome?.kind === 'tested') && (
         <>
-          {outcome.exec.timedOut && <p className="text-[15px] text-board-alert">{w('timedOut', { seconds: DEFAULT_TIMEOUT_MS / 1000 })}</p>}
-          {outcome.exec.truncated && <p className="text-[15px] text-board-alert">{w('truncated')}</p>}
+          {outcome.exec.timedOut && <p className="text-[15px] text-alert">{w('timedOut', { seconds: DEFAULT_TIMEOUT_MS / 1000 })}</p>}
+          {outcome.exec.truncated && <p className="text-[15px] text-alert">{w('truncated')}</p>}
         </>
       )}
     </div>
