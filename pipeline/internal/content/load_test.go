@@ -271,11 +271,10 @@ func TestCleanReview(t *testing.T) {
 	if got := mutated(t, clean); len(got) != 0 {
 		t.Errorf("clean review outside the curriculum: got %v", got)
 	}
-	got := mutated(t, func(c *content.Catalog) {
+	if got := mutated(t, func(c *content.Catalog) {
 		clean(c)
 		c.Curriculum.Units[0].Rounds[0].Practice = []string{reviewID}
-	})
-	if !got["curriculum.basics.r1 E_REF"] {
+	}); len(got) != 0 {
 		t.Errorf("clean review in a lesson: got %v", got)
 	}
 }

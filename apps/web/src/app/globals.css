@@ -956,8 +956,17 @@ html body {
     line-height: 1.7;
     overflow-x: clip; /* 첫 화면의 것이 크게 나타났다 줄어들 때 화면이 옆으로 늘어나지 않게 한다 */
   }
-  .reading > * + * {
+  .reading > * + *,
+  .reading-part > * + * {
     margin-top: 1.5rem;
+  }
+  /* 좁은 화면에서 열이 둘로 나뉘면 .reading의 여백이 없어진다 (Workspace의 first) */
+  @media (max-width: 1023.98px) {
+    .reading > .reading-part {
+      margin-top: 0;
+      padding: 26px 20px 36px;
+      overflow-x: clip;
+    }
   }
   @media (min-width: 1024px) {
     .reading {

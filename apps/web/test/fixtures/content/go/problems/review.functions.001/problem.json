@@ -1,0 +1,57 @@
+{
+  "id": "review.functions.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "functions"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "functions"
+  ],
+  "prompt": {
+    "ko": "AI에게 시켜서 받은 코드다.",
+    "en": "An AI wrote this code."
+  },
+  "review": {
+    "request": {
+      "ko": "수의 절반을 구해 줘. 소수점 아래는 버려.",
+      "en": "Halve the number. Drop the fraction."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "수를 두 배로 만든다.",
+          "en": "It doubles the number."
+        },
+        {
+          "ko": "수의 절반을 돌려준다.",
+          "en": "It returns half of the number."
+        },
+        {
+          "ko": "수를 그대로 돌려준다.",
+          "en": "It returns the number unchanged."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "돌려주는 식을 읽으면 된다.",
+        "en": "Read the returned expression."
+      }
+    },
+    "issues": [],
+    "clean": [
+      {
+        "file": "main.go",
+        "lines": [
+          6,
+          6
+        ],
+        "explanation": {
+          "ko": "정수끼리 나누면 소수점 아래가 없어진다. 버리라고 했으니 맞다.",
+          "en": "Dividing integers drops the fraction, which is what the request asks for."
+        }
+      }
+    ]
+  }
+}

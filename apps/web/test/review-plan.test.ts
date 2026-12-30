@@ -83,7 +83,9 @@ test('a learner who gets everything right masters every dex card', () => {
 
 // 고칠 것 없는 문제는 첫날에 나오지 않고, 하루에 하나씩, 일주일 넘게 떨어져서 나온다. 숙련도에는 남지 않는다.
 test('clean reviews come up apart from each other and leave no trace in skills', () => {
-  const clean = Object.values(content.problems).filter(isClean).map((p) => p.id)
+  // 레슨에 든 것은 레슨에서 이미 풀어서 30일 뒤에나 다시 나온다.
+  const inLessons = new Set(content.curriculum.units.flatMap((u) => u.rounds.flatMap((r) => [...r.practice, ...r.assessment])))
+  const clean = Object.values(content.problems).filter((p) => isClean(p) && !inLessons.has(p.id)).map((p) => p.id)
   for (const answer of [(() => 'correct') as Answer, ((_p, _id, first) => (first ? 'wrong' : 'correct')) as Answer]) {
     const l = learner(answer)
     l.review(30)

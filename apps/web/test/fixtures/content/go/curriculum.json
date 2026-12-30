@@ -54,6 +54,19 @@
             "quiz.functions.001"
           ],
           "assessment": []
+        },
+        {
+          "id": "judge",
+          "concepts": [
+            "functions"
+          ],
+          "card": "card.functions.001",
+          "practice": [
+            "review.functions.001"
+          ],
+          "assessment": [
+            "review.functions.002"
+          ]
         }
       ]
     }

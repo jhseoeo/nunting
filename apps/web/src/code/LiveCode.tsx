@@ -1,7 +1,7 @@
 'use client'
 
 import type { RunOutcome, SourceFile } from '@prolang/runner'
-import { Compartment, Decoration, EditorState, EditorView, GutterMarker, lineNumberMarkers, RangeSet, StateEffect, StateField, WidgetType, type DecorationSet, type Range } from '@uiw/react-codemirror'
+import { Compartment, Decoration, EditorSelection, EditorState, EditorView, GutterMarker, lineNumberMarkers, RangeSet, StateEffect, StateField, WidgetType, type DecorationSet, type Range } from '@uiw/react-codemirror'
 import { useTranslations } from 'next-intl'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -324,8 +324,13 @@ export function LiveCode({
   }
 
   // 글이 가리키는 줄이 화면 밖이면 데려온다 (좁은 화면에서는 코드가 글 위로 지나가 있다).
+  // 긴 파일은 화면 밖의 줄이 DOM에 없어서 편집기에 맡긴다. 여백은 머리줄과 실행 칸에 가리지 않을 만큼이다.
   useEffect(() => {
-    if (pointed) host.current?.querySelector('[data-pointed]')?.scrollIntoView({ block: 'nearest' })
+    const v = view.current
+    if (!v || !pointed) return
+    const [from, to] = pointed.map((n) => doc.origin.indexOf(n) + 1) as LineRange
+    if (from > 0 && to > 0) v.dispatch({ effects: EditorView.scrollIntoView(EditorSelection.range(v.state.doc.line(from).from, v.state.doc.line(to).to), { y: 'nearest', yMargin: 110 }) })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 가리킨 순간 한 번
   }, [pointed])
 
   const label = busy ? t('running') : last ? t(last.edited ? 'outputEdited' : edited ? 'outputOriginal' : 'output') : t('idle')

@@ -59,7 +59,7 @@ func CheckRefs(c *Catalog) []RefError {
 	}
 
 	types := map[string]string{}
-	clean, change := map[string]bool{}, map[string]bool{}
+	change := map[string]bool{}
 	seen := map[string]bool{}
 	for _, p := range c.Problems {
 		if seen[p.ID] {
@@ -67,7 +67,6 @@ func CheckRefs(c *Catalog) []RefError {
 		}
 		seen[p.ID] = true
 		types[p.ID] = p.Type
-		clean[p.ID] = p.Review != nil && len(p.Review.Clean) > 0
 		change[p.ID] = p.Review != nil && p.Review.Change
 		checkProblem(p, concepts, pitfalls, add)
 		if change[p.ID] {
@@ -97,8 +96,6 @@ func CheckRefs(c *Catalog) []RefError {
 				switch {
 				case !ok:
 					add(where, "E_REF", "%s: unknown problem %q", name, id)
-				case clean[id]:
-					add(where, "E_REF", "%s: problem %q has nothing to fix; lessons show how many spots to find", name, id)
 				case change[id]:
 					add(where, "E_REF", "%s: problem %q is a change across files; it mixes lessons and comes only as a later review", name, id)
 				case !contains(allowed, t):

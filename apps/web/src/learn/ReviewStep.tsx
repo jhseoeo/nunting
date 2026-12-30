@@ -17,6 +17,7 @@ import { useRecall } from './recall'
 import type { SavedReview } from './savedAnswer'
 import { AnswerBox } from './AnswerBox'
 import { CardRecall } from './CardRecall'
+import type { LineRange } from './lines'
 import { ChangeFiles, panelId } from './ChangeFiles'
 import { Figure } from './Figure'
 import { FeedbackText } from './FeedbackText'
@@ -56,15 +57,15 @@ function ReviewFile({
   )
 }
 
-// onOpen이 있으면(변경 리뷰) 눌러서 그 파일의 그 줄로 간다.
+// onOpen이 있으면 눌러서 그 파일의 그 줄로 간다.
 // edited: 왼쪽 코드를 고쳐 놓았으면 줄 번호가 처음 코드의 것이라고 적는다.
-function Lines({ file, lines: [from, to], onOpen, edited = false }: { file: string; lines: [number, number]; onOpen?: (file: string, line: number) => void; edited?: boolean }) {
+function Lines({ file, lines: [from, to], onOpen, edited = false }: { file: string; lines: [number, number]; onOpen?: (file: string, from: number, to: number) => void; edited?: boolean }) {
   const t = useTranslations('live')
   const text = `${edited ? `${t('original')} ` : ''}${file}:${from === to ? from : `${from}-${to}`}`
   const look = 'font-mono text-[13px] font-normal text-soft'
   if (!onOpen) return <span className={look}>{text}</span>
   return (
-    <button type="button" onClick={() => onOpen(file, from)} className={`${look} underline underline-offset-4 hover:text-ink`}>
+    <button type="button" onClick={() => onOpen(file, from, to)} className={`${look} underline underline-offset-4 hover:text-ink`}>
       {text}
     </button>
   )
@@ -112,6 +113,7 @@ export function ReviewStep({
   const { report, update } = useCombo()
   const tests = useVisibleTests(view.files, view.tests)
   const [edited, setEdited] = useState<string | null>(null) // 왼쪽에서 고친 코드. 채점에는 쓰지 않는다: 지시는 받은 코드의 줄에 단다
+  const [pointed, setPointed] = useState<LineRange | null>(null) // 해설의 줄 번호를 눌러서 보는 줄
   const testCode = useVisibleTestCode(view.testCode)
   const clean = result?.clean ?? null // 고칠 것 없는 코드의 해설
   const over = key !== null || clean !== null // 답이 열려서 더 낼 수 없다
@@ -139,6 +141,8 @@ export function ReviewStep({
   }
 
   // 코드에서 ←→로 옆 파일에 간다. 그 파일에서 마지막으로 있던 줄로 들어간다.
+  const openLines = change ? showLine : view.code.length === 1 ? (_file: string, from: number, to: number) => setPointed([from, to]) : undefined
+
   function sideFile(from: string, step: 1 | -1) {
     const names = view.code.map((f) => f.name)
     const to = names[(names.indexOf(from) + step + names.length) % names.length]!
@@ -385,7 +389,7 @@ export function ReviewStep({
   const live = (f: CodeFileView) => (
     <div className="space-y-3">
       {marks.length === 0 && !over && <p className="px-5 text-[15px] font-semibold">{unlocked ? t('railEmpty') : locked}</p>}
-      <LiveCode file={f} onEdit={setEdited} review={{ lineState: lineState(f.name), lineNote: lineNote(f.name), items: items(f), onLine: over || !unlocked ? undefined : (n) => toggle(f.name, n) }} />
+      <LiveCode file={f} pointed={pointed} onEdit={setEdited} review={{ lineState: lineState(f.name), lineNote: lineNote(f.name), items: items(f), onLine: over || !unlocked ? undefined : (n) => toggle(f.name, n) }} />
     </div>
   )
 
@@ -416,15 +420,19 @@ export function ReviewStep({
           view.code.map(codeFile)
         )
       }
+      first={
+        <>
+          {testCode.inIntro(intro) ?? <Markdown source={intro} />}
+          <RequestPanel request={view.request} />
+          {codeNotes.length > 0 && (
+            <div data-code-notes className="space-y-1">
+              <p className="text-[15px] text-soft">{t('codeNotes')}</p>
+              <Markdown source={codeNotes.join('\n\n')} />
+            </div>
+          )}
+        </>
+      }
     >
-      {testCode.inIntro(intro) ?? <Markdown source={intro} />}
-      <RequestPanel request={view.request} />
-      {codeNotes.length > 0 && (
-        <div data-code-notes className="space-y-1">
-          <p className="text-[15px] text-soft">{t('codeNotes')}</p>
-          <Markdown source={codeNotes.join('\n\n')} />
-        </div>
-      )}
       <SummaryQuestion ref={questionRef} summary={view.summary} picked={summaryPick} open={over} change={change} onPick={pickSummary} />
       {/* 개수를 숨긴 복습은 채점하면 이 자리를 걷는다. 결과가 남은 수를 제목으로 보여 준다 */}
       {/* 레슨에서는 질문에 답한 뒤에 나오고 답이 열리면 걷는다. 무엇을 하면 되는지는 코드 위 한 줄이 말한다 */}
@@ -480,7 +488,7 @@ export function ReviewStep({
           {clean?.map((n, k) => (
             <div key={k} className="space-y-4 border-t-2 border-ink pt-5">
               <p className="text-headline-md">
-                {t('clean.why')} <Lines {...n} onOpen={change ? showLine : undefined} />
+                {t('clean.why')} <Lines {...n} onOpen={openLines} />
               </p>
               <Markdown source={n.explanation} />
             </div>
@@ -489,7 +497,7 @@ export function ReviewStep({
             <div key={k} className="space-y-4 border-t-2 border-ink pt-5">
               <div className="space-y-1">
                 <p className="text-headline-md">
-                  {is.pitfallName} <Lines {...is} edited={edited !== null} onOpen={change ? showLine : undefined} />
+                  {is.pitfallName} <Lines {...is} edited={edited !== null} onOpen={openLines} />
                 </p>
                 {/* 정답 줄 밖에 적었는데 이곳을 고치는 지시로 채점받았으면, 판정이 붙은 줄과 위의 줄 번호가 왜 다른지 알려 준다. */}
                 {outside(is, k).length > 0 && (

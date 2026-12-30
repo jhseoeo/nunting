@@ -34,7 +34,7 @@ content/go/
 | 단추 | 버튼 |
 
 - Go의 새 레슨은 해요체로 쓴다. 옆 사람에게 말하듯이, 화면마다 제일 중요한 것부터 말한다. 레슨 글, 출력 예측의 해설, 리뷰의 여는 말과 코드 설명, 한 줄 요약의 보기, `shown`, 그림의 `alt`, 도감의 `summary`가 모두 그렇다.
-  - 지금은 `hello-world`, `variables`, `functions`, `if-for`, `slices`, `maps`, `structs`, `errors`, `slice-window` 레슨, 그리고 `int-division` 리뷰만 해요체다. 나머지 Go 레슨과 다른 언어의 레슨은 아직 예전 평서체(`~다`) 그대로다. 한 레슨 안에서 섞지 않는다.
+  - 지금은 `hello-world`, `variables`, `functions`, `if-for`, `slices`, `maps`, `structs`, `errors`, `stdlib`, `read-file`, `slice-window` 레슨, 그리고 `int-division` 리뷰만 해요체다. 나머지 Go 레슨과 다른 언어의 레슨은 아직 예전 평서체(`~다`) 그대로다. 한 레슨 안에서 섞지 않는다.
   - AI에게 하는 말(`request`, `instruction`)은 사람이 AI에게 치는 말투로 둔다. 채점기만 읽는 글(`shown`이 있는 issue의 `explanation`, `gradingNote`)은 말투 때문에 고치지 않는다.
   - 코드를 줄마다 읽어 주지 않는다. 줄 번호는 그 줄을 찾아봐야 할 때만 쓴다. 뜻풀이는 그 말이 필요한 자리에서 지나가듯 하고, 에러는 고쳐서 실행해 보게 한다. 교훈이나 요약으로 끝맺지 않는다.
   - 실행, 호출, 출력, 선언, 에러처럼 개발자가 쓰는 말로 적는다. "돈다, 부른다, 찍는다"로 바꿔 쓰지 않는다.
@@ -176,7 +176,7 @@ content/go/
 - `summary`: AI 코드가 무엇을 하는지 묻는 객관식.
   `choices`는 `Text` 3..4개, `answer`는 정답 인덱스(0부터), `explanation`은 해설 (`Text`).
   보기는 버튼 안에 그려서 Markdown 중 인라인 코드와 강조만 된다.
-- `issues`: 1개 이상이고 `mismatch`가 최소 1개. 고칠 것이 없는 문제만 `[]`이고 대신 `clean`이 있다. 레슨에서는 학습자에게 개수를 알려 주고, 복습에서는 제출한 뒤에 남은 개수만 알려 준다.
+- `issues`: 1개 이상이고 `mismatch`가 최소 1개. 고칠 것이 없는 문제만 `[]`이고 대신 `clean`이 있다. 레슨에서는 학습자에게 개수를 알려 주고, 복습에서는 제출한 뒤에 남은 개수만 알려 준다. `clean` 리뷰가 하나라도 든 레슨은 그 레슨의 리뷰를 모두 복습처럼 보여 준다.
   - `kind`: `mismatch`(요청과 다르게 동작) | `practice`(동작은 하지만 관용적이지 않음).
   - `pitfall`: 함정 id. 언어의 구조와 상관없이 시킨 것과 다르게 짠 곳(최근 3건을 시켰는데 오래된 3건)이면 빼고 대신 `name`을 적는다. 둘 중 하나만 있어야 한다.
     `name`: 무엇이 다른지 짧게 (`Text`). 답을 연 뒤 함정 이름이 나오는 자리에 나온다. 도감에 올리지 않고 도감 횟수에도 넣지 않는다. 틀리면 도감의 카드 대신 문제의 `concepts`를 가르친 카드를 보여 준다.
@@ -217,7 +217,7 @@ content/go/
   - `hiddenTests`: 이 issue를 드러내는 숨은 테스트 이름. `mismatch`는 1개 이상, `practice`는 없어야 한다.
 - `clean`: 고칠 것이 없는 문제에만 있다(1개 이상, `issues`와 함께 쓰지 않는다). 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄마다
   `file`, `lines`, `explanation`(왜 그대로 둬도 되는지, `Text`)을 적는다. `pitfalls`는 `[]`이고 `fixed/`는 두지 않는다.
-  복습에만 나오고 도감 횟수와 복습 날짜를 바꾸지 않는다. 레슨은 개수를 보여 주므로 커리큘럼에 넣을 수 없다(`E_REF`).
+  도감 횟수와 복습 날짜를 바꾸지 않는다. 복습에 나오고 레슨에도 넣을 수 있다. 레슨에 넣으면 그 레슨의 리뷰가 모두 몇 곳인지 숨긴다. 하나만 숨기면 그 리뷰가 눈에 띄기 때문이다.
 
 ### BriefSpec / Condition
 - `request`: 학습자가 AI에게 보낼 요청의 상황 (`Text`).
@@ -237,7 +237,7 @@ content/go/
   `summary` 보기가 3..4개 아님·`answer` 범위 밖, brief의 조건이 1..5개 아님·`pitfalls` ≠ 조건 함정 집합,
   `difficulty` 범위 밖, 함정 `kind`가 `structure|idiom` 아님,
   id의 주제가 `change`인데 `change` 리뷰가 아님·그 반대, `change` 리뷰의 `prereqs`에 `concepts`나 함정의 개념이 빠짐.
-- `E_REF`: 문제의 `concepts`/`prereqs`/`pitfalls`가 목록에 없음, 함정의 `concepts`가 없음, 커리큘럼에 `clean`이나 `change` 리뷰가 있음,
+- `E_REF`: 문제의 `concepts`/`prereqs`/`pitfalls`가 목록에 없음, 함정의 `concepts`가 없음, 커리큘럼에 `change` 리뷰가 있음,
   review issue·brief 조건의 함정이 목록에 없음, 커리큘럼의 문제 id가 없거나 자리에 맞지 않는 유형.
 
 ## 유형별 검증 규칙 (`prolang validate`)

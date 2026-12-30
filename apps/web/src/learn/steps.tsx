@@ -1,4 +1,5 @@
 import { getContent, getProblem } from '@/content/server'
+import { isClean } from '@/content/clean'
 import { problemLabel } from '@/content/label'
 import { pickText } from '@/content/text'
 import { toProblemView, type ProblemView } from '@/content/views'
@@ -24,6 +25,11 @@ export function problemSteps(
   opts: { review?: boolean; lessonCard?: string; attempts?: Map<string, AttemptRow[]> } = {},
 ): Promise<RoundStep[]> {
   const content = getContent(language)
+  // 고칠 것 없는 리뷰가 든 레슨은 리뷰마다 개수를 숨긴다. 하나만 숨기면 숨긴 것이 힌트가 된다.
+  const hideCounts = opts.review || ids.some((id) => {
+    const p = getProblem(language, id)
+    return p !== undefined && isClean(p)
+  })
   return Promise.all(
     ids.map(async (id) => {
       const p = getProblem(language, id)
@@ -42,13 +48,13 @@ export function problemSteps(
         names: names ?? (v.type === 'quiz' || v.type === 'write' ? concepts : []),
         opened: names !== null || saved?.type === 'quiz',
         ...(v.type === 'card' && (v.predict || v.tries) && { waits: true }),
-        node: renderStep(v, opts, card?.id === opts.lessonCard ? undefined : card, saved),
+        node: renderStep(v, { hideCounts, lessonCard: opts.lessonCard }, card?.id === opts.lessonCard ? undefined : card, saved),
       }
     }),
   )
 }
 
-function renderStep(v: ProblemView, { review = false, lessonCard }: { review?: boolean; lessonCard?: string }, card?: LessonCard, saved?: SavedAnswer) {
+function renderStep(v: ProblemView, { hideCounts, lessonCard }: { hideCounts: boolean; lessonCard?: string }, card?: LessonCard, saved?: SavedAnswer) {
   switch (v.type) {
     case 'card':
       return <CardStep view={v} />
@@ -57,7 +63,7 @@ function renderStep(v: ProblemView, { review = false, lessonCard }: { review?: b
     case 'write':
       return <WriteStep view={v} />
     case 'review':
-      return <ReviewStep view={v} hideCounts={review} lessonCard={lessonCard} saved={saved?.type === 'review' ? saved : undefined} />
+      return <ReviewStep view={v} hideCounts={hideCounts} lessonCard={lessonCard} saved={saved?.type === 'review' ? saved : undefined} />
     case 'brief':
       return <BriefStep view={v} lessonCard={lessonCard} saved={saved?.type === 'brief' ? saved : undefined} />
   }
