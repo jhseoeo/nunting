@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -267,5 +268,24 @@ func TestQuizDoes(t *testing.T) {
 				t.Fatalf("findings: %+v", r.Findings)
 			}
 		})
+	}
+}
+
+// Code with a disallowed import must not run: running it would leave a file.
+func TestQuizDoesRejectedCodeNeverRuns(t *testing.T) {
+	p := fixture(t, "quiz.loops.001")
+	p.Dir = t.TempDir()
+	ran := filepath.Join(t.TempDir(), "ran")
+	src := "package main\n\nimport \"os\"\n\nfunc main() {\n\tos.WriteFile(" + strconv.Quote(ran) + ", nil, 0o600)\n}\n"
+	if err := os.MkdirAll(filepath.Join(p.Dir, "code"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(p.Dir, "code", "main.go"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	p.Quiz = &content.QuizSpec{Does: []content.Text{{Ko: "a"}, {Ko: "b"}, {Ko: "c"}}, ExpectedOutput: "x"}
+	expectCodes(t, p, "E_IMPORT")
+	if _, err := os.Stat(ran); err == nil {
+		t.Error("the rejected program ran")
 	}
 }

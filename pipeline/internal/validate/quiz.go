@@ -20,7 +20,7 @@ func validateQuiz(ctx context.Context, env Env, p *content.Problem) []Finding {
 	}
 	q := p.Quiz
 	if q.Does != nil || q.ExpectedOutput != "" {
-		return append(fs, validateDoes(ctx, env, p, files)...)
+		return validateDoes(ctx, env, p, files, fs)
 	}
 	cs, seen := checkChoices(p, q.Choices, q.Answer)
 	fs = append(fs, cs...)
@@ -41,9 +41,10 @@ func validateQuiz(ctx context.Context, env Env, p *content.Problem) []Finding {
 	return fs
 }
 
-func validateDoes(ctx context.Context, env Env, p *content.Problem, files map[string][]byte) []Finding {
+// validateDoes adds to fs, the findings about code/ so far. A rejected code/ is
+// never run.
+func validateDoes(ctx context.Context, env Env, p *content.Problem, files map[string][]byte, fs []Finding) []Finding {
 	q := p.Quiz
-	var fs []Finding
 	if q.Choices != nil {
 		fs = append(fs, schema(p, "quiz has both choices and does")...)
 	}
