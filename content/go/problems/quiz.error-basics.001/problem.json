@@ -1,0 +1,25 @@
+{
+  "id": "quiz.error-basics.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "error-basics"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "가입할 수 있는지 확인하고 `User`를 만들어요. 돌려주는 타입이 `*User`라서 실패했을 때는 0 대신 `nil`을 줘요. `nil`인 포인터는 아무것도 안 가리켜요.\n\n포인터를 출력하면 `&{mina 20}`처럼 앞에 `&`가 붙어요."
+  },
+  "quiz": {
+    "choices": [
+      "&{mina 20} <nil>\n<nil> must be 14 or older",
+      "&{mina 20} <nil>\n&{joon 12} must be 14 or older",
+      "&{mina 20} <nil>\n<nil> name is empty",
+      "&{mina 20} <nil>\n&{joon 12} <nil>"
+    ],
+    "answer": 0,
+    "explanation": {
+      "ko": "12살이라서 두 번째 `if`에 걸렸고, `User`를 만들기 전에 끝났어요. `return` 세 줄을 보면 `User`와 에러 둘 중 하나만 `nil`이에요. 그래서 에러가 있으면 `User`는 없다고 보면 돼요.\n\n[27번 줄](#L27)의 `joon`을 `joon.Age`로 바꿔서 실행해 보세요. 없는 `User`의 나이를 읽으려다가 panic이 나요. 여기서는 짧게 쓰려고 `err`를 출력만 했어요. 실제 코드라면 필드를 읽는 줄 앞에 `if err != nil`이 있어요."
+    }
+  }
+}

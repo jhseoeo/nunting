@@ -7,8 +7,8 @@ export const PATH = [
   { key: 'flow', round: 'if-for' },
   { key: 'slice', round: 'slices' },
   { key: 'map', round: 'maps' },
-  { key: 'struct' },
-  { key: 'errors' },
+  { key: 'struct', round: 'structs' },
+  { key: 'errors', round: 'errors' },
   { key: 'library' },
   { key: 'file' },
 ] as const satisfies readonly { key: string; round?: string }[]

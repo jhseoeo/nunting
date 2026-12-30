@@ -1,0 +1,58 @@
+{
+  "id": "card.struct-basics.005",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "struct-basics"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`Delete`는 `nextID`를 안 건드려요. 그래서 2번을 지웠어도 `email`은 3번이 돼요.\n\n`Delete`에는 `s.todos = ...` 같은 대입이 없지만 `todos`에 든 값이 하나 없어졌어요. 메서드가 무엇을 바꾸는지 볼 때는 필드에 값을 넣는 줄 말고도 필드에 든 map이나 slice를 바꾸는 줄, 다른 메서드를 호출하는 줄까지 봐요. 필드가 map이면 `*`가 없는 메서드에서도 안에 든 값이 바뀔 수 있어요. 왜 그런지는 \"복사되는 struct\" 레슨에서 볼게요.\n\n`NewStore` 없이 `var store Store`로 만들면 `todos`가 선언만 한 map이라 첫 `Add`에서 panic이 나요."
+  },
+  "figure": {
+    "kind": "loop",
+    "heads": [
+      "store",
+      "todos",
+      "nextID"
+    ],
+    "rows": [
+      [
+        "Add(\"laundry\")",
+        "map[1:laundry]",
+        "2"
+      ],
+      [
+        "Add(\"gym\")",
+        "map[1:laundry 2:gym]",
+        "3"
+      ],
+      [
+        "Delete(gym)",
+        "map[1:laundry]",
+        "3"
+      ],
+      [
+        "Add(\"email\")",
+        "map[1:laundry 3:email]",
+        "4"
+      ]
+    ],
+    "alt": {
+      "ko": "메서드를 호출할 때마다 todos와 nextID가 어떻게 되는지 적은 표예요. laundry를 넣으면 1번이 생기고 nextID는 2, gym을 넣으면 2번이 생기고 nextID는 3이에요. 2번을 지우면 todos에는 1번만 남고 nextID는 3 그대로예요. email을 넣으면 3번이 되고 nextID는 4예요."
+    }
+  },
+  "card": {
+    "intro": {
+      "ko": "`Store`는 할 일이 든 map과 다음에 쓸 번호를 갖고 있어요. 메서드마다 둘 중 무엇을 바꾸는지 보세요.\n\n다른 언어에서 생성자가 하는 일은 `NewStore`처럼 `New`로 시작하는 함수가 해요. `&Store{...}`는 `Store`를 만들고 그 포인터를 줘요. 포인터도 점을 찍어서 쓰는 건 똑같아요.\n\n`laundry`의 번호는 쓸 데가 없어서 안 받았어요. 직접 만든 함수나 메서드는 돌려준 값을 안 받아도 에러가 안 나요. 안 받으면 에러가 나는 건 `append` 같은 몇 가지뿐이에요."
+    },
+    "expectedOutput": "3 2\n",
+    "choices": [
+      "2 2",
+      "3 2",
+      "3 3"
+    ],
+    "answer": 1
+  }
+}

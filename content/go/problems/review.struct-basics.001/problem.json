@@ -1,0 +1,71 @@
+{
+  "id": "review.struct-basics.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "struct-basics"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "struct-basics"
+  ],
+  "prompt": {
+    "ko": "게임에서 쓸 지갑을 만들어요. AI에게 이렇게 시켰고 보이는 테스트는 통과해요."
+  },
+  "review": {
+    "request": {
+      "ko": "충전해서 쓰는 지갑을 만들어 줘. 결제하면 잔액에서 빼고, 지금까지 쓴 돈의 합계도 기록해 줘. 잔액이 모자라면 `false`를 돌려주고 지갑은 그대로 둬."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "충전한 돈으로 결제하고, 결제한 돈을 `Spent`에 더해요."
+        },
+        {
+          "ko": "결제할 때 모자란 만큼 자동으로 충전하고, 그 돈을 `Spent`에 더해요."
+        },
+        {
+          "ko": "결제한 돈을 `Balance`에 쌓아 두고, 충전할 때 한꺼번에 빼요."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`Spent`는 결제가 됐을 때만 늘어요."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "name": {
+          "ko": "실패한 결제가 잔액을 깎음"
+        },
+        "file": "main.go",
+        "lines": [
+          15,
+          18
+        ],
+        "alsoLines": [
+          {
+            "line": 14,
+            "why": "함수가 시작할 때 먼저 확인하라는 지시를 적을 만하다."
+          }
+        ],
+        "explanation": {
+          "ko": "`Pay`는 잔액이 넉넉한지 보기 전에 `w.Balance`에서 먼저 뺀다. 모자라서 `false`를 돌려줄 때도 이미 뺀 잔액이 남아 지갑이 마이너스가 된다. 보이는 테스트는 실패했을 때 `false`가 나오는지만 본다. 빼기 전에 확인해야 한다.\n\n```go\nif w.Balance < amount {\n\treturn false\n}\nw.Balance -= amount\n```\n\n`false`를 돌려주기 전에 뺀 만큼 다시 더해도 된다."
+        },
+        "shown": {
+          "ko": "보이는 테스트는 결제가 안 됐을 때 `false`가 나오는지만 봤어요. 3000원 남은 지갑으로 5000원을 결제한 다음 잔액까지 보면 -2000원이 돼 있어요.\n\n`Pay`의 receiver에는 `*`가 있어서 첫 줄에서 원래 지갑의 잔액이 바로 줄어요. 그다음에 `false`를 돌려줘도 줄어든 잔액은 돌아오지 않아요. 먼저 확인하고 나중에 빼면 돼요.\n\n```go\nif w.Balance < amount {\n\treturn false\n}\nw.Balance -= amount\n```"
+        },
+        "gradingNote": {
+          "ko": "결제가 실패한 뒤에도 잔액이 실패하기 전과 같아야 고친 것이다. 실패할 때 잔액을 0으로 만들면 남아 있던 돈이 사라져서 틀린다. `w.Balance < 0`을 `<= 0`으로 바꾸면 잔액이 그대로 깎이고 딱 맞게 쓰는 결제까지 막혀서 틀린다. receiver를 `(w Wallet)`로 바꾸면 성공한 결제도 지갑에 남지 않아 틀린다. `w.Spent`를 고치는 것은 상관없다. 실패할 때는 지금도 `Spent`가 안 바뀐다. 실패하면 뺀 금액을 다시 더하는 것은 맞다."
+        },
+        "instruction": {
+          "ko": "결제가 실패해도 잔액이 줄어. `w.Balance < amount`인지 먼저 확인하고, 결제할 수 있을 때만 `w.Balance`에서 빼 줘."
+        },
+        "hiddenTests": [
+          "TestFailedPayChangesNothing"
+        ]
+      }
+    ]
+  }
+}

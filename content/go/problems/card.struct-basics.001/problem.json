@@ -1,0 +1,25 @@
+{
+  "id": "card.struct-basics.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "struct-basics"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "하나가 팔려서 `Stock`만 2로 줄고 나머지 필드는 그대로예요.\n\n`Println`에 `mug`를 통째로 넣으면 `{mug 12000 2}`처럼 필드의 값이 적힌 순서대로 나와요. 이름까지 보고 싶으면 `fmt.Printf(\"%+v\\n\", mug)`로 출력해요. 그러면 `{Name:mug Price:12000 Stock:2}`가 나와요.\n\n필드 이름도 함수처럼 대문자로 시작해야 다른 패키지에서 쓸 수 있어요. `Stock`을 `stock`으로 지었다면 같은 패키지 안에서만 읽고 바꿀 수 있어요."
+  },
+  "card": {
+    "intro": {
+      "ko": "상품 하나에 이름, 가격, 남은 개수가 다 필요해요. 변수를 세 개 따로 만들지 않고 `type`으로 `Product`라는 타입을 만들어서 묶었어요. 이렇게 값을 묶은 타입이 struct이고, 안에 적은 `Name`, `Price`, `Stock`은 필드라고 불러요.\n\n`Product{...}`로 상품을 하나 만들고, 점을 찍어서 필드를 읽거나 바꿔요. `--`는 `++`와 반대로 1을 줄여요."
+    },
+    "expectedOutput": "mug 2\n",
+    "choices": [
+      "mug 3",
+      "Product 2",
+      "mug 2"
+    ],
+    "answer": 2
+  }
+}

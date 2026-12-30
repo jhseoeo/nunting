@@ -98,6 +98,45 @@
           "assessment": [
             "review.slice-basics.001"
           ]
+        },
+        {
+          "id": "structs",
+          "concepts": [
+            "struct-basics"
+          ],
+          "card": "card.struct-basics.001",
+          "moreCards": [
+            "card.struct-basics.002",
+            "card.struct-basics.003",
+            "card.struct-basics.004",
+            "card.struct-basics.005"
+          ],
+          "practice": [
+            "quiz.struct-basics.001",
+            "quiz.struct-basics.002"
+          ],
+          "assessment": [
+            "review.struct-basics.001"
+          ]
+        },
+        {
+          "id": "errors",
+          "concepts": [
+            "error-basics"
+          ],
+          "card": "card.error-basics.001",
+          "moreCards": [
+            "card.error-basics.002",
+            "card.error-basics.003",
+            "card.error-basics.004"
+          ],
+          "practice": [
+            "quiz.error-basics.001",
+            "quiz.error-basics.002"
+          ],
+          "assessment": [
+            "review.error-basics.001"
+          ]
         }
       ]
     },
@@ -278,14 +317,10 @@
           "round": "maps"
         },
         {
-          "soon": {
-            "ko": "struct와 메서드"
-          }
+          "round": "structs"
         },
         {
-          "soon": {
-            "ko": "에러"
-          }
+          "round": "errors"
         },
         {
           "soon": {

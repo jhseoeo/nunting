@@ -12,7 +12,7 @@
   "prereqs": [
     "maps",
     "slice-basics",
-    "structs"
+    "struct-basics"
   ],
   "prompt": {
     "ko": "AI에게 이렇게 시켰고 보이는 테스트는 통과한다."

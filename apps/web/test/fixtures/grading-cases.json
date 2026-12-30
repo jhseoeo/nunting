@@ -4918,6 +4918,166 @@
           "expect": "wrong"
         }
       ]
+    },
+    {
+      "name": "지갑 결제 맞음",
+      "problem": "review.struct-basics.001",
+      "marks": [
+        {
+          "line": 15,
+          "reason": "잔액이 충분한지 먼저 확인하고 나서 빼 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지갑 결제 맞음, 원인만",
+      "problem": "review.struct-basics.001",
+      "marks": [
+        {
+          "line": 15,
+          "reason": "모자란지 보기도 전에 잔액부터 빼고 있어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지갑 결제 맞음, 되돌리기",
+      "problem": "review.struct-basics.001",
+      "marks": [
+        {
+          "line": 17,
+          "reason": "false를 돌려주기 전에 뺀 금액을 다시 더해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "지갑 결제 막연",
+      "problem": "review.struct-basics.001",
+      "marks": [
+        {
+          "line": 15,
+          "reason": "결제에 실패하면 잔액이 이상해져. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "지갑 결제 반쪽: 0으로",
+      "problem": "review.struct-basics.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 16,
+          "reason": "잔액이 마이너스가 되면 0으로 만들어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지갑 결제 반쪽: 0일 때도",
+      "problem": "review.struct-basics.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 16,
+          "reason": "w.Balance <= 0이면 false를 돌려줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "지갑 결제 반쪽: 복사본",
+      "problem": "review.struct-basics.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 14,
+          "reason": "Pay의 receiver를 *Wallet 말고 Wallet으로 바꿔서 원래 지갑을 못 건드리게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "서버 설정 맞음",
+      "problem": "review.error-basics.001",
+      "marks": [
+        {
+          "line": 24,
+          "reason": "PORT가 숫자가 아니면 에러를 돌려줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "서버 설정 맞음, 원인만",
+      "problem": "review.error-basics.001",
+      "marks": [
+        {
+          "line": 25,
+          "reason": "Atoi가 실패했는데 에러를 무시하고 8080을 넣고 있어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "서버 설정 옆줄 맞음, 마지막에 err",
+      "problem": "review.error-basics.001",
+      "marks": [
+        {
+          "line": 27,
+          "reason": "nil 말고 err를 돌려줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "서버 설정 막연",
+      "problem": "review.error-basics.001",
+      "marks": [
+        {
+          "line": 24,
+          "reason": "PORT를 잘못 적으면 이상하게 동작해. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "서버 설정 반쪽: 출력만",
+      "problem": "review.error-basics.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 25,
+          "reason": "8080으로 바꾸기 전에 PORT가 잘못됐다고 출력해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "서버 설정 반쪽: 0으로",
+      "problem": "review.error-basics.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 25,
+          "reason": "port에 8080 말고 0을 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "서버 설정 반쪽: 기본값 없애기",
+      "problem": "review.error-basics.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 25,
+          "reason": "PORT가 없거나 숫자가 아니면 8080을 쓰지 말고 둘 다 에러를 돌려줘",
+          "expect": "wrong"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,71 @@
+{
+  "id": "review.error-basics.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "error-basics"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "error-basics"
+  ],
+  "prompt": {
+    "ko": "서버가 켜질 때 설정을 읽는 함수예요. AI에게 이렇게 시켰고 보이는 테스트는 통과해요."
+  },
+  "review": {
+    "request": {
+      "ko": "서버 설정을 map에서 읽는 함수를 만들어 줘. `HOST`가 없거나 비어 있으면 에러를 돌려줘. `PORT`는 아예 없으면 8080으로 하고, 적혀 있는데 숫자가 아니면 에러를 돌려줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "`HOST`와 `PORT`가 둘 다 있어야 설정을 만들고, 하나라도 없으면 에러를 돌려줘요."
+        },
+        {
+          "ko": "`HOST`가 없으면 기본 주소를 넣고, `PORT`가 없으면 에러를 돌려줘요."
+        },
+        {
+          "ko": "`HOST`가 없으면 에러를 돌려주고, `PORT`가 없으면 8080을 넣어요."
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ko": "`HOST`가 없으면 첫 `if`에서 끝나고, `PORT`가 없으면 8080을 넣은 설정을 돌려줘요."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "name": {
+          "ko": "잘못 적은 PORT를 8080으로 바꿔치기"
+        },
+        "file": "main.go",
+        "lines": [
+          23,
+          26
+        ],
+        "alsoLines": [
+          {
+            "line": 27,
+            "why": "여기서 `nil` 대신 `err`를 돌려줘도 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`PORT`가 숫자가 아니면 `Atoi`가 에러를 돌려준다. 이 코드는 그 에러를 확인하고도 `port`에 8080을 넣고 계속 가서 마지막 줄에서 `nil`과 함께 설정을 돌려준다. 요청은 숫자가 아니면 에러를 돌려주라고 했다. 보이는 테스트에는 숫자가 아닌 `PORT`가 없다. 에러를 돌려줘야 한다.\n\n```go\nif err != nil {\n\treturn nil, fmt.Errorf(\"PORT: %v\", err)\n}\n```"
+        },
+        "shown": {
+          "ko": "`PORT`에 `80a`라고 잘못 적어도 에러 없이 8080으로 서버가 켜져요. 오타를 낸 사람은 왜 접속이 안 되는지 한참 찾게 돼요.\n\n`err != nil`에 걸렸는데도 거기서 `return`하지 않았어요. 그대로 맨 끝까지 내려가서 에러 자리에 `nil`을 돌려줬으니 성공한 걸로 끝나요. 무엇을 하는 함수인지 볼 때는 `if err != nil`을 건너뛰어도 되지만, 시킨 대로인지 볼 때는 그 안까지 읽어야 이런 게 보여요.\n\n```go\nif err != nil {\n\treturn nil, fmt.Errorf(\"PORT: %v\", err)\n}\n```"
+        },
+        "gradingNote": {
+          "ko": "숫자가 아닌 `PORT`에 에러를 돌려주고, `PORT`가 없을 때는 여전히 8080이어야 고친 것이다. 에러를 출력하거나 로그로 남기기만 하고 계속 가면 부른 쪽은 성공한 줄 알아서 틀린다. `port`를 8080 대신 0으로 두는 것도 에러가 안 나와서 틀린다. `PORT`가 없을 때까지 에러를 돌려주면 기본값을 쓰라는 요청을 깨서 틀린다. 받은 `err`를 그대로 돌려줘도 맞고 새 에러를 만들어 돌려줘도 맞다. 마지막 `return`에서 `nil` 대신 `err`를 돌려줘도 맞다."
+        },
+        "instruction": {
+          "ko": "`PORT`가 숫자가 아니면 8080을 넣지 말고 에러를 돌려줘. 지금은 잘못 적어도 8080으로 켜져."
+        },
+        "hiddenTests": [
+          "TestBadPortIsAnError"
+        ]
+      }
+    ]
+  }
+}

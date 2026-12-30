@@ -36,6 +36,18 @@
     }
   },
   {
+    "id": "struct-basics",
+    "name": {
+      "ko": "struct와 메서드"
+    }
+  },
+  {
+    "id": "error-basics",
+    "name": {
+      "ko": "에러"
+    }
+  },
+  {
     "id": "goroutines",
     "name": {
       "ko": "고루틴과 채널"

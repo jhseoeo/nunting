@@ -1,0 +1,25 @@
+{
+  "id": "card.struct-basics.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "struct-basics"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`Read`를 안 적은 두 권은 `false`라서 안 읽은 책으로 나와요. `Ulysses`는 점수도 안 적어서 0이에요. 0점을 준 책도 0으로 나올 테니까, 점수를 안 매긴 책인지는 이 출력만 봐서는 몰라요.\n\n`{\"Dune\", 4.5, true}`처럼 필드 이름을 빼고 값만 적은 코드도 있어요. 그러면 `type`에 적힌 순서대로 들어가요.\n\nmap 레슨에서 본 `map[string]struct{}`의 `struct{}`는 필드가 하나도 없는 struct예요. 값에는 담을 게 없고 키가 있는지만 볼 때 써요."
+  },
+  "card": {
+    "intro": {
+      "ko": "책 세 권을 slice에 담았어요. `[]Book`에 이미 타입을 적어서 안쪽 중괄호 앞에는 `Book`을 또 안 써도 돼요.\n\n책마다 적은 필드가 달라요. 안 적은 필드에는 zero value가 들어가요."
+    },
+    "expectedOutput": "Emma 3.8\nUlysses 0\n",
+    "choices": [
+      "Emma 3.8\nUlysses 0",
+      "Emma 3.8",
+      "Dune 4.5"
+    ],
+    "answer": 0
+  }
+}

@@ -45,7 +45,7 @@
     "expectedOutput": "Intro (1:35)\nNight Drive (4:05)\n",
     "answer": 3,
     "explanation": {
-      "ko": "`splitSeconds`가 길이를 분과 초로 나누고 `trackLabel`이 제목 뒤에 붙여요. 245초는 4분 5초라서 `%02d`가 5 앞에 0을 붙였어요.\n\n`main`에는 `splitSeconds`가 안 보여요. `trackLabel`이 안에서 호출해요. 함수가 많은 파일은 `main`부터 읽다가 궁금한 이름이 나오면 그 함수로 가면 돼요. 이름과 다르게 동작하는 함수도 있으니까, AI가 시킨 대로 짰는지 볼 때는 안까지 읽어야 해요."
+      "ko": "245초는 4분 5초라서 `%02d`가 5 앞에 0을 붙였어요.\n\n`main`에는 `splitSeconds`가 안 보여요. `trackLabel`이 안에서 호출해요. 함수가 많은 파일은 `main`부터 읽다가 궁금한 이름이 나오면 그 함수로 가면 돼요. 이름과 다르게 동작하는 함수도 있으니까, AI가 시킨 대로 짰는지 볼 때는 안까지 읽어야 해요."
     }
   }
 }

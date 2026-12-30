@@ -41,8 +41,8 @@ test('figures of calls, loops, divisions and variables show what the program doe
     else if (f?.kind === 'divide') expect(f.rows.map((r) => r.kept).join('\n'), id).toBe(out)
     else if (f?.kind === 'vars') for (const v of f.vars) expect(v.auto === 'type' ? code.includes(`${v.name} := ${v.value}`) : code.includes(`var ${v.name} ${v.type}${v.auto === 'value' ? '\n' : ` = ${v.value}`}`), `${id} ${v.name}`).toBe(true)
     else if (f?.kind === 'io') {
-      const [, params] = new RegExp(`func ${f.name}\\(([^)]*)\\)`).exec(code) ?? []
-      expect(params?.split(', ').map((p) => p.split(' ')[0]), id).toEqual(f.ins.map((v) => v.name))
+      const [, receiver, params] = new RegExp(`func (?:\\(([^)]*)\\) )?${f.name}\\(([^)]*)\\)`).exec(code) ?? [] // 메서드면 receiver도 받는 값이다
+      expect([receiver, ...(params?.split(', ') ?? [])].filter(Boolean).map((p) => p!.split(' ')[0]), id).toEqual(f.ins.map((v) => v.name))
       if (f.outs.length > 1) expect(code, id).toMatch(new RegExp(`func ${f.name}\\([^)]*\\) \\((\\w+, ){${f.outs.length - 1}}\\w+\\)`))
     }
     else if (f?.kind === 'cut') {

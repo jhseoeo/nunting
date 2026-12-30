@@ -34,7 +34,7 @@ content/go/
 | 단추 | 버튼 |
 
 - Go의 새 레슨은 해요체로 쓴다. 옆 사람에게 말하듯이, 화면마다 제일 중요한 것부터 말한다. 레슨 글, 출력 예측의 해설, 리뷰의 여는 말과 코드 설명, 한 줄 요약의 보기, `shown`, 그림의 `alt`, 도감의 `summary`가 모두 그렇다.
-  - 지금은 `hello-world`, `variables`, `functions`, `if-for`, `slices`, `maps`, `slice-window` 레슨, 그리고 `int-division` 리뷰만 해요체다. 나머지 Go 레슨과 다른 언어의 레슨은 아직 예전 평서체(`~다`) 그대로다. 한 레슨 안에서 섞지 않는다.
+  - 지금은 `hello-world`, `variables`, `functions`, `if-for`, `slices`, `maps`, `structs`, `errors`, `slice-window` 레슨, 그리고 `int-division` 리뷰만 해요체다. 나머지 Go 레슨과 다른 언어의 레슨은 아직 예전 평서체(`~다`) 그대로다. 한 레슨 안에서 섞지 않는다.
   - AI에게 하는 말(`request`, `instruction`)은 사람이 AI에게 치는 말투로 둔다. 채점기만 읽는 글(`shown`이 있는 issue의 `explanation`, `gradingNote`)은 말투 때문에 고치지 않는다.
   - 코드를 줄마다 읽어 주지 않는다. 줄 번호는 그 줄을 찾아봐야 할 때만 쓴다. 뜻풀이는 그 말이 필요한 자리에서 지나가듯 하고, 에러는 고쳐서 실행해 보게 한다. 교훈이나 요약으로 끝맺지 않는다.
   - 실행, 호출, 출력, 선언, 에러처럼 개발자가 쓰는 말로 적는다. "돈다, 부른다, 찍는다"로 바꿔 쓰지 않는다.
