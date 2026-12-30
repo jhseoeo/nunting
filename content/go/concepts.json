@@ -12,6 +12,18 @@
     }
   },
   {
+    "id": "functions",
+    "name": {
+      "ko": "함수"
+    }
+  },
+  {
+    "id": "control-flow",
+    "name": {
+      "ko": "if와 for"
+    }
+  },
+  {
     "id": "maps",
     "name": {
       "ko": "map"
@@ -20,25 +32,25 @@
   {
     "id": "goroutines",
     "name": {
-      "ko": "고루틴"
+      "ko": "고루틴과 채널"
     }
   },
   {
     "id": "errors",
     "name": {
-      "ko": "에러 감싸기"
+      "ko": "에러의 원인"
     }
   },
   {
     "id": "slices",
     "name": {
-      "ko": "slice"
+      "ko": "배열을 같이 쓰는 slice"
     }
   },
   {
     "id": "structs",
     "name": {
-      "ko": "struct와 포인터"
+      "ko": "복사되는 struct"
     }
   },
   {

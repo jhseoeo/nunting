@@ -7,7 +7,7 @@ const steps = Object.values(content.problems).flatMap((p) =>
   p.type === 'card'
     ? [{ id: p.id, code: p.files.example![0]!.content, texts: [p.card.intro?.ko ?? '', p.prompt.ko], figure: p.figure, out: p.card.expectedOutput.trimEnd() }]
     : p.type === 'quiz'
-      ? [{ id: p.id, code: p.files.code![0]!.content, texts: [p.prompt.ko, p.quiz.explanation.ko], figure: p.figure, out: p.quiz.choices[p.quiz.answer]! }]
+      ? [{ id: p.id, code: p.files.code![0]!.content, texts: [p.prompt.ko, p.quiz.explanation.ko], figure: p.figure, out: 'does' in p.quiz ? p.quiz.expectedOutput.trimEnd() : p.quiz.choices[p.quiz.answer]! }]
       : [],
 )
 
@@ -30,7 +30,7 @@ test('links to other places are not lines', () => {
 })
 
 // 그림의 값은 검증기가 보지 않는다. 답(검증기가 실행 결과와 맞춘 것)과 같은지 여기서 본다.
-test('figures of calls, divisions and variables show what the program does', () => {
+test('figures of calls, loops, divisions and variables show what the program does', () => {
   const kinds = new Set<string>()
   for (const { id, code, figure: f, out } of steps) {
     if (f?.kind === 'calls') {
@@ -40,8 +40,14 @@ test('figures of calls, divisions and variables show what the program does', () 
     }
     else if (f?.kind === 'divide') expect(f.rows.map((r) => r.kept).join('\n'), id).toBe(out)
     else if (f?.kind === 'vars') for (const v of f.vars) expect(v.auto === 'type' ? code.includes(`${v.name} := ${v.value}`) : code.includes(`var ${v.name} ${v.type}${v.auto === 'value' ? '\n' : ` = ${v.value}`}`), `${id} ${v.name}`).toBe(true)
+    else if (f?.kind === 'io') {
+      const [, params] = new RegExp(`func ${f.name}\\(([^)]*)\\)`).exec(code) ?? []
+      expect(params?.split(', ').map((p) => p.split(' ')[0]), id).toEqual(f.ins.map((v) => v.name))
+      if (f.outs.length > 1) expect(code, id).toMatch(new RegExp(`func ${f.name}\\([^)]*\\) \\((\\w+, ){${f.outs.length - 1}}\\w+\\)`))
+    }
+    else if (f?.kind === 'loop') for (const head of f.heads) expect(code, `${id} ${head}`).toContain(head)
     else continue
     kinds.add(f.kind)
   }
-  expect([...kinds].sort()).toEqual(['calls', 'divide', 'vars'])
+  expect([...kinds].sort()).toEqual(['calls', 'divide', 'io', 'loop', 'vars'])
 })

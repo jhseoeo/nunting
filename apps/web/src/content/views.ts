@@ -12,7 +12,7 @@ import { pickText } from './text.ts'
 
 export type ProblemView =
   | { id: string; type: 'card'; intro?: string; prompt: string; example: CodeFileView[]; expectedOutput: string; predict?: { choices: string[]; answer: number }; tries?: Try[]; figure?: FigureView; values?: CodeValue[] }
-  | { id: string; type: 'quiz'; prompt: string; code: CodeFileView[]; choices: string[]; answer: number; explanation: string; figure?: FigureView; values?: CodeValue[] }
+  | { id: string; type: 'quiz'; prompt: string; code: CodeFileView[]; does?: true; choices: string[]; output: string; answer: number; explanation: string; figure?: FigureView; values?: CodeValue[] }
   | {
       id: string
       type: 'write'
@@ -100,7 +100,9 @@ export async function toProblemView(p: BundledProblem, locale: Locale): Promise<
         ...figure,
         ...codeValues(p, p.files.code),
         code: withHints(p, await highlightFiles(p.files.code), locale),
-        choices: p.quiz.choices,
+        ...('does' in p.quiz
+          ? { does: true as const, choices: p.quiz.does.map((c) => pickText(c, locale)), output: p.quiz.expectedOutput }
+          : { choices: p.quiz.choices, output: p.quiz.choices[p.quiz.answer]! }),
         answer: p.quiz.answer,
         explanation: pickText(p.quiz.explanation, locale),
       }

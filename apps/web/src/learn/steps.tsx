@@ -36,6 +36,7 @@ export function problemSteps(
       return {
         id: v.id,
         type: v.type,
+        ...(v.type === 'quiz' && v.does && { does: true as const }),
         label: problemLabel(p, locale),
         // 리뷰와 조건 쓰기의 이름은 답을 연 뒤에만 보낸다. 그 전에는 페이지 데이터에도 없다.
         names: names ?? (v.type === 'quiz' || v.type === 'write' ? concepts : []),

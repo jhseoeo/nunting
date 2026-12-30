@@ -126,12 +126,17 @@ type Try struct {
 	With string `json:"with,omitempty"`
 }
 
-// QuizSpec: running code/main.go must print Choices[Answer], compared after
-// trimming the output's final newline(s).
+// QuizSpec asks one of two things about code/main.go. With Choices, what it
+// prints: running it must print Choices[Answer], compared after trimming the
+// output's final newline(s). With Does, what the code is for: running it must
+// print ExpectedOutput exactly, final newline included, and only a person can
+// tell whether Does[Answer] is the right choice.
 type QuizSpec struct {
-	Choices     []string `json:"choices"` // 2..6, all different, non-empty, no final newline
-	Answer      int      `json:"answer"`
-	Explanation Text     `json:"explanation"`
+	Choices        []string `json:"choices,omitempty"` // 2..6, all different, non-empty, no final newline
+	Does           []Text   `json:"does,omitempty"`    // 3..4, all different
+	ExpectedOutput string   `json:"expectedOutput,omitempty"`
+	Answer         int      `json:"answer"`
+	Explanation    Text     `json:"explanation"`
 }
 
 // WriteSpec: starter/ (what the learner gets), solution/, tests/ (hidden tests),

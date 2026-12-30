@@ -1,0 +1,51 @@
+{
+  "id": "quiz.functions.003",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "functions"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "음악 앱의 곡 목록에 쓸 만한 코드예요. `%02d`는 정수를 두 자리로 맞춰 줘요. 한 자리 수면 앞에 0을 붙여요."
+  },
+  "figure": {
+    "kind": "io",
+    "name": "splitSeconds",
+    "ins": [
+      {
+        "name": "total",
+        "value": "245"
+      }
+    ],
+    "outs": [
+      "4",
+      "5"
+    ],
+    "alt": {
+      "ko": "splitSeconds를 호출한 그림이에요. 245가 total로 들어가고 4와 5가 나와요."
+    }
+  },
+  "quiz": {
+    "does": [
+      {
+        "ko": "곡 제목 뒤에 길이를 초 단위 그대로 붙여요."
+      },
+      {
+        "ko": "곡 제목 뒤에 길이를 몇 분인지만 붙이고 남는 초는 버려요."
+      },
+      {
+        "ko": "두 곡의 길이를 더해서 분과 초로 출력해요."
+      },
+      {
+        "ko": "곡 제목 뒤에 길이를 분과 초로 붙여요."
+      }
+    ],
+    "expectedOutput": "Intro (1:35)\nNight Drive (4:05)\n",
+    "answer": 3,
+    "explanation": {
+      "ko": "`splitSeconds`가 길이를 분과 초로 나누고 `trackLabel`이 제목 뒤에 붙여요. 245초는 4분 5초라서 `%02d`가 5 앞에 0을 붙였어요.\n\n`main`에는 `splitSeconds`가 안 보여요. `trackLabel`이 안에서 호출해요. 함수가 많은 파일은 `main`부터 읽다가 궁금한 이름이 나오면 그 함수로 가면 돼요. 이름과 다르게 동작하는 함수도 있으니까, AI가 시킨 대로 짰는지 볼 때는 안까지 읽어야 해요."
+    }
+  }
+}

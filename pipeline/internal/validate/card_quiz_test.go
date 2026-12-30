@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -242,4 +243,49 @@ func TestCardTries(t *testing.T) {
 	both := try(content.Try{Do: "run"})
 	both.Card.Choices, both.Card.Answer = []string{"hello", "bye"}, new(int)
 	expectCodes(t, both, "E_SCHEMA")
+}
+
+// A quiz with Does asks what the code is for; the output is checked, not asked.
+func TestQuizDoes(t *testing.T) {
+	quiz := func(change func(*content.QuizSpec)) *content.Problem {
+		p := fixture(t, "quiz.loops.001")
+		p.Quiz = &content.QuizSpec{Does: []content.Text{{Ko: "a"}, {Ko: "b"}, {Ko: "c"}}, Answer: 2, ExpectedOutput: "hello\n"}
+		change(p.Quiz)
+		return p
+	}
+	expectCodes(t, quiz(func(*content.QuizSpec) {}))
+	expectCodes(t, quiz(func(q *content.QuizSpec) { q.ExpectedOutput = "hello" }), "E_OUTPUT_MISMATCH")
+	for name, change := range map[string]func(*content.QuizSpec){
+		"two choices":     func(q *content.QuizSpec) { q.Does, q.Answer = q.Does[:2], 0 },
+		"same choice":     func(q *content.QuizSpec) { q.Does[1] = q.Does[0] },
+		"answer":          func(q *content.QuizSpec) { q.Answer = 3 },
+		"both kinds":      func(q *content.QuizSpec) { q.Choices = []string{"hello", "bye"} },
+		"only the output": func(q *content.QuizSpec) { q.Does, q.Choices = nil, []string{"hello", "bye"} },
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := ValidateProblem(context.Background(), testEnv, quiz(change))
+			if len(r.Findings) == 0 || r.Findings[0].Code != "E_SCHEMA" {
+				t.Fatalf("findings: %+v", r.Findings)
+			}
+		})
+	}
+}
+
+// Code with a disallowed import must not run: running it would leave a file.
+func TestQuizDoesRejectedCodeNeverRuns(t *testing.T) {
+	p := fixture(t, "quiz.loops.001")
+	p.Dir = t.TempDir()
+	ran := filepath.Join(t.TempDir(), "ran")
+	src := "package main\n\nimport \"os\"\n\nfunc main() {\n\tos.WriteFile(" + strconv.Quote(ran) + ", nil, 0o600)\n}\n"
+	if err := os.MkdirAll(filepath.Join(p.Dir, "code"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(p.Dir, "code", "main.go"), []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	p.Quiz = &content.QuizSpec{Does: []content.Text{{Ko: "a"}, {Ko: "b"}, {Ko: "c"}}, ExpectedOutput: "x"}
+	expectCodes(t, p, "E_IMPORT")
+	if _, err := os.Stat(ran); err == nil {
+		t.Error("the rejected program ran")
+	}
 }

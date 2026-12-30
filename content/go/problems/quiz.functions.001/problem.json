@@ -1,0 +1,43 @@
+{
+  "id": "quiz.functions.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "functions"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "물건을 여러 개 사고 할인을 받을 때 얼마를 내는지 구해요. 이번에는 출력 말고 코드가 하는 일을 고르면 돼요. `main`에서 `amount`가 어떻게 바뀌는지 따라가 보세요."
+  },
+  "values": [
+    {
+      "line": 15,
+      "expr": "amount",
+      "value": "36000"
+    },
+    {
+      "line": 16,
+      "expr": "amount",
+      "value": "32400"
+    }
+  ],
+  "quiz": {
+    "does": [
+      {
+        "ko": "물건 세 개의 값에 배송비를 더하고 전체에서 10%를 깎아요."
+      },
+      {
+        "ko": "물건 세 개의 값에서 10%를 깎고 배송비를 더해요."
+      },
+      {
+        "ko": "물건 하나의 값에서 10%를 깎고 배송비를 더해요."
+      }
+    ],
+    "expectedOutput": "35400 won\n",
+    "answer": 1,
+    "explanation": {
+      "ko": "물건값 36000원에서 10%를 깎으면 32400원이고, 배송비는 그다음에 더했어요. 배송비까지 합쳐서 깎으면 35100원이에요. AI에게 그렇게 시켰는데 이 코드가 왔다면 잘못 짠 거예요.\n\n`applyDiscount`의 `amount`와 `main`의 `amount`는 이름만 같고 서로 다른 변수예요. 함수 안에서 `amount`를 바꿔도 `main`의 `amount`는 그대로예요. 그래서 깎은 금액을 돌려받아서 `amount`에 다시 넣었어요.\n\n`amount*percent/100`은 왼쪽부터 계산해요. `percent/100`을 앞에 두면 `10/100`이 소수점 아래를 버리고 0이 돼서 한 푼도 안 깎여요."
+    }
+  }
+}

@@ -2,6 +2,7 @@
   "id": "review.int-division.001",
   "type": "review",
   "status": "candidate",
+  "revision": 2,
   "concepts": [
     "variables"
   ],
@@ -21,18 +22,18 @@
     "summary": {
       "choices": [
         {
-          "ko": "`total`을 `count`로 나눠서 `average`에 넣고 출력해요."
+          "ko": "한 사람당 점수가 평균 얼마인지 구해서 출력해요."
         },
         {
-          "ko": "`total`과 `count`를 더해서 `average`에 넣고 출력해요."
+          "ko": "모든 사람의 점수를 더한 합계를 구해서 출력해요."
         },
         {
-          "ko": "`average`를 출력한 다음 `total`을 `count`로 나눠요."
+          "ko": "평균보다 점수가 높은 사람이 몇 명인지 세서 출력해요."
         }
       ],
       "answer": 0,
       "explanation": {
-        "ko": "10번 줄에서 나누고 11번 줄에서 출력해요."
+        "ko": "점수 합계 `total`을 사람 수 `count`로 나눈 값이 `average`예요."
       }
     },
     "issues": [

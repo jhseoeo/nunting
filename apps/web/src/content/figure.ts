@@ -11,6 +11,8 @@ export type FigureView =
   | (Omit<Extract<Figure, { kind: 'vars' }>, 'alt'> & { alt: string })
   | (Omit<Extract<Figure, { kind: 'calls' }>, 'alt'> & { alt: string })
   | (Omit<Extract<Figure, { kind: 'divide' }>, 'alt'> & { alt: string })
+  | (Omit<Extract<Figure, { kind: 'io' }>, 'alt'> & { alt: string })
+  | (Omit<Extract<Figure, { kind: 'loop' }>, 'alt'> & { alt: string })
 
 export function figureView(f: Figure, locale: Locale): FigureView {
   const alt = pickText(f.alt, locale)

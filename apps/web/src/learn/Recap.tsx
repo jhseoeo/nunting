@@ -26,7 +26,7 @@ export function Recap({ rows, onOpen, focusRef, focusId }: { rows: RecapRow[]; o
                   <InlineMarkdown source={step.label} />
                 </span>
                 <span data-recap-topic className="flex flex-wrap gap-x-3 text-[15px] text-soft">
-                  <span>{t(`stepType.${step.type}`)}</span>
+                  <span>{t(step.does ? 'stepType.does' : `stepType.${step.type}`)}</span>
                   {opened && names.length > 0 && <span>{names.join(', ')}</span>}
                 </span>
               </span>

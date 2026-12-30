@@ -133,6 +133,7 @@
     "stepType": {
       "card": "설명",
       "quiz": "출력 예측",
+      "does": "코드 읽기",
       "write": "코드 쓰기",
       "review": "코드 리뷰",
       "brief": "조건 쓰기"
@@ -167,6 +168,7 @@
   },
   "quiz": {
     "question": "실행하면 무엇이 출력될까요?",
+    "doesQuestion": "이 코드는 무엇을 하나요?",
     "correct": "맞음",
     "wrong": "틀림",
     "answerTag": "정답",
@@ -373,7 +375,7 @@
   },
   "dex": {
     "title": "도감",
-    "intro": "AI가 짠 {language} 코드를 읽을 때 보는 밑구조와 관례예요. 알고 읽으면 테스트가 통과한 코드에서도 요청과 어긋난 줄이 보여요. 리뷰에서 줄과 지시를 둘 다 맞히거나 조건 쓰기에서 조건을 맞게 적으면 카드가 열려요. 하루 간격을 두고 다른 문제에서 {needed}번 잡으면 익힌 것으로 쳐요.",
+    "intro": "AI가 짠 {language} 코드에서 테스트가 통과해도 놓치기 쉬운 언어의 특성과 관례예요. 리뷰에서 줄과 지시를 둘 다 맞히거나 조건 쓰기에서 조건을 맞게 적으면 카드가 열려요. 하루 간격을 두고 다른 문제에서 {needed}번 잡으면 익힌 것으로 쳐요.",
     "summary": "{total}개 중 {caught}개 잡음, {mastered}개 익힘",
     "mastered": "익힘",
     "progressLabel": "{needed}번 중 {count}번 잡음",
@@ -381,6 +383,7 @@
     "idiom": "{language} 관례"
   },
   "figure": {
+    "stop": "끝",
     "missing": "키 없음",
     "name": "이름",
     "value": "값",

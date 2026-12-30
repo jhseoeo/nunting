@@ -1,0 +1,43 @@
+{
+  "id": "card.functions.001",
+  "type": "card",
+  "status": "approved",
+  "concepts": [
+    "functions"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`double`은 받은 값의 두 배를 돌려줘요.",
+    "en": "`double` returns twice the value it is given."
+  },
+  "figure": {
+    "kind": "io",
+    "name": "double",
+    "ins": [
+      {
+        "name": "n",
+        "value": "4"
+      }
+    ],
+    "outs": [
+      "8"
+    ],
+    "alt": {
+      "ko": "4가 n으로 들어가고 8이 나와요.",
+      "en": "4 goes in as n and 8 comes out."
+    }
+  },
+  "card": {
+    "intro": {
+      "ko": "함수는 값을 받아서 값을 돌려줄 수 있어요.",
+      "en": "A function can take a value and return one."
+    },
+    "expectedOutput": "8\n",
+    "choices": [
+      "4",
+      "8"
+    ],
+    "answer": 1
+  }
+}

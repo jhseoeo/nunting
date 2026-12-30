@@ -10,7 +10,9 @@
     "zero-value"
   ],
   "prereqs": [
-    "maps"
+    "maps",
+    "slices",
+    "structs"
   ],
   "prompt": {
     "ko": "AI에게 이렇게 시켰고 보이는 테스트는 통과한다."

@@ -10,7 +10,7 @@ import { CardRecall } from './CardRecall'
 import type { LessonCard } from './lessonCard'
 import { Predict } from './Predict'
 
-// 출력 예측 퀴즈. 한 번 고르면 잠그고 정답·해설을 보여 준다. card: 틀렸을 때 답 밑에 둘 설명 카드.
+// 출력이나 무엇을 하는 코드인지 고르는 퀴즈. 한 번 고르면 잠그고 정답·해설을 보여 준다. card: 틀렸을 때 답 밑에 둘 설명 카드.
 // saved: 새로고침하기 전에 고른 답.
 export function QuizStep({ view, card, saved }: { view: Extract<ProblemView, { type: 'quiz' }>; card?: LessonCard; saved?: SavedQuiz }) {
   const language = useLanguage()
@@ -24,7 +24,7 @@ export function QuizStep({ view, card, saved }: { view: Extract<ProblemView, { t
     )
   }
   return (
-    <Predict code={view.code} intro={view.prompt} choices={view.choices} answer={view.answer} explanation={view.explanation} figure={view.figure} values={view.values} picked={picked} onPick={pick}>
+    <Predict code={view.code} intro={view.prompt} does={view.does} choices={view.choices} answer={view.answer} output={view.output} explanation={view.explanation} figure={view.figure} values={view.values} picked={picked} onPick={pick}>
       {picked !== null && picked !== view.answer && card && <CardRecall cards={[card]} />}
     </Predict>
   )

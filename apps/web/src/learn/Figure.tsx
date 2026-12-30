@@ -31,6 +31,10 @@ function draw(f: FigureView) {
       return <CallsFigure f={f} />
     case 'divide':
       return <DivideFigure f={f} />
+    case 'io':
+      return <IoFigure f={f} />
+    case 'loop':
+      return <LoopFigure f={f} />
   }
 }
 
@@ -309,6 +313,73 @@ function DivideFigure({ f }: { f: Extract<FigureView, { kind: 'divide' }> }) {
           </g>
         )
       })}
+    </Svg>
+  )
+}
+
+// 함수를 한 번 호출한 그림. 왼쪽에서 넣은 값이 그 자리의 매개변수로 들어가고, 돌려준 값이 오른쪽으로 나온다.
+function IoFigure({ f }: { f: Extract<FigureView, { kind: 'io' }> }) {
+  const top = 26
+  const rows = Math.max(f.ins.length, f.outs.length)
+  const h = rows * ROW
+  const inW = widest(...f.ins.map((v) => v.value))
+  const boxX = inW + 38
+  const boxW = Math.max(widest(f.name) + 32, widest(...f.ins.map((v) => v.name)) + 52)
+  const outX = boxX + boxW + 38
+  const outW = widest(...f.outs) + 20
+  const at = (i: number, n: number) => top + ((i + 0.5) * h) / n // 개수가 달라도 상자 높이에 고르게 놓는다
+  return (
+    <Svg w={outX + outW + 1} h={top + h + 2} alt={f.alt}>
+      <T x={boxX + 1} y={12}>{f.name}</T>
+      <rect x={boxX + 0.5} y={top + 0.5} width={boxW} height={h} rx={4} className="fig-box" />
+      {f.ins.map((v, i) => (
+        <g key={v.name}>
+          <T x={inW} y={at(i, f.ins.length)} at="end">{v.value}</T>
+          <Arrow x1={inW + 7} x2={boxX - 3} y={at(i, f.ins.length)} />
+          <T x={boxX + 12} y={at(i, f.ins.length)} tone="dim">{v.name}</T>
+        </g>
+      ))}
+      {f.outs.map((v, i) => (
+        <g key={i}>
+          <Arrow x1={boxX + boxW + 7} x2={outX - 4} y={at(i, f.outs.length)} />
+          <rect x={outX} y={at(i, f.outs.length) - 12} width={outW} height={24} rx={3} className="fig-focus" />
+          <T x={outX + outW / 2} y={at(i, f.outs.length)} at="middle">{v}</T>
+        </g>
+      ))}
+    </Svg>
+  )
+}
+
+// 반복마다 한 줄. 왼쪽 번호가 몇 번째 반복인지이고, 끝 줄(stop)은 조건이 안 맞아서 중괄호 안으로 안 들어간 때다.
+function LoopFigure({ f }: { f: Extract<FigureView, { kind: 'loop' }> }) {
+  const t = useTranslations('figure')
+  const top = 26
+  const left = 30
+  const colW = f.heads.map((head, i) => widest(head, ...f.rows.map((r) => r[i]!), f.stop?.[i] ?? '') + 28)
+  const colX = colW.map((_, i) => left + colW.slice(0, i).reduce((a, b) => a + b, 0))
+  const right = colX.at(-1)! + colW.at(-1)!
+  const cells = (r: string[], y: number) => r.map((v, i) => <T key={i} x={colX[i]! + colW[i]! / 2} y={y} at="middle">{v}</T>)
+  const end = top + f.rows.length * ROW
+  return (
+    <Svg w={right + 1} h={end + (f.stop ? ROW + 12 : 2)} alt={f.alt}>
+      {f.heads.map((head, i) => (
+        <T key={i} x={colX[i]! + colW[i]! / 2} y={12} at="middle" tone="dim">{head}</T>
+      ))}
+      <rect x={left + 0.5} y={top + 0.5} width={right - left - 1} height={f.rows.length * ROW} rx={4} className="fig-box" />
+      {f.rows.map((r, i) => (
+        <g key={i}>
+          {i > 0 && <line x1={left} y1={top + i * ROW + 0.5} x2={right} y2={top + i * ROW + 0.5} className="fig-rule" />}
+          <T x={left - 16} y={top + (i + 0.5) * ROW} at="middle" tone="blue">{i + 1}</T>
+          {cells(r, top + (i + 0.5) * ROW)}
+        </g>
+      ))}
+      {f.stop && (
+        <>
+          <rect x={left + 0.5} y={end + 8.5} width={right - left - 1} height={ROW} rx={4} className="fig-gone" />
+          <Note x={left - 16} y={end + 8 + ROW / 2} at="middle">{t('stop')}</Note>
+          {cells(f.stop, end + 8 + ROW / 2)}
+        </>
+      )}
     </Svg>
   )
 }

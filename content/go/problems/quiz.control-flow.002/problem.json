@@ -1,0 +1,64 @@
+{
+  "id": "quiz.control-flow.002",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "control-flow"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "서버에 접속하는 흉내를 내는 코드예요. `//` 뒤는 주석이라 실행되지 않아요. 함수 바로 위에는 보통 그 함수가 하는 일을 적어 두고, 여기에는 네 번째 시도에 성공한다고 적혀 있어요.\n\n`for` 뒤에 아무것도 안 쓰면 끝없이 반복해요. 안에서 `break`를 만나야 끝나요. `*=`는 왼쪽 변수에 오른쪽 값을 곱해요."
+  },
+  "figure": {
+    "kind": "loop",
+    "heads": [
+      "attempt",
+      "connect(attempt)",
+      "wait"
+    ],
+    "rows": [
+      [
+        "1",
+        "false",
+        "1"
+      ],
+      [
+        "2",
+        "false",
+        "2"
+      ],
+      [
+        "3",
+        "false",
+        "4"
+      ]
+    ],
+    "stop": [
+      "4",
+      "true",
+      ""
+    ],
+    "alt": {
+      "ko": "반복마다 값이 어떻게 바뀌는지 적은 표예요. attempt가 1, 2, 3일 때는 connect가 false이고 wait는 1, 2, 4예요. attempt가 4일 때 connect가 true라서 끝나요."
+    }
+  },
+  "quiz": {
+    "does": [
+      {
+        "ko": "접속될 때까지 시도하고, 실패할 때마다 기다리는 시간을 두 배로 늘려요."
+      },
+      {
+        "ko": "접속될 때까지 시도하고, 실패할 때마다 기다리는 시간을 1초씩 늘려요."
+      },
+      {
+        "ko": "정해진 횟수만 시도하고, 그래도 접속이 안 되면 포기해요."
+      }
+    ],
+    "expectedOutput": "attempt 1\nwait 1\nattempt 2\nwait 2\nattempt 3\nwait 4\nattempt 4\nconnected\n",
+    "answer": 0,
+    "explanation": {
+      "ko": "세 번 실패하는 동안 `wait`는 1, 2, 4로 늘어요. 네 번째에는 `connect`가 `true`를 돌려줘서 `break`로 나와요. 시도해 본 다음에야 끝낼지 알 수 있어서 `for` 뒤에 조건을 쓰지 않고 중간에 `break`를 넣었어요.\n\n서버에 다시 접속하는 코드를 AI에게 시키면 이렇게 간격을 두 배씩 늘리는 코드가 자주 나와요. 여기서는 출력만 했지만 실제 코드라면 `wait`초를 기다렸다가 다시 시도해요."
+    }
+  }
+}

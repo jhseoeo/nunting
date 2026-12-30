@@ -34,7 +34,7 @@ content/go/
 | 단추 | 버튼 |
 
 - Go의 새 레슨은 해요체로 쓴다. 옆 사람에게 말하듯이, 화면마다 제일 중요한 것부터 말한다. 레슨 글, 출력 예측의 해설, 리뷰의 여는 말과 코드 설명, 한 줄 요약의 보기, `shown`, 그림의 `alt`, 도감의 `summary`가 모두 그렇다.
-  - 지금은 `hello-world`와 `variables` 레슨, 그리고 `int-division` 리뷰만 해요체다. 나머지 Go 레슨과 다른 언어의 레슨은 아직 예전 평서체(`~다`) 그대로다. 한 레슨 안에서 섞지 않는다.
+  - 지금은 `hello-world`, `variables`, `functions`, `if-for` 레슨, 그리고 `int-division` 리뷰만 해요체다. 나머지 Go 레슨과 다른 언어의 레슨은 아직 예전 평서체(`~다`) 그대로다. 한 레슨 안에서 섞지 않는다.
   - AI에게 하는 말(`request`, `instruction`)은 사람이 AI에게 치는 말투로 둔다. 채점기만 읽는 글(`shown`이 있는 issue의 `explanation`, `gradingNote`)은 말투 때문에 고치지 않는다.
   - 코드를 줄마다 읽어 주지 않는다. 줄 번호는 그 줄을 찾아봐야 할 때만 쓴다. 뜻풀이는 그 말이 필요한 자리에서 지나가듯 하고, 에러는 고쳐서 실행해 보게 한다. 교훈이나 요약으로 끝맺지 않는다.
   - 실행, 호출, 출력, 선언, 에러처럼 개발자가 쓰는 말로 적는다. "돈다, 부른다, 찍는다"로 바꿔 쓰지 않는다.
@@ -134,7 +134,7 @@ content/go/
   - 검증기가 그 줄 앞뒤에 값을 찍는 문장을 넣어 실제로 돌려 본다. 다르면 `E_OUTPUT_MISMATCH`다. 한 번만 도는 줄에만 쓴다.
   - 그림(`figure`)이 이미 보여 주는 값이나 출력에 그대로 나오는 값은 적지 않는다.
 - `figure`: 답을 고른 뒤에 나오는 그림의 값과 이름(`card`, `quiz`). 리뷰는 issue에 둔다. 색과 자리는 앱(`learn/Figure.tsx`)에만 있다.
-  - `kind`: `map`(map 하나에서 키를 읽는다) | `cases`(같은 식을 서로 다른 map에서 읽는다) | `slice`(배열 하나를 slice 둘이 본다) | `vars`(선언한 변수의 이름, 값, 타입. `auto`는 코드에 안 적어서 Go가 채운 칸) | `calls`(함수 하나의 `at`번째 줄이 다른 함수를 부른다. 줄마다 도는 순서를 앱이 매긴다) | `divide`(나눗셈마다 남은 것과 버린 것). 항목은 `apps/web/src/content/schema.ts`의 `FigureSchema`.
+  - `kind`: `map`(map 하나에서 키를 읽는다) | `cases`(같은 식을 서로 다른 map에서 읽는다) | `slice`(배열 하나를 slice 둘이 본다) | `vars`(선언한 변수의 이름, 값, 타입. `auto`는 코드에 안 적어서 Go가 채운 칸) | `calls`(함수 하나의 `at`번째 줄이 다른 함수를 부른다. 줄마다 도는 순서를 앱이 매긴다) | `divide`(나눗셈마다 남은 것과 버린 것) | `io`(함수를 한 번 호출할 때 매개변수마다 들어간 값과 돌려준 값) | `loop`(반복마다 한 줄. `heads`는 식이나 대입문이고 `stop`은 반복이 끝난 마지막 줄. 안 간 칸은 빈 문자열). 항목은 `apps/web/src/content/schema.ts`의 `FigureSchema`.
   - 이름과 값은 코드에 있는 그대로 적는다. **검증기는 그림의 값이 실행 결과와 같은지 보지 않는다.** 코드를 바꾸면 그림도 손으로 맞춘다.
   - `alt`: 낭독기가 읽을 한 줄 (`Text`).
 
@@ -156,6 +156,9 @@ content/go/
   앱은 보기를 `white-space: pre`(또는 `pre-wrap`)로 그려 줄바꿈과 공백을 살린다.
 - `answer`: 정답 인덱스(0부터).
 - `explanation`: 해설 (`Text`).
+- `does`, `expectedOutput`: 출력 대신 "이 코드는 무엇을 하나요?"를 묻는 quiz에서 `choices` 자리에 쓴다. `choices`와 함께 쓰면 `E_SCHEMA`다.
+  - `does`는 보기 3~4개(`Text`의 목록)이고 서로 달라야 한다. 코드를 읽어야만 고를 수 있게 보기끼리 길이와 짜임을 맞추고, 틀린 보기도 있을 법한 코드로 적는다. 변수 이름을 그대로 옮긴 말 대신 무엇에 쓰는 코드인지 적는다.
+  - `expectedOutput`은 `code/`의 표준 출력 전체다. 규칙은 CardSpec과 같다. 화면은 답을 고른 뒤에 보여 준다.
 
 ### WriteSpec
 - `mode`: `blank`(빈칸 채우기) | `function`(함수 작성).
@@ -249,6 +252,7 @@ content/go/
 ### quiz
 - `code/`: import 허용 목록 안. 보기 규칙(QuizSpec)을 먼저 보고, 맞으면 `go run .`의 출력에서 끝 줄바꿈을
   뗀 것이 `choices[answer]`와 같아야 한다. 다르면 출력이 다른 보기와 맞는지도 알려 준다.
+- `does`를 쓴 quiz는 출력이 `expectedOutput`과 바이트 단위로 같아야 한다(`E_OUTPUT_MISMATCH`).
 
 ### write
 - `tests/`의 파일은 모두 `*_test.go`, `starter/`·`solution/`·`wrong/<n>/`의 파일은 `_test.go`가 아니어야 한다.
