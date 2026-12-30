@@ -214,7 +214,7 @@ function CutFigure({ f }: { f: Extract<FigureView, { kind: 'cut' }> }) {
       {f.array.map((v, i) => (
         <g key={i}>
           {i > 0 && <line x1={x(i) + 0.5} y1={top} x2={x(i) + 0.5} y2={top + ROW} className="fig-rule" />}
-          <T x={x(i) + cell / 2} y={11} at="middle" tone="blue">{i}</T>
+          <T x={x(i) + cell / 2} y={11} at="middle" tone="dim">{i}</T>
           <T x={x(i) + cell / 2} y={top + ROW / 2} at="middle">{v}</T>
         </g>
       ))}

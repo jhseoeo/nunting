@@ -961,6 +961,12 @@ html body {
   .cm-live .cm-gutterElement {
     width: 2.25rem;
   }
+  /* 번호 칸이 좁아 동그라미가 화면 왼쪽 끝에서 잘린다 */
+  .code-line[data-state] > .line-no::after,
+  .live-number[data-state]::after {
+    right: 0.2rem;
+    width: 1.9rem;
+  }
   .live-number,
   .cm-live .cm-lineNumbers .cm-gutterElement {
     padding-right: 0.6rem !important;

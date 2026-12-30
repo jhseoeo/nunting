@@ -143,6 +143,11 @@
             "slices"
           ],
           "card": "card.slice-window.001",
+          "moreCards": [
+            "card.slice-window.002",
+            "card.slice-window.003",
+            "card.slice-window.004"
+          ],
           "practice": [
             "quiz.slices.001",
             "review.slice-window.002",

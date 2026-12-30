@@ -5,7 +5,7 @@ export const PATH = [
   { key: 'variables', round: 'variables' },
   { key: 'functions', round: 'functions' },
   { key: 'flow', round: 'if-for' },
-  { key: 'slice' },
+  { key: 'slice', round: 'slices' },
   { key: 'map', round: 'maps' },
   { key: 'struct' },
   { key: 'errors' },

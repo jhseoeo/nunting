@@ -154,12 +154,12 @@ test('rejects a pitfall with the old detection field', async () => {
 // 제자리 정렬과 nil slice의 JSON은 카드 바로 뒤의 출력 예측이 맡는다.
 test('the slice lesson teaches what its brief and later reviews ask', async () => {
   const { problems, curriculum } = await buildContentBundle('../../content/go', { includeCandidates: true })
-  const card = problems['card.slice-window.001']!.prompt.ko
-  for (const s of ['필요한 칸보다 크게', '`slices.Contains`', '`slices.Clone(s)`', '`scores[:0]`', '`make([]int, 0, len(scores))`']) expect(card).toContain(s)
+  const round = curriculum.units.flatMap((u) => u.rounds).find((r) => r.id === 'slice-window')!
+  const card = [round.card, ...round.moreCards!].map((id) => { const p = problems[id]!; return p.type === 'card' ? `${p.card.intro?.ko}\n${p.prompt.ko}` : '' }).join('\n')
+  for (const s of ['capacity', '필요한 칸보다 크게', '`slices.Contains`', '`slices.Clone(s)`', '`scores[:0]`', '`make([]int, 0, len(scores))`']) expect(card).toContain(s)
   const quiz = problems['quiz.slices.001']!
   if (quiz.type !== 'quiz') throw new Error('not quiz')
-  for (const s of ['`null`', '`[]`', '`long := []int{}`', '`sort.Ints`', '받은 slice의 순서를 바꾼다']) expect(quiz.quiz.explanation.ko).toContain(s)
-  const round = curriculum.units.flatMap((u) => u.rounds).find((r) => r.id === 'slice-window')!
+  for (const s of ['`null`', '`[]`', '`long := []int{}`', '`sort.Ints`', '받은 slice의 순서를 바꿔요']) expect(quiz.quiz.explanation.ko).toContain(s)
   expect(round.practice[0]).toBe('quiz.slices.001')
 })
 

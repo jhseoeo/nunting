@@ -37,7 +37,7 @@ function findBrief(content: ContentBundle, problemId: unknown): BriefProblem {
 function briefKey(content: ContentBundle, problem: BriefProblem, locale: Locale): BriefKey {
   return problem.brief.conditions.map((c) => {
     const p = content.pitfalls.find((x) => x.id === c.pitfall)
-    return { name: p ? pickText(p.name, locale) : c.pitfall, text: pickText(c.text, locale), explanation: pickText(c.explanation, locale) }
+    return { name: p ? pickText(p.name, locale) : c.pitfall, text: pickText(c.text, locale), explanation: pickText(c.shown ?? c.explanation, locale) }
   })
 }
 

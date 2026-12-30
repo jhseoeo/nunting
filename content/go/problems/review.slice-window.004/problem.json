@@ -12,7 +12,7 @@
     "slices"
   ],
   "prompt": {
-    "ko": "AI에게 이렇게 시켜서 왼쪽 코드를 받았다. 보이는 테스트는 통과한다."
+    "ko": "행사 참가자를 조로 나누는 함수예요. AI에게 이렇게 시켰고 보이는 테스트는 통과해요.\n\n- `min`은 두 값 가운데 작은 것을 돌려줘요."
   },
   "review": {
     "request": {
@@ -21,18 +21,18 @@
     "summary": {
       "choices": [
         {
-          "ko": "신청 순서대로 `size`명씩 끊어 조 목록으로 돌려준다. 마지막 조는 더 적을 수 있다."
+          "ko": "신청 순서대로 `size`명씩 끊어요. 마지막 조는 사람이 더 적을 수 있어요."
         },
         {
-          "ko": "조를 `size`개 만들고 참가자를 조마다 비슷한 인원으로 나눠 돌려준다."
+          "ko": "조를 `size`개 만들고 참가자를 비슷한 인원으로 나눠요."
         },
         {
-          "ko": "신청 순서대로 `size`명씩 끊고 남은 사람은 빼고 돌려준다."
+          "ko": "신청 순서대로 `size`명씩 끊고 남는 사람은 빼요."
         }
       ],
       "answer": 0,
       "explanation": {
-        "ko": "`i`가 `size`씩 커지면서 `names`를 앞에서부터 끊는다. `min` 덕분에 끝을 넘지 않아서 남은 사람은 마지막 조가 된다."
+        "ko": "`i`가 `size`씩 커지면서 `names`를 앞에서부터 잘라요. 사람이 모자라면 `min`이 `len(names)`를 골라서 남은 사람이 마지막 조가 돼요."
       }
     },
     "issues": [
@@ -47,6 +47,9 @@
         "explanation": {
           "ko": "`names[i:end]`는 길이만 `size`이고 capacity는 `names`의 끝까지 남아 있다. 첫 조에 `append`로 사람을 넣으면 새 배열이 생기지 않고 바로 뒤 칸, 곧 둘째 조의 첫 사람 자리를 덮어쓴다. 나눈 직후에는 멀쩡해서 보이는 테스트는 통과한다. 조마다 배열을 따로 갖게 복사하면 된다.\n\n```go\nteams = append(teams, slices.Clone(names[i:end]))\n```\n\n`names[i:end:end]`로 capacity까지 잘라도 `append`가 새 배열을 만든다. 표준 라이브러리의 `slices.Chunk`도 capacity를 이렇게 잘라서 준다.\n\n`make([]string, size)`에 이름을 옮겨 담으면 틀린다. 사람이 모자란 마지막 조에 빈 이름이 남는다."
         },
+        "shown": {
+          "ko": "`names[i:end]`는 길이만 `size`이고 capacity는 `names`의 끝까지 남아 있어요. 첫 조에 `append`로 사람을 넣으면 바로 다음 칸, 그러니까 둘째 조의 첫 사람 자리에 들어가요. 나누기만 했을 때는 멀쩡해서 보이는 테스트는 통과했어요.\n\n```go\nteams = append(teams, slices.Clone(names[i:end]))\n```\n\n`names[i:end:end]`라고 써도 돼요. 세 번째 번호는 capacity를 어느 칸까지로 할지 정해요. 남은 칸이 없으니까 `append`가 새 배열을 만들어요. 표준 라이브러리의 `slices.Chunk`도 이렇게 잘라서 줘요."
+        },
         "instruction": {
           "ko": "조마다 `slices.Clone(names[i:end])`로 복사해서 담아 줘. 지금은 조들이 `names`의 배열을 같이 써서 한 조에 `append`하면 다음 조 첫 사람이 지워져."
         },
@@ -55,13 +58,13 @@
           "steps": [
             {
               "does": {
-                "ko": "hana, theo, rina, noah를 두 명씩 나눈 다음, 늦게 온 dani를 첫째 조에 넣는다. 첫째 조를 본다."
+                "ko": "hana, theo, rina, noah를 두 명씩 나눈 다음, 늦게 온 dani를 첫째 조에 넣어요. 첫째 조를 봐요."
               },
               "out": "hana, theo, dani"
             },
             {
               "does": {
-                "ko": "둘째 조를 본다."
+                "ko": "둘째 조를 봐요."
               },
               "out": "dani, noah"
             }

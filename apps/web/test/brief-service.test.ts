@@ -121,6 +121,18 @@ describe('grading', () => {
     })
   })
 
+  test('shown replaces the explanation on screen only', async () => {
+    const own = structuredClone(content)
+    const p = own.problems[PID]!
+    if (p.type !== 'brief') throw new Error('not brief')
+    p.brief.conditions[1]!.shown = { ko: '화면에 보일 글이에요.' }
+    const grader = vi.fn(fakeBriefGrader)
+    await gradeBriefForUser(deps({ content: own, grader }), uid, input('a'), 'ko')
+    expect(grader.mock.calls[0]![0].conditions[1]!.explanation).not.toContain('화면에 보일 글')
+    const { key } = await revealBriefForUser({ language: 'go', content: own, db }, uid, PID, 'ko')
+    expect(key.map((k) => k.explanation)).toEqual([KEY[0]!.explanation, '화면에 보일 글이에요.'])
+  })
+
   test('covered counts the condition structure once', async () => {
     const r = await gradeBriefForUser(deps(), uid, input('[ok] a', 'b'), 'ko')
     const skills = await getSkills(db, uid, 'go')

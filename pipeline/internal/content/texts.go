@@ -67,6 +67,9 @@ func ProblemTexts(p *Problem) []NamedText {
 			out = append(out,
 				NamedText{fmt.Sprintf("brief.conditions[%d].text", i), &p.Brief.Conditions[i].Text},
 				NamedText{fmt.Sprintf("brief.conditions[%d].explanation", i), &p.Brief.Conditions[i].Explanation})
+			if s := p.Brief.Conditions[i].Shown; s != nil {
+				out = append(out, NamedText{fmt.Sprintf("brief.conditions[%d].shown", i), s})
+			}
 			if note := p.Brief.Conditions[i].GradingNote; note != nil {
 				out = append(out, NamedText{fmt.Sprintf("brief.conditions[%d].gradingNote", i), note})
 			}

@@ -197,7 +197,7 @@ type SummarySpec struct {
 // wrong instruction got feedback that told the answer and so was withheld. It
 // asks what happens and does not say it.
 type Issue struct {
-	Kind        string          `json:"kind"` // "mismatch" | "practice"
+	Kind        string          `json:"kind"`              // "mismatch" | "practice"
 	Pitfall     string          `json:"pitfall,omitempty"` // or Name, exactly one
 	Name        *Text           `json:"name,omitempty"`
 	File        string          `json:"file"`                // file name inside code/
@@ -243,11 +243,12 @@ type BriefSpec struct {
 	Conditions []Condition `json:"conditions"`
 }
 
-// Condition: GradingNote is for the grading model only, as in Issue.
+// Condition: Shown and GradingNote work as in Issue.
 type Condition struct {
 	Pitfall     string `json:"pitfall"`
 	Text        Text   `json:"text"`
 	Explanation Text   `json:"explanation"`
+	Shown       *Text  `json:"shown,omitempty"`
 	GradingNote *Text  `json:"gradingNote,omitempty"`
 }
 

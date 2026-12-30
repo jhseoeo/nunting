@@ -70,7 +70,7 @@ export const IssueSchema = z.strictObject({
 // 고칠 것 없는 리뷰의 해설: 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄과 그 이유.
 export const CleanNoteSchema = z.strictObject({ file: z.string().min(1), lines: IssueSchema.shape.lines, explanation: TextSchema })
 
-export const ConditionSchema = z.strictObject({ pitfall: id, text: TextSchema, explanation: TextSchema, gradingNote: IssueSchema.shape.gradingNote })
+export const ConditionSchema = z.strictObject({ pitfall: id, text: TextSchema, explanation: TextSchema, shown: IssueSchema.shape.shown, gradingNote: IssueSchema.shape.gradingNote })
 
 // 문법을 모르는 사람만 그 줄의 ?를 눌러 보는 한 줄 설명. file이 없으면 첫 파일이다.
 export const HintSchema = z.strictObject({ file: z.string().min(1).optional(), line: z.number().int().min(1), text: TextSchema })
