@@ -11,6 +11,13 @@
     "ko": "`double`은 받은 값의 두 배를 돌려줘요.",
     "en": "`double` returns twice the value it is given."
   },
+  "values": [
+    {
+      "line": 6,
+      "expr": "n * 2",
+      "value": "8"
+    }
+  ],
   "figure": {
     "kind": "io",
     "name": "double",

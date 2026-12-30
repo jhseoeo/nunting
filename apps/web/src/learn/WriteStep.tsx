@@ -1,11 +1,11 @@
 'use client'
 
+import { editorSetup } from '@/code/editorSetup'
 import { useSyntax } from '@/code/editorSyntax'
-import { editorHighlight } from '@/code/editorTheme'
 import type { RunOutcome, SourceFile, TestOutcome } from '@prolang/runner'
 import CodeMirror from '@uiw/react-codemirror'
 import { useTranslations } from 'next-intl'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ProblemView } from '@/content/views'
 import { Check } from '@/components/Check'
 import { Markdown } from '@/markdown/Markdown'
@@ -23,6 +23,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
   const language = useLanguage()
   const syntax = useSyntax(language)
   const t = useTranslations('write')
+  const live = useTranslations('live')
   const win = useTranslations('review')('verdict.correct')
   const { runner, prepare } = useRunner()
   const [files, setFiles] = useState<SourceFile[]>(view.starter)
@@ -76,6 +77,8 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
   useRunKey(root, () => void (busyRef.current || start(() => runner.run(files))))
 
   const file = files[active] ?? files[0]
+  const name = file?.name ?? ''
+  const extensions = useMemo(() => [editorSetup(name, live('editor', { file: name })), syntax], [name, live, syntax])
   return (
     <Workspace
       code={
@@ -102,10 +105,11 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
             <CodeMirror
               value={file.content}
               onChange={(content) => setFiles((fs) => fs.map((f, i) => (i === active ? { ...f, content } : f)))}
-              extensions={[syntax, editorHighlight]}
+              // 구성은 LiveCode와 같다(editorSetup). 라이브러리가 따로 얹는 것은 모두 끈다.
+              extensions={extensions}
               theme="none"
-              // 괄호 자동 닫기와 자동 완성은 끈다: 학습자가 친 그대로 들어가야 한다.
-              basicSetup={{ closeBrackets: false, autocompletion: false, foldGutter: false, syntaxHighlighting: false }}
+              basicSetup={false}
+              indentWithTab={false}
               minHeight="24rem"
               className="cm-live"
             />

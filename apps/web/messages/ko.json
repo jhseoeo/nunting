@@ -208,7 +208,7 @@
     "outputEdited": "고친 코드 실행 결과",
     "outputOriginal": "처음 코드 실행 결과",
     "testsEdited": "고친 코드로 돌린 결과",
-    "editor": "{file} 코드 편집기. Esc를 누르면 실행 버튼으로 나가요.",
+    "editor": "{file} 코드 편집기. Tab은 들여쓰기예요. Esc를 누르고 바로 Tab을 누르면 편집기 밖으로 나가요.",
     "mark": "{line}번 줄에 지시 달기",
     "hint": "{line}번 줄 문법 보기",
     "idle": "코드를 고쳐서 실행해 볼 수 있어요"

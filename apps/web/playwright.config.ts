@@ -23,11 +23,18 @@ export default defineConfig({
       testIgnore: /webkit-.*\.spec\.ts/,
       dependencies: ['setup'],
     },
-    // Safari의 엔진으로는 실행기를 되풀이해 돌리는 것만 본다.
+    // Safari의 엔진으로는 실행기를 되풀이해 돌리는 것과 코드 편집기만 본다.
     {
       name: 'webkit',
       use: { ...devices['Desktop Safari'], storageState: authFile(!!external) },
-      testMatch: /webkit-.*\.spec\.ts/,
+      testMatch: /(webkit-.*|editor)\.spec\.ts/,
+      dependencies: ['setup'],
+    },
+    // Firefox로는 코드 편집기만 본다. 커서와 선택은 엔진마다 다르게 그려진다.
+    {
+      name: 'firefox',
+      use: { ...devices['Desktop Firefox'], storageState: authFile(!!external) },
+      testMatch: /editor\.spec\.ts/,
       dependencies: ['setup'],
     },
   ],

@@ -208,7 +208,7 @@
     "outputEdited": "Output of your edited code",
     "outputOriginal": "Output of the original code",
     "testsEdited": "Results for your edited code",
-    "editor": "{file} code editor. Press Esc to move to the Run button.",
+    "editor": "{file} code editor. Tab indents. Press Esc, then Tab, to leave the editor.",
     "mark": "Write an instruction for line {line}",
     "hint": "Explain the syntax on line {line}",
     "idle": "Edit the code and run it"
