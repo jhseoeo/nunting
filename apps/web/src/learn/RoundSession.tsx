@@ -166,7 +166,7 @@ export function RoundSession({
       {/* 레슨의 머리줄: 어디인지, 연속 정답, 진행 */}
       <header data-lesson-belt className="belt">
         <Link href="/" className="belt-patch shrink-0 max-lg:pr-1 lg:ml-7">
-          <Wordmark label={t('common.appName')} />
+          <Wordmark label={t('common.appName')} short />
         </Link>
         <div className="belt-patch min-w-0 flex-1 lg:flex-none">{heading}</div>
         <div className="flex items-center self-stretch lg:ml-auto">

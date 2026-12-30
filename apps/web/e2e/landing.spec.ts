@@ -65,3 +65,43 @@ for (const width of [390, 768, 1280, 1920])
     await page.goto('/login')
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   })
+
+for (const [width, height] of [[390, 844], [1280, 640], [1440, 900]] as const)
+  test(`the AI by the title stays out of the way at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/login')
+    const art = page.locator('[data-awkward]')
+    const box = () => art.evaluate((e) => e.getBoundingClientRect().toJSON() as DOMRect)
+    await expect(art).toHaveAttribute('aria-hidden', 'true')
+    await expect.poll(async () => (await box()).right).toBeLessThanOrEqual(width)
+    // 제목의 크기와 자리는 그림이 있어도 없어도 같다
+    const title = () => page.locator('.hero-title').evaluate((e) => JSON.stringify(e.getBoundingClientRect()))
+    const withArt = await title()
+    await art.evaluate((e) => (e.style.display = 'none'))
+    expect(await title()).toBe(withArt)
+  })
+
+test('the AI by the title looks away from the pointer', async ({ page }) => {
+  await page.goto('/login')
+  const art = page.locator('[data-awkward]')
+  const r = (await art.boundingBox())!
+  const look = () => art.evaluate((e) => [e.hasAttribute('data-near'), e.style.getPropertyValue('--look-x')])
+  await expect(async () => {
+    await page.mouse.move(r.x + r.width + 20, r.y + r.height / 2)
+    expect(await look()).toEqual([true, '-1'])
+  }).toPass()
+  await page.mouse.move(r.x - 40, r.y + r.height / 2)
+  await expect.poll(look).toEqual([true, '1'])
+  await page.mouse.move(20, 700)
+  await expect.poll(look).toEqual([false, '1'])
+})
+
+test('icons open without signing in', async ({ page, request }) => {
+  await page.goto('/login')
+  const links = page.locator('link[rel="icon"][type="image/svg+xml"], link[rel="apple-touch-icon"]')
+  await expect(links).toHaveCount(2)
+  for (const link of await links.all()) {
+    const res = await request.get((await link.getAttribute('href'))!, { maxRedirects: 0 })
+    expect(res.headers()['content-type']).toContain('image/')
+  }
+})

@@ -67,6 +67,107 @@
     animation: word-pop 560ms var(--spring) both;
     animation-delay: calc(80ms + var(--i) * 85ms);
   }
+  /* 머쓱한 AI: 첫 줄 끝의 빈자리에 글자처럼 선다. 자리를 차지하지 않아 제목을 밀지 않는다 */
+  .hero-title > .block {
+    position: relative;
+  }
+  .awkward {
+    position: absolute;
+    top: -0.06em;
+    right: 0;
+    width: 1.06em;
+    overflow: visible;
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transform-origin: 50% 100%;
+    animation: word-pop 560ms var(--spring) both;
+    animation-delay: calc(80ms + var(--i) * 85ms);
+  }
+  .awk-body,
+  .awk-limb {
+    fill: var(--c-ink);
+  }
+  .awk-limb {
+    fill: none;
+    stroke: var(--c-ink);
+    stroke-width: 21;
+  }
+  /* 겹치는 자리를 바탕색으로 갈라 준다 */
+  .awk-edge {
+    stroke: var(--c-gi);
+    stroke-width: 34;
+    stroke-linecap: butt;
+  }
+  .awk-finger {
+    stroke-width: 11.5;
+    stroke-linecap: round;
+  }
+  .awk-edge.awk-finger {
+    stroke-width: 21;
+  }
+  .awk-scratch {
+    stroke-width: 6;
+  }
+  .awk-sheet {
+    fill: var(--c-mat);
+    stroke: var(--c-ink);
+    stroke-width: 7;
+  }
+  .awk-code {
+    stroke: var(--c-soft);
+    stroke-width: 7;
+  }
+  .awk-blush {
+    stroke: var(--c-accent);
+    stroke-width: 5.5;
+  }
+  .awk-pink {
+    stroke: var(--c-accent);
+  }
+  .awk-face {
+    stroke: var(--c-gi);
+    stroke-width: 7.5;
+  }
+  .awk-look {
+    fill: var(--c-gi);
+    transform: translate(calc(var(--look-x, 1) * 11px), calc(var(--look-y, -0.5) * 8px));
+    transition: transform 90ms ease-out;
+    animation: awk-glance 6.5s 2.4s infinite;
+  }
+  .awk-hand {
+    animation: awk-scratch 6.5s 2.4s infinite;
+  }
+  .awkward[data-near] .awk-look {
+    animation: none;
+  }
+  /* 슬쩍 이쪽을 봤다가 얼른 피하고, 괜히 머리를 더 긁는다 */
+  @keyframes awk-glance {
+    0%,
+    9%,
+    100% {
+      transform: translate(11px, -4px);
+    }
+    1%,
+    8% {
+      transform: translate(-7px, 6px);
+    }
+  }
+  @keyframes awk-scratch {
+    0%,
+    10%,
+    14%,
+    18%,
+    22%,
+    100% {
+      transform: none;
+    }
+    12%,
+    16%,
+    20% {
+      transform: translate(5px, -4px);
+    }
+  }
   .hero-foot {
     display: grid;
     gap: 28px;
@@ -603,6 +704,13 @@
   .title-half {
     display: inline;
   }
+  /* 제목이 두 줄이면 쉼표 바로 뒤 */
+  .awkward {
+    display: inline;
+    top: auto;
+    right: auto;
+    margin: -0.06em 0 0 -0.14em;
+  }
   .hero-foot {
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
@@ -612,7 +720,7 @@
 /* 노트북: 코드가 오른쪽에 크게 멈춰 있고 글이 왼쪽을 지나간다 */
 @media (min-width: 1100px) {
   body:has(.landing) [data-site-belt] .wordmark {
-    height: 34px;
+    height: 38px;
   }
   body:has(.landing) {
     --gutter: 56px;

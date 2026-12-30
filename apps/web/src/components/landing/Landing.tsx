@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { getTranslations } from 'next-intl/server'
 import { highlightCode } from '@/code/highlight'
 import { titleLines, titleWidth } from '../titleLines'
-import { Gaze } from './Gaze'
+import { Awkward } from './Awkward'
 import { isOpen, PATH } from './path'
 import { ReadDemo } from './ReadDemo'
 import { READ_CODE } from './readTrace'
@@ -45,13 +45,13 @@ export async function Landing({ actions, closing, openRounds }: { actions: React
   const title = titleLines(t('title'))
   const short = title.map((l) => titleLines(l, 2)) // 폰에서는 줄마다 한 번 더 나눈다
   const open = PATH.filter((p) => isOpen(p, openRounds)).length
+  const titleWords = title.join(' ').split(' ').length
   let word = 0
   return (
     <div data-hero className="landing">
-      <Gaze />
       <section className="hero">
         <h1 style={{ '--n': titleWidth(title), '--n-short': titleWidth(short.flat()) } as CSSProperties} className="hero-title">
-          {short.map((halves) => (
+          {short.map((halves, line) => (
             <span key={halves[0]} className="block">
               {halves.map((half) => (
                 <span key={half} className="title-half">
@@ -64,6 +64,7 @@ export async function Landing({ actions, closing, openRounds }: { actions: React
                   ))}
                 </span>
               ))}
+              {line === 0 && <Awkward order={titleWords} />}
             </span>
           ))}
         </h1>

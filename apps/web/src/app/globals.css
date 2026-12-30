@@ -278,15 +278,12 @@ html body {
     display: none;
   }
   .wordmark {
-    display: block;
-    height: 27px;
+    height: 30px;
     width: auto;
     fill: var(--c-ink);
   }
-  .wordmark .pupil {
+  .wordmark-dot {
     fill: var(--c-accent);
-    transform: translate(calc(var(--gaze-x, -0.4) * 225px), calc(var(--gaze-y, 0) * 22px));
-    transition: transform 110ms ease-out;
   }
   /* 진행: 칸 하나가 단계 하나, 끝낸 만큼 밝아지고 지금 칸만 포인트 색이다 */
   .steps {
@@ -949,7 +946,7 @@ html body {
     --spacing-header: 52px;
   }
   .wordmark {
-    height: 24px;
+    height: 26px;
   }
   .steps {
     gap: 3px;
