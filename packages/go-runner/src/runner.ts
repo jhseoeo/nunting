@@ -1,5 +1,5 @@
 // GoRunner: 웹 앱이 쓰는 유일한 진입점. 빌드는 오래 사는 툴체인 워커에서, 실행은 실행마다 새로 만드는
-// 실행 워커에서 한다. 시간 초과·취소는 실행 워커를 terminate()해서 끝낸다.
+// 실행 워커에서 한다. 시간 초과·취소는 실행 워커를 terminate()해서 끝낸다 (WebKit에서는 workers/exec.worker.ts도 시간을 본다).
 import { codedError, DEFAULT_TIMEOUT_MS, errorMessage, invalidOption, isCode, isRunnerErrorCode } from '@prolang/runner'
 import { gradeTests } from './grade'
 import { TEST_ARGS } from './testmain'
@@ -13,7 +13,7 @@ import type {
   SourceFile,
   TestOutcome,
 } from './types'
-import type { ExecResponse, ToolchainRequest, ToolchainResponse } from './workers/protocol'
+import type { ExecRequest, ExecResponse, ToolchainRequest, ToolchainResponse } from './workers/protocol'
 
 export const BUILD_TIMEOUT_MS = 20000
 // 실행 워커가 모듈 컴파일을 마치고 'started'를 보내기까지의 상한 (시간 제한과 별개).
@@ -305,7 +305,7 @@ export class GoRunner implements LanguageRunner {
         e.preventDefault()
         finish(() => reject(codedError('E_EXEC_WORKER', e.message)))
       }
-      worker.postMessage({ wasm, args, maxOutputBytes: opts.maxOutputBytes }, [wasm.buffer as ArrayBuffer])
+      worker.postMessage({ wasm, args, timeoutMs, maxOutputBytes: opts.maxOutputBytes } satisfies ExecRequest, [wasm.buffer as ArrayBuffer])
     })
   }
 }

@@ -14,7 +14,7 @@ export type ToolchainResponse =
   | { type: 'built'; id: number; outcome: BuildOutcome }
   | { type: 'build-error'; id: number; error: string; detail?: string }
 
-export type ExecRequest = { wasm: Uint8Array; args: string[]; maxOutputBytes?: number | undefined }
+export type ExecRequest = { wasm: Uint8Array; args: string[]; timeoutMs: number; maxOutputBytes?: number | undefined }
 
 export type ExecResponse =
   | { type: 'started' }

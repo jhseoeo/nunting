@@ -19,9 +19,12 @@ export async function loadArtifactsFromDisk(): Promise<ToolchainArtifacts> {
   return assembleArtifacts(manifest, bytes)
 }
 
+export async function fixtureBytes(name: string): Promise<Uint8Array> {
+  return new Uint8Array(await readFile(fileURLToPath(new URL(`./fixtures/out/${name}.wasm`, import.meta.url))))
+}
+
 export async function fixture(name: string): Promise<WebAssembly.Module> {
-  const bytes = await readFile(fileURLToPath(new URL(`./fixtures/out/${name}.wasm`, import.meta.url)))
-  return WebAssembly.compile(new Uint8Array(bytes) as BufferSource)
+  return WebAssembly.compile((await fixtureBytes(name)) as BufferSource)
 }
 
 export async function runTests(tc: GoToolchain, files: SourceFile[], testFiles: SourceFile[]): Promise<TestCaseResult[]> {

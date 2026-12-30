@@ -3,6 +3,7 @@
 // 처음 한 번(prepare)은 Python을 띄우고 pytest까지 읽은 뒤 메모리를 통째로 떠 둔다. 실행할 때(start)는 그것을 되살려
 // 새 Python으로 시작하므로, 앞서 돌린 코드가 남긴 것이 없고 다시 띄우는 시간도 들지 않는다.
 import { errorMessage } from '@prolang/runner'
+import { compileStoppable, onStopCheck, terminateLeavesWasmRunning } from '@prolang/runner/stop-checks'
 import { loadPyodide } from 'pyodide'
 import createPyodideModule from 'pyodide/pyodide.asm.mjs'
 import harness from '../harness.py'
@@ -15,15 +16,41 @@ declare const LOCK_INFO: object // build.ts가 pyodide-lock.json의 info를 넣�
 const scope = self as unknown as { postMessage(m: unknown): void; onmessage: ((e: MessageEvent) => void) | null; fetch: typeof fetch }
 const NOWHERE = 'https://pyodide.invalid/' // 네트워크가 막혀 있다. Pyodide가 달라는 파일은 아래에서 메모리에 있는 것을 준다
 
+// WebKit은 도는 wasm을 terminate()로 끝내지 못한다. 거기서는 Python이 스스로 시간을 묻고(@prolang/runner의 stop-checks.ts),
+// 시간이 지났으면 페이지에 먼저 알린 뒤 던진다. Python과 JavaScript가 서로 부르는 사이에서 예외가 잡혀도 화면은 멈춘 것을 안다.
+const now = performance.now.bind(performance)
+let deadline = Infinity
+let onTimeout = () => {}
+
+function checkTime(): void {
+  if (now() <= deadline) return
+  onTimeout()
+  throw new Error('time limit exceeded')
+}
+
 type SnapshotOptions = { _makeSnapshot?: true; _loadSnapshot?: Uint8Array }
 
 async function boot(module: WebAssembly.Module, files: PythonFiles, snapshot: SnapshotOptions): Promise<Pyodide> {
   const { fetch } = scope
   const { instantiateStreaming } = WebAssembly
+  // wasm이 뜨지 않으면 loadPyodide는 알리지 않고 끝없이 기다린다. 그래서 따로 듣는다.
+  let fail!: (e: unknown) => void
+  const failed = new Promise<never>((_, reject) => {
+    fail = reject
+  })
   scope.fetch = (url) => Promise.resolve(new Response(String(url).endsWith('.zip') ? (files['python_stdlib.zip'] as BodyInit) : ''))
-  WebAssembly.instantiateStreaming = async (_source, imports) => ({ module, instance: await WebAssembly.instantiate(module, imports) })
+  WebAssembly.instantiateStreaming = async (_source, imports) => {
+    try {
+      const instance = await WebAssembly.instantiate(module, imports)
+      onStopCheck(instance, checkTime)
+      return { module, instance }
+    } catch (e) {
+      fail(e)
+      throw e
+    }
+  }
   try {
-    return await loadPyodide({
+    const loading = loadPyodide({
       indexURL: NOWHERE,
       packageBaseUrl: NOWHERE,
       lockFileContents: { info: LOCK_INFO, packages: {} },
@@ -31,6 +58,7 @@ async function boot(module: WebAssembly.Module, files: PythonFiles, snapshot: Sn
       env: PYTHON_ENV,
       ...snapshot,
     } as unknown as Parameters<typeof loadPyodide>[0])
+    return await Promise.race([failed, loading])
   } finally {
     scope.fetch = fetch
     WebAssembly.instantiateStreaming = instantiateStreaming
@@ -40,14 +68,21 @@ async function boot(module: WebAssembly.Module, files: PythonFiles, snapshot: Sn
 const wheels = (files: PythonFiles) => WHEELS.map((w) => files[w])
 
 async function prepare({ wasm, files }: Extract<WorkerRequest, { type: 'prepare' }>): Promise<WorkerResponse> {
-  const module = await WebAssembly.compile(wasm as BufferSource)
-  const py = await boot(module, files, { _makeSnapshot: true })
-  install(py, wheels(files), harness)
-  const snapshot = (py as unknown as { makeMemorySnapshot(): Uint8Array }).makeMemorySnapshot()
-  return { type: 'prepared', module, snapshot }
+  const start = async (module: WebAssembly.Module): Promise<WorkerResponse> => {
+    const py = await boot(module, files, { _makeSnapshot: true })
+    install(py, wheels(files), harness)
+    const snapshot = (py as unknown as { makeMemorySnapshot(): Uint8Array }).makeMemorySnapshot()
+    return { type: 'prepared', module, snapshot }
+  }
+  try {
+    return await start(await compileStoppable(wasm))
+  } catch (e) {
+    if (!terminateLeavesWasmRunning()) throw e
+    return start(await WebAssembly.compile(wasm as BufferSource)) // 멈춤 검사를 넣은 것이 뜨지 않으면 원래 것으로 뜬다
+  }
 }
 
-function exec(python: Python, { files, testFiles, maxOutputBytes }: ExecRequest, post: (m: ExecResponse) => void): void {
+function exec(python: Python, { files, testFiles, maxOutputBytes, timeoutMs }: ExecRequest, post: (m: ExecResponse) => void): void {
   const all = [...files, ...(testFiles ?? [])]
   const seen = new Set<string>()
   for (const f of all) {
@@ -64,6 +99,8 @@ function exec(python: Python, { files, testFiles, maxOutputBytes }: ExecRequest,
     testNames = names
   }
   post({ type: 'started', testNames }) // 시간 제한은 여기서부터 잰다
+  onTimeout = () => post({ type: 'timeout' })
+  deadline = now() + timeoutMs
   const hooks = {
     output: (stream: 'stdout' | 'stderr', chunk: string) => post({ type: 'output', stream, chunk }),
     test: (r: { name: string; passed: boolean; skipped?: boolean; output: string }) => post({ type: 'test', ...r }),

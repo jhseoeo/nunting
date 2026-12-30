@@ -89,3 +89,48 @@ test('test() grades code that has its own func main', async ({ page }) => {
     [{ name: 'add_test.go', content: 'package main\nimport "testing"\nfunc TestAdd(t *testing.T){ if Add(1,2)!=3 { t.Fatal("bad") } }\n' }]))
   expect(r).toMatchObject({ kind: 'tested', allPassed: true, tests: [{ name: 'TestAdd', passed: true }] })
 })
+
+// WebKit은 도는 wasm을 terminate()로 끝내지 못해 프로그램이 스스로 시간을 보고 멈춘다 (@prolang/runner의 stop-checks.ts).
+// 페이지의 타이머를 없애도 "시간 초과"가 오면 안에서 멈춘 것이다. recover로도 막지 못해야 한다.
+const TIMEOUT_MS = 700
+const SPINS = {
+  loop: 'for {}',
+  recover: 'for { func() { defer func() { recover() }(); for {} }() }',
+  channel: 'a, b := make(chan int), make(chan int); go func() { for v := range a { b <- v } }(); for { a <- 1; <-b }',
+}
+const spin = (body: string) => [{ name: 'main.go', content: `package main\nimport "fmt"\nfunc main(){ fmt.Println("start"); ${body} }\n` }]
+
+test('endless code ends by itself in WebKit only, and the next run works', async ({ page, browserName }) => {
+  await page.goto('/')
+  await page.evaluate(async (ms) => {
+    await runner.prepare()
+    const original = window.setTimeout
+    window.setTimeout = ((f: () => void, wait?: number) => (wait === ms ? 0 : original(f, wait))) as typeof window.setTimeout
+  }, TIMEOUT_MS)
+  for (const [name, body] of Object.entries(SPINS)) {
+    await test.step(name, async () => {
+      const r = await page.evaluate(async ([f, ms]) => {
+        const late = new Promise<'still running'>(r => setTimeout(() => r('still running'), ms * 2 + 2000))
+        return Promise.race([runner.run(f, { timeoutMs: ms }), late])
+      }, [spin(body), TIMEOUT_MS] as const)
+      if (browserName !== 'webkit') return expect(r).toBe('still running') // 여기서는 밖에서 끊는다. 다음 run()이 이것을 취소한다
+      expect(r).toMatchObject({ kind: 'executed', exec: { timedOut: true, truncated: false, exitCode: -1, stdout: 'start\n', stderr: '' } })
+      expect(await page.evaluate(h => runner.run(h), HELLO)).toMatchObject({ exec: { stdout: 'hi\n' } })
+    })
+  }
+  const graded = await page.evaluate(ms => runner.test(
+    [{ name: 'solution.go', content: 'package main\nfunc Spin() { for {} }\n' }],
+    [{ name: 'spin_test.go', content: 'package main\nimport "testing"\nfunc TestOk(t *testing.T){}\nfunc TestSpin(t *testing.T){ defer func(){ recover() }(); Spin() }\n' }], { timeoutMs: ms }), TIMEOUT_MS + 1) // 타이머를 살려 둔 값이라 모든 브라우저에서 끝난다
+  expect(graded).toMatchObject({ allPassed: false, exec: { timedOut: true }, tests: [{ name: 'TestOk', passed: true }, { name: 'TestSpin', passed: false }] })
+})
+
+test('code runs as it is when stop checks cannot be added', async ({ page }) => {
+  await page.route('**/stop-checks.ts*', async route => {
+    const body = await (await route.fetch()).text()
+    await route.fulfill({ contentType: 'text/javascript', body: body.replace(/(export function addStopChecks\([^)]*\)[^{]*\{)/, '$1 throw new Error("broken");') })
+  })
+  await page.goto('/')
+  expect(await page.evaluate(h => runner.run(h), HELLO)).toMatchObject({ exec: { stdout: 'hi\n' } })
+  expect(await page.evaluate(f => runner.run(f, { timeoutMs: 500 }), spin('for {}'))).toMatchObject({ exec: { timedOut: true, stdout: 'start\n' } })
+  expect(await page.evaluate(h => runner.run(h), HELLO)).toMatchObject({ exec: { stdout: 'hi\n' } })
+})

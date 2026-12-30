@@ -192,6 +192,8 @@ export class PyRunner implements LanguageRunner {
             startedAt = performance.now()
             timer = setTimeout(() => finish({ exitCode: -1, timedOut: true }), timeoutMs)
             return
+          case 'timeout':
+            return finish({ exitCode: -1, timedOut: true })
           case 'output':
             out[m.stream] += m.chunk
             return
@@ -209,7 +211,7 @@ export class PyRunner implements LanguageRunner {
         }
       }
       sandbox.send({ type: 'start' }, [port2])
-      port.postMessage({ ...code, maxOutputBytes } satisfies ExecRequest)
+      port.postMessage({ ...code, maxOutputBytes, timeoutMs } satisfies ExecRequest)
     })
   }
 }
