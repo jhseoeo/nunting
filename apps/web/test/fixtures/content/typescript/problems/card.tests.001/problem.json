@@ -1,0 +1,36 @@
+{
+  "id": "card.tests.001",
+  "type": "card",
+  "status": "approved",
+  "concepts": [
+    "types"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "30을 넣으면 5가 나와서 실패해요.",
+    "en": "30 gives 5, so it fails."
+  },
+  "card": {
+    "expectedOutput": "PASS free above 30\nFAIL free at 30\n    AssertionError: expected 5 to be +0 // Object.is equality\n        at main.test.ts:9\n",
+    "does": [
+      {
+        "ko": "30",
+        "en": "30"
+      },
+      {
+        "ko": "40",
+        "en": "40"
+      },
+      {
+        "ko": "0",
+        "en": "0"
+      }
+    ],
+    "question": {
+      "ko": "실패하는 테스트는 무엇을 넣나요?",
+      "en": "What does the failing test pass in?"
+    },
+    "answer": 0
+  }
+}

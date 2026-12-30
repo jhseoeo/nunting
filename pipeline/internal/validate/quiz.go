@@ -19,7 +19,7 @@ func validateQuiz(ctx context.Context, env Env, p *content.Problem) []Finding {
 		return fs
 	}
 	q := p.Quiz
-	if q.Does != nil || q.ExpectedOutput != "" {
+	if q.Does != nil || q.Question != nil || q.ExpectedOutput != "" {
 		return validateDoes(ctx, env, p, files, fs)
 	}
 	cs, seen := checkChoices(p, q.Choices, q.Answer)
@@ -27,7 +27,7 @@ func validateQuiz(ctx context.Context, env Env, p *content.Problem) []Finding {
 	if rejected(fs) {
 		return fs
 	}
-	out, f := runMain(ctx, env, p, "code", files)
+	out, f := runShown(ctx, env, p, "code", files)
 	if f != nil {
 		return append(fs, *f)
 	}
@@ -48,28 +48,38 @@ func validateDoes(ctx context.Context, env Env, p *content.Problem, files map[st
 	if q.Choices != nil {
 		fs = append(fs, schema(p, "quiz has both choices and does")...)
 	}
-	if n := len(q.Does); n < 3 || n > 4 {
-		fs = append(fs, schema(p, "quiz has %d does choices, want 3..4", n)...)
-	}
-	seen := map[string]int{}
-	for i, c := range q.Does {
-		if j, dup := seen[c.Ko]; dup {
-			fs = append(fs, schema(p, "does choices %d and %d are identical: %q", j, i, c.Ko)...)
-		}
-		seen[c.Ko] = i
-	}
-	if q.Answer < 0 || q.Answer >= len(q.Does) {
-		fs = append(fs, schema(p, "answer index %d out of range for %d choices", q.Answer, len(q.Does))...)
-	}
+	fs = append(fs, checkDoes(p, q.Question, q.Does, q.Answer)...)
 	if rejected(fs) {
 		return fs
 	}
-	out, f := runMain(ctx, env, p, "code", files)
+	out, f := runShown(ctx, env, p, "code", files)
 	if f != nil {
 		return append(fs, *f)
 	}
 	if out != q.ExpectedOutput {
 		fs = append(fs, Finding{p.ID, "E_OUTPUT_MISMATCH", fmt.Sprintf("code/: actual output %q, expected %q", out, q.ExpectedOutput)})
+	}
+	return fs
+}
+
+// checkDoes checks a question answered in words about the code of a card or quiz.
+func checkDoes(p *content.Problem, question *content.Text, does []content.Text, answer int) []Finding {
+	var fs []Finding
+	if question != nil && strings.TrimSpace(question.Ko) == "" {
+		fs = append(fs, schema(p, "question is empty")...)
+	}
+	if n := len(does); n < 3 || n > 4 {
+		fs = append(fs, schema(p, "%s has %d does choices, want 3..4", p.Type, n)...)
+	}
+	seen := map[string]int{}
+	for i, c := range does {
+		if j, dup := seen[c.Ko]; dup {
+			fs = append(fs, schema(p, "does choices %d and %d are identical: %q", j, i, c.Ko)...)
+		}
+		seen[c.Ko] = i
+	}
+	if answer < 0 || answer >= len(does) {
+		fs = append(fs, schema(p, "answer index %d out of range for %d choices", answer, len(does))...)
 	}
 	return fs
 }

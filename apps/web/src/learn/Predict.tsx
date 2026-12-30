@@ -7,21 +7,25 @@ import type { CodeValue } from '@/code/Values'
 import type { CodeFileView } from '@/code/highlight'
 import { InlineMarkdown, Markdown } from '@/markdown/Markdown'
 import type { FigureView } from '@/content/figure'
+import type { FoldView } from '@/content/folds'
 import { Figure } from './Figure'
+import { Folds } from './Folds'
 import { ChoiceButton, ChoiceFeedback, choiceResult, Mats } from './Choice'
 import { PlaceLinks, PointLines, useFileNav } from './lines'
 import { Workspace } from './Workspace'
 
-// 출력이나 무엇을 하는 코드인지(does)를 고르면 보기 밑에 설명이 나온다. 코드는 고르기 전에도 돌리고 고칠 수 있고, 안 돌려 봤으면 고를 때 돌린다. 설명 카드와 출력 예측이 같이 쓴다.
+// 출력이나 무엇을 하는 코드인지(does, 질문을 따로 적었으면 question)를 고르면 보기 밑에 설명이 나온다. 코드는 고르기 전에도 돌리고 고칠 수 있고, 안 돌려 봤으면 고를 때 돌린다. 설명 카드와 출력 예측이 같이 쓴다.
 export function Predict({
   code,
   intro,
   does = false,
+  question,
   choices,
   answer,
   explanation,
   figure,
   values,
+  folds,
   picked,
   onPick,
   children,
@@ -29,11 +33,13 @@ export function Predict({
   code: CodeFileView[]
   intro?: string
   does?: boolean
+  question?: string
   choices: string[]
   answer: number
   explanation: string
   figure?: FigureView
   values?: CodeValue[] | undefined
+  folds?: FoldView[]
   picked: number | null
   onPick: (i: number) => void
   children?: ReactNode
@@ -53,8 +59,9 @@ export function Predict({
         }
       >
         {intro && <Markdown source={intro} />}
+        <Folds folds={folds} />
         <Mats over={picked !== null} className="space-y-4">
-          <p className="text-headline-md">{t(does ? 'doesQuestion' : 'question')}</p>
+          <p className="text-headline-md [&_code]:text-[0.86em]">{question ? <InlineMarkdown source={question} /> : t(does ? 'doesQuestion' : 'question')}</p>
           <div className="space-y-2">
             {choices.map((c, i) => (
               <ChoiceButton key={i} result={choiceResult(i, picked, answer)} locked={picked !== null} onPick={() => onPick(i)}>
@@ -72,6 +79,7 @@ export function Predict({
         </Mats>
         {picked !== null && <ChoiceFeedback data-outcome role="status" correct={picked === answer} explanation={explanation}>{drawn && !after && <div className="py-3">{drawn}</div>}</ChoiceFeedback>}
         {picked !== null && after && drawn}
+        {picked !== null && <Folds folds={folds} after />}
         {children}
       </Workspace>
     </PointLines>

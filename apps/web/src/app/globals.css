@@ -142,6 +142,57 @@ html body {
   .markdown :not(pre) > code[data-short] {
     white-space: nowrap;
   }
+  /* 접어 두는 질문 (learn/Folds.tsx). 질문 한 줄이 버튼이고, 답은 그 밑의 한 단계 다른 바탕에 펼쳐진다 */
+  .folds {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr); /* 긴 코드 블록이 칸을 넓히지 않게 */
+    gap: 0.25rem;
+  }
+  .fold > summary {
+    display: flex;
+    width: fit-content;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    list-style: none;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: underline;
+    text-decoration-color: var(--c-edge);
+    text-underline-offset: 5px;
+  }
+  .fold > summary code {
+    font-size: 0.86em;
+  }
+  .fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  /* 꺾쇠: 닫혀 있으면 오른쪽, 열리면 아래를 본다 */
+  .fold > summary::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    flex: none;
+    border: solid var(--c-soft);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+    transition: transform 100ms ease-out;
+  }
+  .fold[open] > summary::before {
+    transform: translateY(-2px) rotate(135deg);
+  }
+  .fold > summary:hover {
+    text-decoration-color: var(--c-ink);
+  }
+  .fold-answer {
+    margin-block: 0.25rem 0.75rem;
+    border-radius: 8px;
+    background: var(--c-floor);
+    padding: 1rem 1.25rem 1.125rem;
+    font-size: 16px;
+  }
   /* 요청 인용: 첫 문단 앞과 끝 문단 뒤에 둥근 따옴표 */
   .quote .markdown > :first-child::before {
     content: "“";

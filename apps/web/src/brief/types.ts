@@ -1,4 +1,5 @@
 // 조건 쓰기 채점의 한도와 결과 타입 (설계 구조·지시 4.2). 클라이언트(BriefStep)도 쓰므로 서버 의존성을 두지 않는다.
+import type { FoldView } from '../content/folds.ts'
 import type { GradingFallback } from '../grading/budget.ts'
 import type { LessonCard } from '../learn/lessonCard.ts'
 import type { LearnedEvent } from '../mastery/learned.ts'
@@ -23,7 +24,7 @@ export type BriefGradeResult = {
 }
 
 // 정답 키: 꼭 적어야 할 조건. card: 그 밑구조를 가르친 설명 카드(없으면 뺀다).
-export type BriefKey = { name: string; text: string; explanation: string; card?: LessonCard }[]
+export type BriefKey = { name: string; text: string; explanation: string; folds?: FoldView[]; card?: LessonCard }[]
 
 // 답을 열었을 때 받는 것. withheld: 정답을 알려 줘서 그때까지 숨긴 피드백. 어느 답에 쓴 것인지는 낸 줄로 찾는다(rewrite.ts withOpened).
 export type OpenedBrief = { key: BriefKey; withheld: { condition: number; lines: string[]; feedback: string }[] }

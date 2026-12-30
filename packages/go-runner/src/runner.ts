@@ -92,7 +92,7 @@ export class GoRunner implements LanguageRunner {
       const built = await this.build(call, { type: 'buildTests', files, testFiles })
       if (!built.ok) return { kind: 'compile-error', diagnostics: built.diagnostics, raw: built.raw }
       const exec = await this.exec(call, built.wasm, [...TEST_ARGS], opts)
-      return { kind: 'tested', exec, ...gradeTests(exec, testFiles) }
+      return { kind: 'tested', exec, report: exec.stdout + exec.stderr, ...gradeTests(exec, testFiles) }
     })
   }
 

@@ -19,6 +19,7 @@ const (
 	opCompileTests           // the code compiles together with the tests; none runs
 	opTest                   // run the tests
 	opTestResults            // run the tests and tell which failed (toolResult.Failed)
+	opTestReport             // run the tests and keep what the browser shows of them (toolResult.Report)
 	opTestStrict             // run the tests with the check that catches unsafe concurrency
 	opVet                    // the checks a team runs on every change
 	opLint                   // further lint, for fixed/ only
@@ -54,6 +55,7 @@ func (e Env) lang() language {
 type toolResult struct {
 	gotool.CmdResult
 	Failed map[string]bool // opTestResults: names of the tests that failed
+	Report string          // opTestReport: empty if no test ran
 }
 
 // errTool means the tools themselves broke, which says nothing about the code.

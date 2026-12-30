@@ -13,6 +13,7 @@ import { AnswerBox } from './AnswerBox'
 import { CardRecall } from './CardRecall'
 import { FeedbackText } from './FeedbackText'
 import { useCombo } from './combo'
+import { Folds } from './Folds'
 import { useRecall } from './recall'
 import type { BriefAnswer, SavedBrief } from './savedAnswer'
 import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, useGradeSubmit } from './GradeParts'
@@ -151,6 +152,7 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
       }
     >
       <Markdown source={view.prompt} />
+      <Folds folds={view.folds} />
       <RequestPanel request={view.request} />
       <div className="space-y-1">
         <h2 className="text-headline-md">{t('title')}</h2>
@@ -235,6 +237,7 @@ export function BriefStep({ view, lessonCard, saved }: { view: Extract<ProblemVi
                       </p>
                     )}
                     <Markdown source={c.explanation} />
+                    <Folds folds={c.folds} />
                     {w && say(w) && (
                       <p data-feedback className="text-[15px]">
                         <FeedbackText text={say(w)} />

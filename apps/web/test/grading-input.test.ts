@@ -7,7 +7,7 @@ import { expect, test } from 'vitest'
 import { renderBriefInput } from '@/brief/ai'
 import { buildContentBundle } from '@/content/build'
 import { renderGradeInput } from '@/review/ai'
-import { caseRunner, MAIN } from './helpers/grading-cases.ts'
+import { caseRunner } from './helpers/grading-cases.ts'
 
 const FILE = 'test/fixtures/grading-input-hashes.json'
 const sha256 = (s: string) => createHash('sha256').update(s).digest('hex')
@@ -37,7 +37,7 @@ test('what the grader reads for every problem stays byte for byte the same', asy
         if (!marks.some((m) => m.line === 1)) marks.push({ file: marks[0]!.file, line: 1 })
         await run({ name, problem: p.id, marks: marks.map((m) => ({ ...m, reason: '고쳐 줘', expect: 'wrong' as const })) }, graders)
       } else continue
-      expect(input, name).toContain(p.type === 'brief' ? '한 줄' : `<code file="${MAIN[language]}">`)
+      expect(input, name).toContain(p.type === 'brief' ? '한 줄' : `<code file="${p.files.code![0]!.name}">`)
       now[name] = sha256(input)
     }
   }

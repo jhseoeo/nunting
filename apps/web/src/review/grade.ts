@@ -6,6 +6,7 @@ import type { BundledProblem } from '../content/build.ts'
 import type { Issue } from '../content/schema.ts'
 import { pickText } from '../content/text.ts'
 import { figureView } from '../content/figure.ts'
+import { foldViews } from '../content/folds.ts'
 import type { Locale } from '../i18n/locale.ts'
 
 import { MAX_MARKS, MAX_REASON, type CleanNote, type ReviewGradeResult, type ReviewKey, type ReviewMark } from './types.ts'
@@ -87,13 +88,14 @@ export function reviewKey(content: ContentBundle, problem: PreparedReview['probl
       explanation: pickText(i.shown ?? i.explanation, locale),
       instruction: pickText(i.instruction, locale),
       ...(i.figure && { figure: figureView(i.figure, locale) }),
+      ...foldViews(i.folds, locale),
     }
   })
 }
 
 // 고칠 것 없는 코드의 해설. 고칠 것이 있는 문제면 undefined.
 export function cleanNotes(problem: PreparedReview['problem'], locale: Locale): CleanNote[] | undefined {
-  return problem.review.clean?.map((n) => ({ file: n.file, lines: n.lines, explanation: pickText(n.explanation, locale) }))
+  return problem.review.clean?.map((n) => ({ file: n.file, lines: n.lines, explanation: pickText(n.explanation, locale), ...foldViews(n.folds, locale) }))
 }
 
 // 입력 검증 + 줄 위치 채점. 검증에 실패하면 E_BAD_INPUT을 throw한다.

@@ -49,6 +49,10 @@ export const FigureSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('loop'), heads: z.array(z.string().min(1)).min(1), rows: z.array(z.array(z.string())).min(1), stop: z.array(z.string()).optional(), alt: TextSchema }).refine((f) => [...f.rows, ...(f.stop ? [f.stop] : [])].every((r) => r.length === f.heads.length), 'every row needs a cell per head'),
 ])
 
+// 접어 두는 질문 (learn/Folds.tsx). 몰라도 풀 수 있는 것만 둔다: 왜 필요한지, 언제 쓰는지, 다른 방법. after: 답한 뒤에 나온다(정답을 말하는 질문).
+export const FoldSchema = z.strictObject({ ask: TextSchema, answer: TextSchema, after: z.literal(true).optional() })
+const folds = z.array(FoldSchema).min(1).optional()
+
 export const IssueSchema = z.strictObject({
   kind: z.enum(['mismatch', 'practice']),
   pitfall: id.optional(), // 도감의 밑구조나 관례. 시킨 것과 평범하게 다른 곳이면 없고 대신 name을 적는다. 둘 중 하나만 있는지는 Go validate가 본다
@@ -61,6 +65,7 @@ export const IssueSchema = z.strictObject({
   shown: TextSchema.optional(), // 화면에 explanation 대신 보여 줄 한두 문장. 채점기는 그대로 explanation을 읽는다
   gradingNote: TextSchema.optional(), // 고친 것으로 치지 않을 반쪽 고침. 채점기에만 해설 뒤에 이어 보낸다(graderExplanation). 화면에 싣지 않는다
   instruction: TextSchema,
+  folds, // 답을 연 뒤 해설 밑에 나온다. 그 전에는 화면에 보내지 않는다
   // 이 어긋난 곳 때문에 code/가 잘못 도는 때 하나. file은 examples/의 파일이고 단계마다 "> 출력"을 한 줄씩 찍는다. out은 검증기만 본다
   example: z.strictObject({ file: z.string().min(1), steps: z.array(z.strictObject({ does: TextSchema, out: z.string().min(1) })).min(1) }).optional(),
   trace: TextSchema.optional(), // 틀린 지시의 채점 글이 정답을 말해서 가려졌을 때 그 자리에 보여 줄, 따라가 볼 상황. 무엇이 나오는지는 묻기만 한다
@@ -68,9 +73,9 @@ export const IssueSchema = z.strictObject({
 })
 
 // 고칠 것 없는 리뷰의 해설: 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄과 그 이유.
-export const CleanNoteSchema = z.strictObject({ file: z.string().min(1), lines: IssueSchema.shape.lines, explanation: TextSchema })
+export const CleanNoteSchema = z.strictObject({ file: z.string().min(1), lines: IssueSchema.shape.lines, explanation: TextSchema, folds })
 
-export const ConditionSchema = z.strictObject({ pitfall: id, text: TextSchema, explanation: TextSchema, shown: IssueSchema.shape.shown, gradingNote: IssueSchema.shape.gradingNote })
+export const ConditionSchema = z.strictObject({ pitfall: id, text: TextSchema, explanation: TextSchema, shown: IssueSchema.shape.shown, gradingNote: IssueSchema.shape.gradingNote, folds })
 
 // 문법을 모르는 사람만 그 줄의 ?를 눌러 보는 한 줄 설명. file이 없으면 첫 파일이다.
 export const HintSchema = z.strictObject({ file: z.string().min(1).optional(), line: z.number().int().min(1), text: TextSchema })
@@ -97,20 +102,21 @@ const common = {
   figure: FigureSchema.optional(), // card와 quiz에서 고른 뒤에 나온다. 리뷰의 그림은 issue에 둔다
   hints: z.array(HintSchema).min(1).optional(),
   values: z.array(ValueSchema).min(1).optional(),
+  folds,
   revision: z.number().int().min(2).optional(), // 같은 id에서 코드나 어긋난 곳을 바꾼 횟수 + 1. 없으면 1이다 (progress/results.ts의 answersNow)
   generated: z.strictObject({ model: z.string(), at: z.string() }).optional(),
 }
 
 // type마다 그 유형의 spec 키 하나만 있다.
 export const ProblemSchema = z.discriminatedUnion('type', [
-  z.strictObject({ ...common, type: z.literal('card'), card: z.strictObject({ intro: TextSchema.optional(), expectedOutput: z.string(), choices: z.array(z.string()).min(2).max(6).optional(), answer: z.number().int().min(0).optional(), tries: z.array(TrySchema).min(1).optional() }) }), // choices가 있으면 출력을 먼저 고르게 하고, 고른 뒤에 결과와 prompt를 보여 준다. tries가 있으면 직접 돌려 보게 하고, prompt는 그 뒤에 보여 준다. intro는 그 전에도 보인다
+  z.strictObject({ ...common, type: z.literal('card'), card: z.strictObject({ intro: TextSchema.optional(), expectedOutput: z.string(), choices: z.array(z.string()).min(2).max(6).optional(), does: z.array(TextSchema).min(3).max(4).optional(), question: TextSchema.optional(), answer: z.number().int().min(0).optional(), tries: z.array(TrySchema).min(1).optional() }) }), // choices가 있으면 출력을, does가 있으면 말로 적은 답을 먼저 고르게 하고, 고른 뒤에 결과와 prompt를 보여 준다. question은 does와 함께 쓰는 질문이다. tries가 있으면 직접 돌려 보게 하고, prompt는 그 뒤에 보여 준다. intro는 그 전에도 보인다
   z.strictObject({
     ...common,
     type: z.literal('quiz'),
-    // choices: 실행하면 무엇이 출력되는지. does: 무엇을 하는 코드인지. 그때 나오는 출력은 expectedOutput에 적는다.
+    // choices: 실행하면 무엇이 출력되는지. does: 무엇을 하는 코드인지(question이 있으면 그 질문의 답). 그때 나오는 출력은 expectedOutput에 적는다.
     quiz: z.union([
       z.strictObject({ choices: z.array(z.string()).min(2).max(6), answer: z.number().int().min(0), explanation: TextSchema }),
-      z.strictObject({ does: z.array(TextSchema).min(3).max(4), expectedOutput: z.string().min(1), answer: z.number().int().min(0), explanation: TextSchema }),
+      z.strictObject({ does: z.array(TextSchema).min(3).max(4), question: TextSchema.optional(), expectedOutput: z.string().min(1), answer: z.number().int().min(0), explanation: TextSchema }),
     ]),
   }),
   z.strictObject({
@@ -149,6 +155,7 @@ export type Figure = z.infer<typeof FigureSchema>
 export type Concept = z.infer<typeof ConceptSchema>
 export type Pitfall = z.infer<typeof PitfallSchema>
 export type Condition = z.infer<typeof ConditionSchema>
+export type Fold = z.infer<typeof FoldSchema>
 export type Issue = z.infer<typeof IssueSchema>
 export type Round = z.infer<typeof RoundSchema>
 export type Unit = z.infer<typeof UnitSchema>

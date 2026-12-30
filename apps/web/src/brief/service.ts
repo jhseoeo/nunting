@@ -2,6 +2,7 @@
 // 한도를 넘었거나 AI가 실패하면 채점하지 않는다. 콤보에는 반영하지 않고 시도는 "채점 안 됨"으로 남긴다.
 import { z } from 'zod'
 import type { BundledProblem, ContentBundle } from '../content/build.ts'
+import { foldViews } from '../content/folds.ts'
 import { graderExplanation, pickText } from '../content/text.ts'
 import type { Db } from '../db/client.ts'
 import type { LanguageId } from '../languages.ts'
@@ -37,7 +38,7 @@ function findBrief(content: ContentBundle, problemId: unknown): BriefProblem {
 function briefKey(content: ContentBundle, problem: BriefProblem, locale: Locale): BriefKey {
   return problem.brief.conditions.map((c) => {
     const p = content.pitfalls.find((x) => x.id === c.pitfall)
-    return { name: p ? pickText(p.name, locale) : c.pitfall, text: pickText(c.text, locale), explanation: pickText(c.shown ?? c.explanation, locale) }
+    return { name: p ? pickText(p.name, locale) : c.pitfall, text: pickText(c.text, locale), explanation: pickText(c.shown ?? c.explanation, locale), ...foldViews(c.folds, locale) }
   })
 }
 

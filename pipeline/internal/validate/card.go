@@ -17,6 +17,15 @@ func validateCard(ctx context.Context, env Env, p *content.Problem) []Finding {
 	}
 	c := p.Card
 	switch {
+	case c.Does != nil || c.Question != nil:
+		answer := -1
+		if c.Answer != nil {
+			answer = *c.Answer
+		}
+		if c.Choices != nil {
+			fs = append(fs, schema(p, "card has both choices and does")...)
+		}
+		fs = append(fs, checkDoes(p, c.Question, c.Does, answer)...)
 	case c.Choices == nil && c.Answer == nil:
 	case c.Answer == nil:
 		fs = append(fs, schema(p, "card has choices but no answer")...)
@@ -27,13 +36,13 @@ func validateCard(ctx context.Context, env Env, p *content.Problem) []Finding {
 			fs = append(fs, schema(p, "answer choice %d is %q, not expectedOutput", *c.Answer, c.Choices[*c.Answer])...)
 		}
 	}
-	if len(c.Tries) > 0 && c.Choices != nil {
-		fs = append(fs, schema(p, "card has both choices and tries")...)
+	if len(c.Tries) > 0 && c.Answer != nil {
+		fs = append(fs, schema(p, "card has both an answer to pick and tries")...)
 	}
 	if rejected(fs) {
 		return fs
 	}
-	out, f := runMain(ctx, env, p, "example", files)
+	out, f := runShown(ctx, env, p, "example", files)
 	if f != nil {
 		return append(fs, *f)
 	}

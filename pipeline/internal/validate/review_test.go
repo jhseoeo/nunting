@@ -83,11 +83,52 @@ func TestReviewFixedNotClean(t *testing.T) {
 	checkReview(t, rid(6), "staticcheck", "E_FIXED_NOT_CLEAN")
 }
 
-// _test.go files in code/, a name shared by tests/ and hidden/.
+// Tests in both code/ and tests/, fixed/ without the test of code/, a name
+// shared by the visible tests and hidden/.
 func TestReviewFileLayout(t *testing.T) {
-	r := checkReview(t, rid(7), "code/extra_test.go: must not be a *_test.go file", "E_SCHEMA", "E_SCHEMA")
-	if !strings.Contains(r.Findings[1].Message, "hidden/main_test.go: same file name exists in tests/") {
-		t.Errorf("second finding: %s", r.Findings[1].Message)
+	r := checkReview(t, rid(7), "tests/: code/ holds tests already", "E_SCHEMA", "E_SCHEMA", "E_SCHEMA")
+	for i, want := range []string{"", "fixed/: test files [], but code/ has [extra_test.go]", "hidden/main_test.go: same file name exists among the visible tests"} {
+		if !strings.Contains(r.Findings[i].Message, want) {
+			t.Errorf("finding %d: %s", i, r.Findings[i].Message)
+		}
+	}
+}
+
+// The tests to judge along with the code are in code/, and there is no main to run.
+func TestReviewTestsInCode(t *testing.T) {
+	const wrong = "package main\n\n// Shipping returns the fee. Orders of 30000 or more ship free.\nfunc Shipping(total int) int {\n\tif total > 30000 {\n\t\treturn 0\n\t}\n\treturn 3000\n}\n"
+	right := strings.Replace(wrong, "total > 30000", "total >= 30000", 1)
+	tests := func(want string) string {
+		return "package main\n\nimport \"testing\"\n\nfunc TestShipping(t *testing.T) {\n\tif got := Shipping(30000); got != " + want + " {\n\t\tt.Errorf(\"got %d\", got)\n\t}\n}\n"
+	}
+	const hidden = "package main\n\nimport \"testing\"\n\nfunc TestHiddenFree(t *testing.T) {\n\tif got := Shipping(30000); got != 0 {\n\t\tt.Errorf(\"got %d\", got)\n\t}\n}\n"
+	p := loadOne(t, filepath.Join("..", "..", "testdata", "problems-review", rid(1)))
+	p.Dir = t.TempDir()
+	put := func(name, text string) {
+		path := filepath.Join(p.Dir, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	put("code/shipping.go", wrong)
+	put("code/shipping_test.go", tests("3000"))
+	put("fixed/shipping.go", right)
+	put("fixed/shipping_test.go", tests("0"))
+	put("hidden/hidden_test.go", hidden)
+	p.Review.Issues = []content.Issue{{
+		Kind: "mismatch", Pitfall: "nil-map-write", File: "shipping.go", Lines: [2]int{5, 5},
+		Explanation: content.Text{Ko: "x"}, Instruction: content.Text{Ko: "x"}, HiddenTests: []string{"TestHiddenFree"},
+	}}
+	p.Review.Change = false
+	expectCodesEnv(t, reviewEnv, p)
+
+	put("fixed/shipping_test.go", tests("3000")) // the wrong want is still there
+	r := expectCodesEnv(t, reviewEnv, p, "E_FIXED_NOT_CLEAN")
+	if !strings.Contains(r.Findings[0].Message, "TestShipping") {
+		t.Errorf("message: %s", r.Findings[0].Message)
 	}
 }
 

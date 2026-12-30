@@ -3,6 +3,7 @@
 import type { SourceFile } from '@prolang/runner'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
+import { isTestFile } from '@/code/testFile'
 import { printedSteps } from '@/review/example'
 import type { Example } from '@/review/types'
 import { PrepareStatus } from '@/runner/PrepareStatus'
@@ -33,7 +34,7 @@ export function MissExamples({ examples: all, open, files }: { examples: Example
   async function run(e: Example) {
     opened.current = e.issue
     setRunning(e.issue)
-    const r = await tests.run(files, [e.file])
+    const r = await tests.run(files.filter((f) => !isTestFile(f.name)), [e.file])
     setRunning(null)
     if (r) setShown((s) => ({ ...s, [e.issue]: r }))
   }

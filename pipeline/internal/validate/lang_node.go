@@ -139,6 +139,7 @@ func (l nodeLang) do(ctx context.Context, timeout time.Duration, command string,
 			r.Failed[n] = true
 		}
 		for _, t := range rep.Tests {
+			r.Report += reportLines(t)
 			if t.Passed {
 				delete(r.Failed, t.Name)
 			} else {
@@ -147,6 +148,21 @@ func (l nodeLang) do(ctx context.Context, timeout time.Duration, command string,
 		}
 	}
 	return r, nil
+}
+
+// reportLines is what the browser shows of a test (reportOf in packages/runner).
+func reportLines(t nodetool.Test) string {
+	word := "FAIL"
+	if t.Passed {
+		word = "PASS"
+	} else if t.Skipped {
+		word = "SKIP"
+	}
+	s := word + " " + t.Name + "\n"
+	if out := strings.TrimRight(t.Output, "\n"); !t.Passed && out != "" {
+		s += "    " + strings.ReplaceAll(out, "\n", "\n    ") + "\n"
+	}
+	return s
 }
 
 // checkFiles: every file is formatted, imports only what the language allows

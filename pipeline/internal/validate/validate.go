@@ -97,6 +97,7 @@ func ValidateProblem(ctx context.Context, env Env, p *content.Problem) Result {
 	}
 	r.Findings = append(r.Findings, checkHints(env, p)...)
 	r.Findings = append(r.Findings, checkValues(ctx, env, p)...)
+	r.Findings = append(r.Findings, checkFolds(env, p)...)
 	return r
 }
 
@@ -159,6 +160,43 @@ func checkDir(ctx context.Context, env Env, p *content.Problem, c dirCheck) (map
 		return nil, schema(p, "%s/: no %s files", c.name, l.ext())
 	}
 	return files, l.checkFiles(ctx, env, p, c, files)
+}
+
+// splitTests parts the test files from the rest.
+func splitTests(l language, files map[string][]byte) (code, tests map[string][]byte) {
+	code, tests = map[string][]byte{}, map[string][]byte{}
+	for name, src := range files {
+		if l.isTest(name) {
+			tests[name] = src
+		} else {
+			code[name] = src
+		}
+	}
+	return code, tests
+}
+
+// runShown does what the run button of a card or quiz does: it runs the program,
+// or the tests if there are any. Tests may fail; that is something to read too.
+func runShown(ctx context.Context, env Env, p *content.Problem, dir string, files map[string][]byte) (string, *Finding) {
+	code, tests := splitTests(env.lang(), files)
+	if len(tests) == 0 {
+		return runMain(ctx, env, p, dir, files)
+	}
+	if err := env.lang().testContract(ctx, code, tests); err != nil {
+		return "", &Finding{p.ID, "E_TEST_CONTRACT", dir + "/: " + err.Error()}
+	}
+	res, f := toolIn(ctx, env, p, dir, files, opTestReport)
+	switch {
+	case f != nil:
+		return "", f
+	case res.TimedOut:
+		return "", &Finding{p.ID, "E_TIMEOUT", fmt.Sprintf("%s/: %s exceeded %s", dir, env.lang().label(opTest), env.timeout())}
+	case res.Overflow:
+		return "", &Finding{p.ID, "E_OUTPUT_MISMATCH", fmt.Sprintf("%s/: output exceeds 64 KiB, the browser runner limit", dir)}
+	case res.Report == "":
+		return "", &Finding{p.ID, "E_OUTPUT_MISMATCH", fmt.Sprintf("%s/: no test ran (exit %d): %s", dir, res.ExitCode, clip(res.Stdout+res.Stderr))}
+	}
+	return res.Report, nil
 }
 
 // runMain runs the program in files. It returns stdout and, if the run did not

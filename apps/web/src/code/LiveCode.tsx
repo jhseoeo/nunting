@@ -1,6 +1,6 @@
 'use client'
 
-import type { RunOutcome, SourceFile } from '@prolang/runner'
+import type { RunOutcome, SourceFile, TestOutcome } from '@prolang/runner'
 import { isolateHistory } from '@codemirror/commands'
 import { Compartment, Decoration, EditorSelection, EditorState, EditorView, GutterMarker, lineNumberMarkers, RangeSet, StateEffect, StateField, WidgetType, type DecorationSet, type Range } from '@uiw/react-codemirror'
 import { useTranslations } from 'next-intl'
@@ -18,6 +18,7 @@ import { useSyntax } from './editorSyntax'
 import { FileTabs, panelId, tabId } from './FileTabs'
 import type { CodeFileView } from './highlight'
 import { carryLines, sameLines, type Origin } from './origin'
+import { isTestFile } from './testFile'
 import { Values, type CodeValue } from './Values'
 import { wideCode } from './wide'
 
@@ -33,7 +34,7 @@ export type LiveReview = {
 }
 
 // shown은 마지막으로 돌린 결과. edited는 고친 코드로 돌렸는지.
-export type LastRun = { edited: boolean; result: { outcome: Exclude<RunOutcome, { kind: 'cancelled' }> } | { error: unknown } }
+export type LastRun = { edited: boolean; result: { outcome: Exclude<RunOutcome | TestOutcome, { kind: 'cancelled' }> } | { error: unknown } }
 
 export const sourceOf = (file: CodeFileView): string => file.lines.map((l) => l.tokens.map((t) => t.content).join('')).join('\n') + '\n'
 
@@ -98,7 +99,8 @@ class LineNumber extends GutterMarker {
 }
 
 // nav: 연 파일과 글이 지금 가리키는 줄(useFileNav). onEdit: 고친 파일이 있으면 모든 파일을, 모두 처음 코드면 null을 알린다.
-// onRun: 돌리고 나면 돌린 코드(첫 파일)와 결과를 알린다. primary: 실행이 이 화면의 주 버튼이다. review: 파일마다 지시와 판정. note: 탭 끝 글자. guide: 탭과 코드 사이의 한 줄.
+// 테스트 파일이 있으면 실행이 프로그램 대신 테스트를 돌린다. 테스트도 그 자리에서 고친다.
+// onRun: 프로그램을 돌리고 나면 돌린 코드(첫 파일)와 결과를 알린다. primary: 실행이 이 화면의 주 버튼이다. review: 파일마다 지시와 판정. note: 탭 끝 글자. guide: 탭과 코드 사이의 한 줄.
 // values: 줄 밑에 매다는 값. 처음 코드를 돌렸거나 답을 고른 뒤(answered)에만 보이고, 코드를 고치면 사라진다: 처음 코드의 값이라 고친 코드에는 맞지 않을 수 있다. 처음 코드로 되돌리면 다시 보인다.
 export function LiveCode({
   files,
@@ -342,11 +344,12 @@ export function LiveCode({
     setBusy(true)
     const sent: SourceFile[] = files.map((f) => ({ name: f.name, content: docs.get(f.name)!.text }))
     try {
-      const outcome = await runner.run(sent)
+      const tests = sent.filter((f) => isTestFile(f.name))
+      const outcome = await (tests.length > 0 ? runner.test(sent.filter((f) => !isTestFile(f.name)), tests) : runner.run(sent))
       if (outcome.kind !== 'cancelled') {
         setLast({ edited, result: { outcome } })
-        if (!edited && outcome.kind === 'executed') setRanOriginal(true)
-        onRun?.({ content: sent[0]!.content, outcome })
+        if (!edited && outcome.kind !== 'compile-error') setRanOriginal(true)
+        if (outcome.kind !== 'tested') onRun?.({ content: sent[0]!.content, outcome })
       }
     } catch (error) {
       setLast({ edited, result: { error } })

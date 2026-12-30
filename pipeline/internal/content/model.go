@@ -74,6 +74,7 @@ type Problem struct {
 	Prompt    Text            `json:"prompt"`   // passage or card body (Markdown)
 	Hints     []Hint          `json:"hints,omitempty"`
 	Values    []Value         `json:"values,omitempty"`
+	Folds     []Fold          `json:"folds,omitempty"`
 	Figure    json.RawMessage `json:"figure,omitempty"` // drawn by the web app; its zod schema checks it
 	Generated *Provenance     `json:"generated,omitempty"`
 	Card      *CardSpec       `json:"card,omitempty"`
@@ -92,6 +93,17 @@ type Hint struct {
 	Text Text   `json:"text"`
 }
 
+// Fold is a question a learner may have, shown as one line that opens to its
+// answer when pressed. After keeps it off the screen until the learner has
+// answered, because the question or its answer gives the solution away. The folds
+// of an Issue, a CleanNote or a Condition come with their explanation, which is
+// always after the answer.
+type Fold struct {
+	Ask    Text `json:"ask"`
+	Answer Text `json:"answer"` // Markdown, with links to lines as in Prompt
+	After  bool `json:"after,omitempty"`
+}
+
 // Value is what an expression on one line of the code was when the line ran,
 // shown under the line once the learner has run the code or picked an answer.
 // Expr is written as it is on the line and Value as %#v prints it.
@@ -103,13 +115,17 @@ type Value struct {
 }
 
 // CardSpec: running example/main.go must print ExpectedOutput exactly,
-// final newline included. With Choices the learner predicts the output first and
+// final newline included. If example/ holds a test file, its tests are run instead
+// and ExpectedOutput is their report (see QuizSpec). With Choices the learner predicts the output first and
 // Prompt is shown after the pick; Choices and Answer follow the rules of QuizSpec.
+// Does and Question ask something else about the code, also as in QuizSpec.
 // With Tries the learner runs and edits the code, and Prompt is shown after the
-// first try, or after the error of a try that breaks the program. A card has Choices or Tries, not both.
+// first try, or after the error of a try that breaks the program. A card has one of Choices, Does and Tries.
 type CardSpec struct {
 	Intro          *Text    `json:"intro,omitempty"` // shown before the output is picked or the code is run
 	ExpectedOutput string   `json:"expectedOutput"`
+	Question       *Text    `json:"question,omitempty"`
+	Does           []Text   `json:"does,omitempty"`
 	Choices        []string `json:"choices,omitempty"`
 	Answer         *int     `json:"answer,omitempty"`
 	Tries          []Try    `json:"tries,omitempty"`
@@ -131,8 +147,15 @@ type Try struct {
 // prints: running it must print Choices[Answer], compared after trimming the
 // output's final newline(s). With Does, what the code is for: running it must
 // print ExpectedOutput exactly, final newline included, and only a person can
-// tell whether Does[Answer] is the right choice.
+// tell whether Does[Answer] is the right choice. Question replaces "what does this
+// code do?" above Does, to ask for example what none of the tests check.
+//
+// If code/ holds a test file, running it runs the tests, and what is printed is
+// their report: for Go what go test -v prints up to the last PASS or FAIL, for the
+// other languages a line "PASS name" or "FAIL name" per test and the output of
+// those that failed (reportOf in packages/runner).
 type QuizSpec struct {
+	Question       *Text    `json:"question,omitempty"`
 	Choices        []string `json:"choices,omitempty"` // 2..6, all different, non-empty, no final newline
 	Does           []Text   `json:"does,omitempty"`    // 3..4, all different
 	ExpectedOutput string   `json:"expectedOutput,omitempty"`
@@ -148,11 +171,11 @@ type WriteSpec struct {
 }
 
 // ReviewSpec: code/ holds AI-written code for Request; fixed/ the corrected
-// code. Summary asks what the code does; Issues are what the learner must
+// code. The tests the AI wrote are in tests/, next to the code, or in code/ when
+// they are part of what the learner reads and judges. Summary asks what the code does; Issues are what the learner must
 // judge (and, for mismatches, instruct the AI about). A review has either
 // Issues or Clean: Clean means the code is fine as it is, there is no fixed/,
 // and the notes say why lines that look wrong are right for this request.
-// Clean reviews are only used as later reviews, never in the curriculum.
 //
 // Change marks a review of a change across files: before/ holds the files the
 // AI was given and code/ the same files after its change. The learner picks
@@ -171,6 +194,7 @@ type CleanNote struct {
 	File        string `json:"file"`
 	Lines       [2]int `json:"lines"`
 	Explanation Text   `json:"explanation"`
+	Folds       []Fold `json:"folds,omitempty"`
 }
 
 // SummarySpec: a multiple-choice question on what the AI's code does.
@@ -211,6 +235,7 @@ type Issue struct {
 	Instruction Text            `json:"instruction"` // what a good instruction to the AI must contain (grading rubric)
 	Example     *Example        `json:"example,omitempty"`
 	Trace       *Text           `json:"trace,omitempty"`
+	Folds       []Fold          `json:"folds,omitempty"`
 	HiddenTests []string        `json:"hiddenTests,omitempty"`
 }
 
@@ -251,6 +276,7 @@ type Condition struct {
 	Explanation Text   `json:"explanation"`
 	Shown       *Text  `json:"shown,omitempty"`
 	GradingNote *Text  `json:"gradingNote,omitempty"`
+	Folds       []Fold `json:"folds,omitempty"`
 }
 
 // Catalog is a whole language directory (e.g. content/go) in memory.

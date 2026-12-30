@@ -9,6 +9,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ProblemView } from '@/content/views'
 import { Check } from '@/components/Check'
 import { Markdown } from '@/markdown/Markdown'
+import { Folds } from './Folds'
 import { recordAttemptAction } from '@/progress/actions'
 import { useCombo } from './combo'
 import { useRunKey } from '@/runner/useRunKey'
@@ -118,6 +119,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
       }
     >
       <Markdown source={view.prompt} />
+      <Folds folds={view.folds} />
       <PrepareStatus />
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={() => start(() => runner.run(files))} className="btn">
@@ -145,6 +147,7 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
             </p>
           )}
           <Markdown source={view.explanation} />
+          <Folds folds={view.folds} after />
         </div>
       )}
       {/* 해설은 한 번 채점해 본 뒤에만 열 수 있다. 초기화와 해설은 주 동작이 아니라 글자 버튼이다. */}

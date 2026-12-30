@@ -26,6 +26,37 @@
           ]
         }
       ]
+    },
+    {
+      "id": "reading",
+      "title": {
+        "ko": "읽기",
+        "en": "Reading"
+      },
+      "rounds": [
+        {
+          "id": "tests",
+          "concepts": [
+            "empty"
+          ],
+          "card": "card.tests.001",
+          "practice": [],
+          "assessment": []
+        }
+      ]
+    }
+  ],
+  "outline": [
+    {
+      "title": {
+        "ko": "빈 값",
+        "en": "Empty values"
+      },
+      "lessons": [
+        {
+          "round": "falsy-values"
+        }
+      ]
     }
   ]
 }

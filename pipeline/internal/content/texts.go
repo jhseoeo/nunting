@@ -16,10 +16,22 @@ func ProblemTexts(p *Problem) []NamedText {
 	for i := range p.Hints {
 		out = append(out, NamedText{fmt.Sprintf("hints[%d].text", i), &p.Hints[i].Text})
 	}
-	if p.Card != nil && p.Card.Intro != nil {
-		out = append(out, NamedText{"card.intro", p.Card.Intro})
+	out = append(out, foldTexts("", p.Folds)...)
+	if p.Card != nil {
+		if p.Card.Intro != nil {
+			out = append(out, NamedText{"card.intro", p.Card.Intro})
+		}
+		if p.Card.Question != nil {
+			out = append(out, NamedText{"card.question", p.Card.Question})
+		}
+		for i := range p.Card.Does {
+			out = append(out, NamedText{fmt.Sprintf("card.does[%d]", i), &p.Card.Does[i]})
+		}
 	}
 	if p.Quiz != nil {
+		if p.Quiz.Question != nil {
+			out = append(out, NamedText{"quiz.question", p.Quiz.Question})
+		}
 		for i := range p.Quiz.Does {
 			out = append(out, NamedText{fmt.Sprintf("quiz.does[%d]", i), &p.Quiz.Does[i]})
 		}
@@ -51,6 +63,7 @@ func ProblemTexts(p *Problem) []NamedText {
 			if tr := r.Issues[i].Trace; tr != nil {
 				out = append(out, NamedText{fmt.Sprintf("review.issues[%d].trace", i), tr})
 			}
+			out = append(out, foldTexts(fmt.Sprintf("review.issues[%d].", i), r.Issues[i].Folds)...)
 			if ex := r.Issues[i].Example; ex != nil {
 				for k := range ex.Steps {
 					out = append(out, NamedText{fmt.Sprintf("review.issues[%d].example.steps[%d].does", i, k), &ex.Steps[k].Does})
@@ -59,6 +72,7 @@ func ProblemTexts(p *Problem) []NamedText {
 		}
 		for i := range r.Clean {
 			out = append(out, NamedText{fmt.Sprintf("review.clean[%d].explanation", i), &r.Clean[i].Explanation})
+			out = append(out, foldTexts(fmt.Sprintf("review.clean[%d].", i), r.Clean[i].Folds)...)
 		}
 	}
 	if p.Brief != nil {
@@ -73,7 +87,18 @@ func ProblemTexts(p *Problem) []NamedText {
 			if note := p.Brief.Conditions[i].GradingNote; note != nil {
 				out = append(out, NamedText{fmt.Sprintf("brief.conditions[%d].gradingNote", i), note})
 			}
+			out = append(out, foldTexts(fmt.Sprintf("brief.conditions[%d].", i), p.Brief.Conditions[i].Folds)...)
 		}
+	}
+	return out
+}
+
+func foldTexts(at string, folds []Fold) []NamedText {
+	var out []NamedText
+	for i := range folds {
+		out = append(out,
+			NamedText{fmt.Sprintf("%sfolds[%d].ask", at, i), &folds[i].Ask},
+			NamedText{fmt.Sprintf("%sfolds[%d].answer", at, i), &folds[i].Answer})
 	}
 	return out
 }

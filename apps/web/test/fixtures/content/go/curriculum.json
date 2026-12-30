@@ -78,6 +78,17 @@
             "review.files.001"
           ],
           "assessment": []
+        },
+        {
+          "id": "tests",
+          "concepts": [
+            "functions"
+          ],
+          "card": "card.tests.001",
+          "practice": [
+            "review.tests.001"
+          ],
+          "assessment": []
         }
       ]
     }

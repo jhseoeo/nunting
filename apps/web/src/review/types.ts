@@ -1,6 +1,7 @@
 // 리뷰 채점의 한도와 결과 타입. 클라이언트(ReviewStep)도 쓰므로 zod 같은 서버 의존성을 두지 않는다.
 import type { SourceFile } from '@prolang/runner'
 import type { FigureView } from '../content/figure.ts'
+import type { FoldView } from '../content/folds.ts'
 import type { LessonCard } from '../learn/lessonCard.ts'
 import type { LearnedEvent } from '../mastery/learned.ts'
 
@@ -32,10 +33,10 @@ export type ReviewGradeResult = {
 export type Example = { issue: number; steps: string[]; file: SourceFile }
 
 // 고칠 곳처럼 보이지만 이 요청에서는 맞는 줄과 그 이유.
-export type CleanNote = { file: string; lines: [number, number]; explanation: string }
+export type CleanNote = { file: string; lines: [number, number]; explanation: string; folds?: FoldView[] }
 
 // 정답 키. instruction: AI에게 이렇게 보내면 된다는 지시의 예. card: 그 밑구조를 가르친 설명 카드(없으면 뺀다).
-export type ReviewKey = { file: string; lines: [number, number]; pitfallId?: string; pitfallName: string; explanation: string; instruction: string; figure?: FigureView; card?: LessonCard }[]
+export type ReviewKey = { file: string; lines: [number, number]; pitfallId?: string; pitfallName: string; explanation: string; instruction: string; figure?: FigureView; folds?: FoldView[]; card?: LessonCard }[]
 
 // 답을 열었을 때 받는 것. withheld: 정답을 알려 줘서 그때까지 숨긴 피드백. 어느 답에 쓴 것인지는 줄과 지시로 찾는다(rewrite.ts withOpened).
 export type OpenedReview = { key: ReviewKey; withheld: (ReviewMark & { feedback: string })[] }

@@ -7,12 +7,13 @@ import { highlightCode, type CodeFileView } from '../code/highlight.ts'
 import type { Locale } from '../i18n/locale.ts'
 import type { BundledProblem } from './build.ts'
 import { figureView, type FigureView } from './figure.ts'
-import type { Try } from './schema.ts'
+import { foldViews, type FoldView } from './folds.ts'
+import type { Text, Try } from './schema.ts'
 import { pickText } from './text.ts'
 
-export type ProblemView =
-  | { id: string; type: 'card'; intro?: string; prompt: string; example: CodeFileView[]; expectedOutput: string; predict?: { choices: string[]; answer: number }; tries?: Try[]; figure?: FigureView; values?: CodeValue[] }
-  | { id: string; type: 'quiz'; prompt: string; code: CodeFileView[]; does?: true; choices: string[]; answer: number; explanation: string; figure?: FigureView; values?: CodeValue[] }
+export type ProblemView = { folds?: FoldView[] } & (
+  | { id: string; type: 'card'; intro?: string; prompt: string; example: CodeFileView[]; expectedOutput: string; predict?: { does?: true; question?: string; choices: string[]; answer: number }; tries?: Try[]; figure?: FigureView; values?: CodeValue[] }
+  | { id: string; type: 'quiz'; prompt: string; code: CodeFileView[]; does?: true; question?: string; choices: string[]; answer: number; explanation: string; figure?: FigureView; values?: CodeValue[] }
   | {
       id: string
       type: 'write'
@@ -35,6 +36,7 @@ export type ProblemView =
       counts: { mismatch: number; practice: number }
     }
   | { id: string; type: 'brief'; prompt: string; request: string; code: CodeFileView[]; conditionCount: number; maxLines: 5 }
+  )
 
 async function highlightFiles(files: SourceFile[] = []): Promise<CodeFileView[]> {
   return Promise.all(files.map(async (f) => ({ name: f.name, lines: await highlightCode(f.name, f.content) })))
@@ -77,8 +79,11 @@ async function changedFiles(before: SourceFile[], after: SourceFile[]): Promise<
   )
 }
 
+// 말로 답하는 문제가 스스로 적은 질문. 없으면 화면이 정한 질문을 쓴다.
+const question = (q: Text | undefined, locale: Locale) => (q ? { question: pickText(q, locale) } : {})
+
 export async function toProblemView(p: BundledProblem, locale: Locale): Promise<ProblemView> {
-  const base = { id: p.id, prompt: pickText(p.prompt, locale) }
+  const base = { id: p.id, prompt: pickText(p.prompt, locale), ...foldViews(p.folds, locale) }
   const figure = p.figure && { figure: figureView(p.figure, locale) }
   switch (p.type) {
     case 'card':
@@ -91,6 +96,7 @@ export async function toProblemView(p: BundledProblem, locale: Locale): Promise<
         ...figure,
         ...codeValues(p, p.files.example),
         ...(p.card.choices && p.card.answer !== undefined && { predict: { choices: p.card.choices, answer: p.card.answer } }),
+        ...(p.card.does && p.card.answer !== undefined && { predict: { does: true as const, ...question(p.card.question, locale), choices: p.card.does.map((c) => pickText(c, locale)), answer: p.card.answer } }),
         ...(p.card.tries && { tries: p.card.tries }),
       }
     case 'quiz':
@@ -101,7 +107,7 @@ export async function toProblemView(p: BundledProblem, locale: Locale): Promise<
         ...codeValues(p, p.files.code),
         code: withHints(p, await highlightFiles(p.files.code), locale),
         ...('does' in p.quiz
-          ? { does: true as const, choices: p.quiz.does.map((c) => pickText(c, locale)) }
+          ? { does: true as const, ...question(p.quiz.question, locale), choices: p.quiz.does.map((c) => pickText(c, locale)) }
           : { choices: p.quiz.choices }),
         answer: p.quiz.answer,
         explanation: pickText(p.quiz.explanation, locale),

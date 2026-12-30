@@ -12,6 +12,7 @@ export {
 } from './errors.ts'
 export { readStream, sha256Hex } from './download.ts'
 export { DEFAULT_MAX_OUTPUT_BYTES, DEFAULT_TIMEOUT_MS, invalidOption } from './options.ts'
+export { reportOf } from './report.ts'
 export type {
   Diagnostic,
   ExecResult,

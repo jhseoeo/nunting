@@ -53,9 +53,10 @@ func (d Diagnostic) String() string {
 }
 
 type Test struct {
-	Name   string `json:"name"`
-	Passed bool   `json:"passed"`
-	Output string `json:"output"`
+	Name    string `json:"name"`
+	Passed  bool   `json:"passed"`
+	Skipped bool   `json:"skipped"`
+	Output  string `json:"output"`
 }
 
 // Report is the result of `check`, `lint`, `run`, `test` and `strict`; each fills the

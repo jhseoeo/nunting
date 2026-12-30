@@ -1,6 +1,6 @@
 'use client'
 
-import { DEFAULT_TIMEOUT_MS } from '@prolang/runner'
+import { DEFAULT_TIMEOUT_MS, reportOf } from '@prolang/runner'
 import { useTranslations } from 'next-intl'
 import { Places } from '@/learn/lines'
 import { ShownPanel } from '@/learn/OutcomePanel'
@@ -12,6 +12,17 @@ const text = 'max-h-56 overflow-auto font-mono'
 // 줄바꿈 글자는 덩이 안에 남긴다. 복사해도 줄이 그대로 나뉜다.
 const errorLines = (s: string) => s.split(/(?<=\n)/).map((line, i) => (
   <span key={i}>
+    <Places text={line} />
+  </span>
+))
+
+// 테스트를 돌린 글. 테스트마다의 결과 줄만 색이 다르고, 준비 줄(=== RUN)은 흐리다. 글자는 도구가 찍은 그대로다.
+const lineLook = (line: string) => {
+  const word = /^\s*(?:--- )?(PASS|FAIL|SKIP)\b/.exec(line)?.[1]
+  return word === 'PASS' ? 'text-ok' : word === 'FAIL' ? 'text-alert' : word === 'SKIP' || line.startsWith('=== ') ? 'text-soft' : undefined
+}
+const reportLines = (s: string) => s.split(/(?<=\n)/).map((line, i) => (
+  <span key={i} className={lineLook(line)}>
     <Places text={line} />
   </span>
 ))
@@ -45,6 +56,15 @@ export function RunOutput({ busy, last }: { busy: boolean; last: LastRun | null 
               {errorLines(outcome.exec.stderr)}
             </pre>
           )}
+        </>
+      )}
+      {outcome?.kind === 'tested' && (
+        <pre data-testid="run-text" data-passed={outcome.allPassed} translate="no" className="max-h-72 overflow-auto font-mono text-[14px] leading-[1.65] font-medium whitespace-pre-wrap">
+          {reportLines(reportOf(outcome) || ' ')}
+        </pre>
+      )}
+      {(outcome?.kind === 'executed' || outcome?.kind === 'tested') && (
+        <>
           {outcome.exec.timedOut && <p className="text-[15px] text-board-alert">{w('timedOut', { seconds: DEFAULT_TIMEOUT_MS / 1000 })}</p>}
           {outcome.exec.truncated && <p className="text-[15px] text-board-alert">{w('truncated')}</p>}
         </>

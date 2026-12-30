@@ -16,8 +16,9 @@ import (
 // the first group that fails ends the run. The second result is always true:
 // a human must read the summary question.
 //
-//  1. code/ and fixed/ hold no test file; tests/ and hidden/ hold only
-//     test files, with no file name shared between them.
+//  1. The tests that came with the code are in tests/, or in code/ (and fixed/)
+//     when the learner is to judge them too, never in both. tests/ and hidden/
+//     hold only test files, with no file name shared with the visible ones.
 //  2. Issues point at real lines and known pitfalls, their alsoLines belong to
 //     no other line list, and every hiddenTests name is a
 //     test in hidden/. The code an issue tells the learner
@@ -49,8 +50,16 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 	var fs []Finding
 	code, f := checkDir(ctx, env, p, dirCheck{name: "code", imports: true, learner: true})
 	fs = append(fs, f...)
-	tests, f := checkDir(ctx, env, p, dirCheck{name: "tests", imports: true, learner: true})
-	fs = append(fs, f...)
+	lang := env.lang()
+	_, own := splitTests(lang, code) // tests that are part of the code to judge
+	tests := map[string][]byte{}
+	if _, err := os.Stat(filepath.Join(p.Dir, "tests")); err == nil || len(own) == 0 {
+		tests, f = checkDir(ctx, env, p, dirCheck{name: "tests", imports: true, learner: true})
+		fs = append(fs, f...)
+		if len(own) > 0 {
+			fs = append(fs, schema(p, "tests/: code/ holds tests already; keep them in one place")...)
+		}
+	}
 	hidden, f := checkDir(ctx, env, p, dirCheck{name: "hidden"})
 	fs = append(fs, f...)
 	fixed := code
@@ -62,26 +71,26 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 	}
 
 	// Rule 1: file naming.
-	lang := env.lang()
 	for _, d := range []struct {
 		dir   string
 		files map[string][]byte
-		test  bool
-	}{{"tests", tests, true}, {"hidden", hidden, true}, {"code", code, false}, {"fixed", fixed, false}} {
+	}{{"tests", tests}, {"hidden", hidden}} {
 		for _, name := range sortedKeys(d.files) {
-			isTest := lang.isTest(name)
-			switch {
-			case d.test && !isTest:
+			if !lang.isTest(name) {
 				fs = append(fs, schema(p, "%s/%s: test files must be named %s", d.dir, name, lang.testFile())...)
-			case !d.test && isTest:
-				fs = append(fs, schema(p, "%s/%s: must not be a %s file", d.dir, name, lang.testFile())...)
 			}
 		}
 	}
+	if _, kept := splitTests(lang, fixed); strings.Join(sortedKeys(kept), " ") != strings.Join(sortedKeys(own), " ") {
+		fs = append(fs, schema(p, "fixed/: test files %v, but code/ has %v", sortedKeys(kept), sortedKeys(own))...)
+	}
 	for _, name := range sortedKeys(hidden) {
-		if _, clash := tests[name]; clash {
-			fs = append(fs, schema(p, "hidden/%s: same file name exists in tests/", name)...)
+		if _, clash := merge(tests, own)[name]; clash {
+			fs = append(fs, schema(p, "hidden/%s: same file name exists among the visible tests", name)...)
 		}
+	}
+	if p.Review.Change && len(own) > 0 {
+		fs = append(fs, schema(p, "code/: the tests of a change across files go in tests/")...)
 	}
 	var before map[string][]byte
 	if p.Review.Change {
@@ -114,8 +123,11 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 	}
 
 	// Rule 3: code builds, tests/ follow the browser runner's contract and pass.
-	if bs := buildCode(ctx, env, p, "code", code); len(bs) > 0 {
-		return append(fs, bs...)
+	program, _ := splitTests(lang, code)
+	if len(own) == 0 { // else the test run below builds it: there may be no main to build
+		if bs := buildCode(ctx, env, p, "code", code); len(bs) > 0 {
+			return append(fs, bs...)
+		}
 	}
 	if env.lang().vetsCode() {
 		res, f := toolIn(ctx, env, p, "code", code, opVet)
@@ -128,8 +140,8 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 			return append(fs, Finding{p.ID, "E_TOOL_CATCHES", "code/: " + env.lang().label(opVet) + " already points at something:\n" + clip(res.Stdout+res.Stderr)})
 		}
 	}
-	if err := env.lang().testContract(ctx, code, tests); err != nil {
-		return append(fs, Finding{p.ID, "E_TEST_CONTRACT", "tests/: " + err.Error()})
+	if err := env.lang().testContract(ctx, program, merge(tests, own)); err != nil {
+		return append(fs, Finding{p.ID, "E_TEST_CONTRACT", "visible tests: " + err.Error()})
 	}
 	res, f2 := toolIn(ctx, env, p, "tests", merge(code, tests), opTest)
 	switch {
@@ -138,7 +150,7 @@ func reviewFindings(ctx context.Context, env Env, p *content.Problem) []Finding 
 	case res.TimedOut:
 		return append(fs, Finding{p.ID, "E_TIMEOUT", "code/ + tests/: " + env.lang().label(opTest) + " exceeded " + env.timeout().String()})
 	case res.ExitCode != 0:
-		return append(fs, Finding{p.ID, "E_VISIBLE_FAILS", "code/ fails the visible tests in tests/:\n" + clip(res.Stdout+res.Stderr)})
+		return append(fs, Finding{p.ID, "E_VISIBLE_FAILS", "code/ fails the visible tests:\n" + clip(res.Stdout+res.Stderr)})
 	}
 
 	// Rule 4: the hidden tests expose each mismatch, and only those.

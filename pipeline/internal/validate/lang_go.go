@@ -8,6 +8,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"regexp"
 	"strings"
 
 	"prolang/internal/content"
@@ -40,6 +41,7 @@ var goArgs = map[op][]string{
 	opCompileTests: {"test", "-count=1", "-run", "^$", "."},
 	opTest:         {"test", "-count=1", "."},
 	opTestResults:  {"test", "-count=1", "-json", "."},
+	opTestReport:   {"test", "-count=1", "-v", "."},
 	opTestStrict:   {"test", "-race", "-count=1", "."},
 	opVet:          {"vet", "."},
 }
@@ -60,7 +62,29 @@ func (goLang) run(ctx context.Context, env Env, files map[string][]byte, o op) (
 	if o == opTestResults {
 		r.Failed = failedTests(r.Stdout, r.ExitCode)
 	}
+	if o == opTestReport {
+		r.Report = testReport(r.Stdout)
+	}
 	return r, nil
+}
+
+var (
+	testLine = regexp.MustCompile(`(?m)^=== RUN `)
+	testEnd  = regexp.MustCompile(`(?m)^(PASS|FAIL)\n`)
+	testTime = regexp.MustCompile(`\(\d+\.\d\ds\)`)
+)
+
+// testReport cuts what go test -v prints to what the test binary itself prints,
+// which is all there is in the browser: the lines go adds after the last PASS or
+// FAIL name the package and the time. Times are written as 0.00s.
+func testReport(out string) string {
+	if !testLine.MatchString(out) {
+		return ""
+	}
+	if at := testEnd.FindStringIndex(out); at != nil {
+		out = out[:at[1]]
+	}
+	return testTime.ReplaceAllString(out, "(0.00s)")
 }
 
 // checkFiles: every file is gofmt-clean, imports are on the browser's

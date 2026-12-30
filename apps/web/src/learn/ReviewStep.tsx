@@ -23,6 +23,7 @@ import { PlaceLinks, PointLines, useFileNav } from './lines'
 import { ChangeFiles } from './ChangeFiles'
 import { Figure } from './Figure'
 import { FeedbackText } from './FeedbackText'
+import { Folds } from './Folds'
 import { MissExamples } from './MissExamples'
 import { GradeAlerts, LearnedBanner, RequestPanel, RewriteBar, Score, useGradeSubmit } from './GradeParts'
 import { SummaryQuestion } from './SummaryQuestion'
@@ -449,6 +450,7 @@ export function ReviewStep({
                 <Markdown source={codeNotes.join('\n\n')} />
               </div>
             )}
+            <Folds folds={view.folds} />
           </>
         }
       >
@@ -491,9 +493,12 @@ export function ReviewStep({
                 {t('nothing')}
               </button>
             )}
-            <button type="button" disabled={tests.busy} onClick={() => tests.run(edited)} className="btn">
-              {t('runTests')}
-            </button>
+            {/* 테스트가 코드 칸에 있으면 실행이 테스트를 돌린다 */}
+            {view.tests.length > 0 && (
+              <button type="button" disabled={tests.busy} onClick={() => tests.run(edited)} className="btn">
+                {t('runTests')}
+              </button>
+            )}
             <GradeAlerts failed={failed} expiredNext={expiredNext} />
           </div>
         )}
@@ -526,6 +531,7 @@ export function ReviewStep({
                   {t('clean.why')} <Lines {...n} onOpen={openLines} />
                 </p>
                 <Markdown source={n.explanation} />
+                <Folds folds={n.folds} />
               </div>
             ))}
             {key?.map((is, k) => (
@@ -552,6 +558,7 @@ export function ReviewStep({
                 </div>
                 <Markdown source={is.explanation} />
                 {is.figure && edited === null && <Figure figure={is.figure} />}
+                <Folds folds={is.folds} />
               </div>
             ))}
           </div>

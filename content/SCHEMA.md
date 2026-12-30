@@ -34,7 +34,7 @@ content/go/
 | 단추 | 버튼 |
 
 - Go의 새 레슨은 해요체로 쓴다. 옆 사람에게 말하듯이, 화면마다 제일 중요한 것부터 말한다. 레슨 글, 출력 예측의 해설, 리뷰의 여는 말과 코드 설명, 한 줄 요약의 보기, `shown`, 그림의 `alt`, 도감의 `summary`가 모두 그렇다.
-  - 지금은 `hello-world`, `variables`, `functions`, `if-for`, `slices`, `maps`, `structs`, `errors`, `stdlib`, `read-file`, `read-files`, `slice-window` 레슨, 그리고 `int-division` 리뷰만 해요체다. 나머지 Go 레슨과 다른 언어의 레슨은 아직 예전 평서체(`~다`) 그대로다. 한 레슨 안에서 섞지 않는다.
+  - 지금은 `hello-world`, `variables`, `functions`, `if-for`, `slices`, `maps`, `structs`, `errors`, `stdlib`, `read-tests`, `read-file`, `read-files`, `slice-window` 레슨, 그리고 `int-division` 리뷰만 해요체다. 나머지 Go 레슨과 다른 언어의 레슨은 아직 예전 평서체(`~다`) 그대로다. 한 레슨 안에서 섞지 않는다.
   - AI에게 하는 말(`request`, `instruction`)은 사람이 AI에게 치는 말투로 둔다. 채점기만 읽는 글(`shown`이 있는 issue의 `explanation`, `gradingNote`)은 말투 때문에 고치지 않는다.
   - 코드를 줄마다 읽어 주지 않는다. 줄 번호는 그 줄을 찾아봐야 할 때만 쓴다. 뜻풀이는 그 말이 필요한 자리에서 지나가듯 하고, 에러는 고쳐서 실행해 보게 한다. 교훈이나 요약으로 끝맺지 않는다.
   - 실행, 호출, 출력, 선언, 에러처럼 개발자가 쓰는 말로 적는다. "돈다, 부른다, 찍는다"로 바꿔 쓰지 않는다.
@@ -48,15 +48,15 @@ content/go/
 
 | 유형 | 하위 디렉터리 | 내용 | 학습자에게 보이는가 |
 | --- | --- | --- | --- |
-| `card` | `example/` | 카드 예제. 실행 출력이 `expectedOutput`과 같아야 한다 | 보임 |
-| `quiz` | `code/` | 퀴즈 코드. 실행 출력이 `choices[answer]`와 같아야 한다 | 보임 |
+| `card` | `example/` | 카드 예제. 실행 출력이 `expectedOutput`과 같아야 한다. 테스트 파일이 있으면 테스트를 돌린 출력이다 | 보임 |
+| `quiz` | `code/` | 퀴즈 코드. 실행 출력이 `choices[answer]`와 같아야 한다. 테스트 파일은 카드와 같다 | 보임 |
 | `write` | `starter/` | 학습자가 받아서 고치는 코드 | 보임 |
 | | `solution/` | 정답 코드 | 첫 출시에는 안 보임 (앱이 정답 공개용으로 쓸 수 있다) |
 | | `tests/` | 채점용 테스트. 브라우저에서 `starter/`(학습자가 고친 것)와 함께 돈다 | 숨김, 배포됨 |
 | | `wrong/<n>/` | 흔한 오답(1개 이상). 검증 전용 | 배포 안 함 |
 | `review` | `code/` | AI가 짠 코드 (지적할 것이 들어 있다) | 보임 |
 | | `before/` | `change`인 리뷰만. AI가 바꾸기 전의 파일 | 보임 (바뀐 줄로) |
-| | `tests/` | 보이는 테스트 | 보임 |
+| | `tests/` | 보이는 테스트. 테스트도 읽고 지시할 거리면 `tests/`를 두지 않고 `code/`에 둔다 | 보임 |
 | | `hidden/` | 요청을 담은 숨은 테스트. issue의 `hiddenTests`가 가리키는 `TestXxx`가 여기 있다 | 배포 안 함 |
 | | `fixed/` | 모든 지적을 고친 코드 | 배포 안 함 |
 | | `examples/` (선택) | 받은 코드가 언제 어긋나는지 보여 주는 파일. issue의 `example`이 가리킨다 | 틀린 답을 낸 뒤에만 |
@@ -129,6 +129,14 @@ content/go/
 - `card` / `quiz` / `write` / `review` / `brief` 중 `type`과 같은 이름의 spec이 정확히 하나만 있어야 한다.
 
 - `hints`: 문법에서 막힌 사람만 눌러 보는 한 줄. `{"file", "line", "text"}`의 목록이고 없으면 뺀다. 그 줄 끝에 `?`로 나온다. 본문에서는 문법을 설명하지 않는다.
+- `folds`: 접어 두는 질문. `{"ask": 질문, "answer": 답, "after": true}`의 목록이고 없으면 뺀다(`ask`, `answer`는 `Text`). 화면에는 질문만 한 줄로 보이고 누르면 그 자리에서 답이 열린다. 어느 레슨, 어느 언어에서나 쓴다.
+  - 바로 보이는 글에는 지금 코드를 읽고 문제를 푸는 데 필요한 것을 모두 남긴다. 하나도 안 열어도 모든 줄을 말할 수 있고 문제를 풀 수 있어야 한다. 이런 설명은 길어도 접지 않는다.
+  - 접는 것은 왜 필요한지, 왜 이렇게 생겼는지, 다른 방법은 없는지, 더 깊은 규칙이다. 읽을 사람이 눌러서 연 글이니 짧게 줄이지 말고 충분히 설명한다.
+  - `ask`는 읽던 사람이 정말 할 만한 질문이고 `?`로 끝난다. "더 알아보기", "참고"는 쓰지 않는다. 할 말이 없는 화면에는 두지 않는다. 한 자리에 많아야 둘이다.
+  - 답이 새는 질문은 `after`를 적어 답을 고른 뒤에 나오게 한다. 답을 고르는 화면(`choices`, `does`, `tries`가 있는 카드, quiz, write)에서만 쓴다.
+  - 리뷰와 조건 쓰기는 issue, `clean`, 조건 안에 `folds`를 적으면 그 해설 밑에 나온다. 답을 연 뒤에만 보이는 자리라 `after`가 필요 없다. 채점하는 모델에는 보내지 않는다.
+  - 답에는 코드 블록과 줄 링크를 쓸 수 있다.
+  - `hints`와 나눠 쓴다. `hints`는 코드의 한 줄에 붙는 문법 한마디이고, `folds`는 글에 딸린 질문과 긴 답이다.
 - `values`: 코드를 돌린 뒤나 답을 고른 뒤 그 줄 밑에 매다는 값. `{"line", "expr", "value"}`의 목록이고 없으면 뺀다. Go의 `card`와 `quiz`에서만 쓴다. 파일이 여럿이면 `"file"`도 적는다. 안 적으면 이름순으로 첫 파일이다.
   - `expr`은 그 줄에 적힌 그대로, `value`는 `%#v`가 찍는 그대로 적는다(`"mina"`, `9.5`, `true`). 그 줄에서 선언하거나 대입하는 이름은 줄이 돈 뒤의 값이고, 나머지는 줄이 돌기 전의 값이다.
   - 검증기가 그 줄 앞뒤에 값을 찍는 문장을 넣어 실제로 돌려 본다. 다르면 `E_OUTPUT_MISMATCH`다. 한 번만 도는 줄에만 쓴다.
@@ -140,6 +148,7 @@ content/go/
 
 ### CardSpec
 - `intro`: 답을 고르거나 돌려 보기 전에도 보이는 글 (`Text`). 없으면 뺀다. 코드를 읽는 데 필요한 뜻을 적고, 출력을 고르는 카드에서는 답을 말하지 않는다.
+- `question`, `does`: 출력을 고르는 대신 질문에 답하게 한다. 규칙은 QuizSpec과 같다. `question`은 `does`가 있을 때만 쓴다.
 - `choices`, `answer`: 있으면 글보다 먼저 출력을 고르게 한다. 규칙은 QuizSpec과 같다. 글(`prompt`)은 고른 뒤에 나온다. 둘 다 있거나 둘 다 없어야 한다.
 - `tries`: 코드를 직접 돌리고 고쳐 보게 한다. 글(`prompt`)은 첫 번째를 한 뒤에, 컴파일 에러를 보는 카드는 에러를 본 뒤에 나온다. `choices`와 함께 쓰지 않고, `example/`은 파일 하나여야 한다. 화면의 할 일 문장은 `messages`의 `try`에 있고, 했는지는 `apps/web/src/learn/tries.ts`가 실행 결과로 정한다.
   - `{"do": "run"}`: 그대로 돌린다. `{"do": "text", "line": 6}`: 그 줄의 따옴표 안을 바꿔 돌린다.
@@ -157,6 +166,7 @@ content/go/
 - `answer`: 정답 인덱스(0부터).
 - `explanation`: 해설 (`Text`).
 - `does`, `expectedOutput`: 출력 대신 "이 코드는 무엇을 하나요?"를 묻는 quiz에서 `choices` 자리에 쓴다. `choices`와 함께 쓰면 `E_SCHEMA`다.
+  - `question`: "이 코드는 무엇을 하나요?" 대신 물을 말 (`Text`). 없으면 앱의 문구가 나온다.
   - `does`는 보기 3~4개(`Text`의 목록)이고 서로 달라야 한다. 코드를 읽어야만 고를 수 있게 보기끼리 길이와 짜임을 맞추고, 틀린 보기도 있을 법한 코드로 적는다. 변수 이름을 그대로 옮긴 말 대신 무엇에 쓰는 코드인지 적는다.
   - `expectedOutput`은 `code/`의 표준 출력 전체다. 규칙은 CardSpec과 같다. 화면은 답을 고른 뒤에 보여 준다.
 
@@ -271,7 +281,8 @@ content/go/
 ### review
 아래 규칙을 차례로 적용하고, 앞 규칙에서 걸리면 거기서 멈춘다. 결과는 늘 `HUMAN`이다(요약 문제를 사람이 읽는다).
 
-1. 파일 규칙: `code/`·`fixed/`에는 `_test.go`가 없고, `tests/`·`hidden/`에는 `_test.go`만 있다.
+1. 파일 규칙: `code/`·`fixed/`에는 `_test.go`가 없고, `tests/`·`hidden/`에는 `_test.go`만 있다. 테스트를 읽는 리뷰는 `code/`에 `_test.go`가 있고 `tests/`가 없다.
+   그때는 `code/`의 테스트가 보이는 테스트라 `code/`에서 통과해야 하고, `fixed/`에도 같은 이름의 테스트 파일이 있어야 한다. 변경 리뷰(`change`)는 `tests/`만 쓴다.
    `tests/`와 `hidden/`에 같은 파일 이름이 있으면 안 된다 (`E_SCHEMA`).
 2. issue마다 `file`이 `code/`에 있고 `lines`와 `alsoLines`가 파일 안이어야 한다(`E_LINES_RANGE`). `alsoLines`의 줄이
    어느 issue의 `lines`나 다른 `alsoLines`와 겹치거나 `why`가 비면 `E_SCHEMA`다. `hiddenTests`의 이름마다

@@ -1,0 +1,87 @@
+{
+  "id": "review.tests.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "functions"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "functions"
+  ],
+  "prompt": {
+    "ko": "AI가 코드와 테스트를 함께 보냈다.",
+    "en": "The AI sent the code with its test."
+  },
+  "review": {
+    "request": {
+      "ko": "배송비를 구해 줘. 30부터는 무료이고 그 밑은 5야.",
+      "en": "Work out the fee. It is free from 30 and 5 below that."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "30이 넘으면 0, 아니면 5를 돌려준다.",
+          "en": "It returns 0 above 30 and 5 otherwise."
+        },
+        {
+          "ko": "총액에 5를 더한다.",
+          "en": "It adds 5 to the total."
+        },
+        {
+          "ko": "총액이 짝수인지 돌려준다.",
+          "en": "It tells whether the total is even."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "돌려주는 식을 읽으면 된다.",
+        "en": "Read the returned expression."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "name": {
+          "ko": "딱 30일 때 배송비",
+          "en": "Fee at exactly 30"
+        },
+        "file": "fee.go",
+        "lines": [
+          5,
+          5
+        ],
+        "alsoLines": [
+          {
+            "file": "fee_test.go",
+            "line": 7,
+            "why": "the test wants the wrong fee"
+          }
+        ],
+        "explanation": {
+          "ko": "딱 30일 때도 무료여야 해요. 테스트의 `want`도 0이어야 해요.",
+          "en": "It must be free at exactly 30, and the test's `want` must be 0."
+        },
+        "instruction": {
+          "ko": "딱 30일 때도 무료로 하고 테스트의 want도 0으로 바꿔 줘.",
+          "en": "Make it free at exactly 30 and make the test want 0."
+        },
+        "folds": [
+          {
+            "ask": {
+              "ko": "테스트가 통과했는데 왜 틀렸나요?",
+              "en": "Why is it wrong when the test passes?"
+            },
+            "answer": {
+              "ko": "테스트가 틀린 값을 기다려서 통과했어요.",
+              "en": "The test waits for the wrong value."
+            }
+          }
+        ],
+        "hiddenTests": [
+          "TestHiddenFeeAtTheLimit"
+        ]
+      }
+    ]
+  }
+}

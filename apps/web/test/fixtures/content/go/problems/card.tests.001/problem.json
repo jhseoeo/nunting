@@ -1,0 +1,63 @@
+{
+  "id": "card.tests.001",
+  "type": "card",
+  "status": "approved",
+  "concepts": [
+    "functions"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "이 테스트는 40을 넣어 봐요.",
+    "en": "This test puts 40 in."
+  },
+  "folds": [
+    {
+      "ask": {
+        "ko": "테스트는 왜 필요한가요?",
+        "en": "Why write tests?"
+      },
+      "answer": {
+        "ko": "코드를 고칠 때마다 다시 돌려 볼 수 있어요. [fee_test.go 6번 줄](#fee_test.go:L6)의 40을 바꿔 보세요.\n\n```go\ngot := Fee(30) // wider than a phone screen, so the block scrolls and the answer keeps its width\n```",
+        "en": "You can run them again after every change. Try another number on [fee_test.go line 6](#fee_test.go:L6).\n\n```go\ngot := Fee(30) // wider than a phone screen, so the block scrolls and the answer keeps its width\n```"
+      }
+    },
+    {
+      "ask": {
+        "ko": "30은 왜 안 넣었나요?",
+        "en": "Why is 30 missing?"
+      },
+      "answer": {
+        "ko": "넣어 보면 5가 나와요.",
+        "en": "It gives 5."
+      },
+      "after": true
+    }
+  ],
+  "card": {
+    "intro": {
+      "ko": "테스트 하나가 있어요.",
+      "en": "There is one test."
+    },
+    "expectedOutput": "=== RUN   TestFee\n--- PASS: TestFee (0.00s)\nPASS\n",
+    "does": [
+      {
+        "ko": "30",
+        "en": "30"
+      },
+      {
+        "ko": "40",
+        "en": "40"
+      },
+      {
+        "ko": "0",
+        "en": "0"
+      }
+    ],
+    "question": {
+      "ko": "이 테스트는 `Fee`에 무엇을 넣나요?",
+      "en": "What does this test pass to `Fee`?"
+    },
+    "answer": 1
+  }
+}

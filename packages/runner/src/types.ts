@@ -25,7 +25,7 @@ export type RunOutcome =
 
 export type TestOutcome =
   | { kind: 'compile-error'; diagnostics: Diagnostic[]; raw: string }
-  | { kind: 'tested'; exec: ExecResult; tests: TestCaseResult[]; allPassed: boolean }
+  | { kind: 'tested'; exec: ExecResult; tests: TestCaseResult[]; allPassed: boolean; report?: string } // report: 테스트 도구가 찍은 글 그대로 (report.ts)
   | { kind: 'cancelled' }
 
 export type PrepareProgress = { loadedBytes: number; totalBytes: number; phase: 'download' | 'compile' | 'ready' }

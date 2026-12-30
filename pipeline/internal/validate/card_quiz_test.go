@@ -15,7 +15,7 @@ import (
 )
 
 var testEnv = Env{
-	Allowed:    map[string]bool{"fmt": true, "strings": true, "sort": true, "errors": true, "unsafe": true},
+	Allowed:    map[string]bool{"fmt": true, "strings": true, "sort": true, "errors": true, "testing": true, "unsafe": true},
 	RunTimeout: 30 * time.Second, // generous: `go run` builds first, and the suite runs packages in parallel
 }
 

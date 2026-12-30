@@ -8,6 +8,7 @@ import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { Mats } from './Choice'
 import { useCombo } from './combo'
+import { Folds } from './Folds'
 import { PointLines, useFileNav } from './lines'
 import { triesBeforeText, triesDone, type TryRun } from './tries'
 import { Workspace } from './Workspace'
@@ -33,6 +34,7 @@ export function TryCard({ view }: { view: Extract<ProblemView, { type: 'card' }>
     <PointLines value={nav.point}>
       <Workspace code={<LiveCode files={[file]} nav={nav} primary={done < tries.length} onRun={onRun} values={view.values} />}>
         {view.intro && <Markdown source={view.intro} />}
+        <Folds folds={view.folds} />
         <Mats over={done === tries.length}>
           <ol data-tries className="space-y-2">
             {tries.map((x, i) => (
@@ -59,8 +61,9 @@ export function TryCard({ view }: { view: Extract<ProblemView, { type: 'card' }>
         <div role="status" className="space-y-6 empty:hidden">
           {stuck && <p className="text-soft">{t('stuck', { reset: live('reset') })}</p>}
           {done >= triesBeforeText(tries) && (
-            <div data-try-text>
+            <div data-try-text className="space-y-6">
               <Markdown source={view.prompt} />
+              <Folds folds={view.folds} after />
             </div>
           )}
         </div>
