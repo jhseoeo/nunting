@@ -1,7 +1,7 @@
 'use client'
 
 import type { RunOutcome, SourceFile } from '@prolang/runner'
-import { basicSetup, Compartment, Decoration, EditorState, EditorView, gutter, GutterMarker, keymap, StateEffect, StateField, WidgetType, type DecorationSet, type Range } from '@uiw/react-codemirror'
+import { Compartment, Decoration, EditorState, EditorView, GutterMarker, lineNumberMarkers, RangeSet, StateEffect, StateField, WidgetType, type DecorationSet, type Range } from '@uiw/react-codemirror'
 import { useTranslations } from 'next-intl'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
@@ -12,8 +12,8 @@ import { RunOutput } from './RunOutput'
 import { useRunner } from '@/runner/RunnerProvider'
 import { useRunKey } from '@/runner/useRunKey'
 import { CodeView, type LineState } from './CodeView'
+import { editorSetup } from './editorSetup'
 import { useSyntax } from './editorSyntax'
-import { editorHighlight } from './editorTheme'
 import type { CodeFileView } from './highlight'
 import { carryLines, sameLines, type Origin } from './origin'
 import { Values, type CodeValue } from './Values'
@@ -21,7 +21,6 @@ import { wideCode } from './wide'
 
 // 바로 고치고 돌릴 수 있는 코드. 설명 카드, 출력 예측, 리뷰가 같이 쓴다. 편집 모드가 따로 없다: 코드 글자를 누르면 고치고,
 // 리뷰에서는 줄 번호를 누르면 그 줄에 지시를 단다(onLine). 지시와 판정은 처음 코드의 줄 번호로 다룬다. 줄이 밀리면 붙은 줄을 따라간다.
-// Tab은 들여쓰기이고 Esc를 누르면 실행 버튼으로 나온다.
 export type LiveReview = {
   lineState: (line: number) => LineState
   lineNote: (line: number) => ReactNode
@@ -34,51 +33,55 @@ export type LastRun = { edited: boolean; result: { outcome: Exclude<RunOutcome, 
 
 export const sourceOf = (file: CodeFileView): string => file.lines.map((l) => l.tokens.map((t) => t.content).join('')).join('\n') + '\n'
 
-type Row = { state: LineState; label: string | null } // label이 있으면 번호가 버튼이다
-type Marks = { deco: DecorationSet; rows: Map<number, Row & { origin: number }> } // rows의 키는 지금 줄 번호
+type Row = { origin: number; state: LineState; label: string | null } // label이 있으면 번호가 버튼이다
+type Marks = { deco: DecorationSet; numbers: RangeSet<GutterMarker> }
 const setMarks = StateEffect.define<Marks>()
 const marksField = StateField.define<Marks>({
-  create: () => ({ deco: Decoration.none, rows: new Map() }),
+  create: () => ({ deco: Decoration.none, numbers: RangeSet.empty }),
   update(value, tr) {
     for (const e of tr.effects) if (e.is(setMarks)) return e.value
-    return tr.docChanged ? { ...value, deco: value.deco.map(tr.changes) } : value
+    return tr.docChanged ? { deco: value.deco.map(tr.changes), numbers: value.numbers.map(tr.changes) } : value
   },
-  provide: (f) => EditorView.decorations.from(f, (v) => v.deco),
+  provide: (f) => [EditorView.decorations.from(f, (v) => v.deco), lineNumberMarkers.from(f, (v) => v.numbers)],
 })
 
 // React가 그리는 칸(지시 입력, 판정, ?)을 끼워 넣는 자리. 같은 key면 같은 DOM을 다시 써서 입력하던 글과 초점이 남는다.
 class Slot extends WidgetType {
   constructor(
     readonly dom: HTMLElement,
-    readonly block: boolean,
+    readonly shown = false, // 보여 주기만 하는 칸(값). 여기를 눌러도 편집기가 받아서 커서가 남는다
   ) {
     super()
   }
   eq(other: Slot) {
     return other.dom === this.dom
   }
+  ignoreEvent() {
+    return !this.shown
+  }
   toDOM() {
     return this.dom
   }
 }
 
+// 리뷰의 줄 번호. 누르면 그 줄에 지시를 다는 버튼이고, 판정이 나오면 번호에 표시가 남는다. CodeMirror의 줄 번호 자리에 대신 들어간다(lineNumberMarkers).
 class LineNumber extends GutterMarker {
   constructor(
     readonly n: number,
-    readonly row: (Row & { origin: number }) | undefined,
+    readonly row: Row,
   ) {
     super()
   }
   eq(o: LineNumber) {
-    return o.n === this.n && o.row?.label === this.row?.label && o.row?.state === this.row?.state && o.row?.origin === this.row?.origin
+    return o.n === this.n && o.row.label === this.row.label && o.row.state === this.row.state && o.row.origin === this.row.origin
   }
   toDOM() {
-    const { label, state, origin } = this.row ?? {}
+    const { label, state, origin } = this.row
     const el = document.createElement(label ? 'button' : 'span')
     el.textContent = String(this.n)
     el.className = 'live-number'
-    if (origin) el.dataset.line = String(origin)
-    if (state) el.dataset.state = state
+    el.dataset.line = String(origin)
+    el.dataset.state = state
     if (label) {
       el.setAttribute('type', 'button')
       el.setAttribute('aria-label', label)
@@ -142,25 +145,9 @@ export function LiveCode({
         // 끝 줄바꿈은 편집기에 빈 줄로 보여서 뺀다. 돌릴 때 다시 붙인다.
         doc: original.replace(/\n$/, ''),
         extensions: [
+          editorSetup(file.name, t('editor', { file: file.name })),
           marksField,
-          gutter({
-            class: 'live-gutter',
-            lineMarker(view, block) {
-              const n = view.state.doc.lineAt(block.from).number
-              return new LineNumber(n, view.state.field(marksField).rows.get(n))
-            },
-            lineMarkerChange: (u) => u.docChanged || u.startState.field(marksField) !== u.state.field(marksField),
-          }),
-          keymap.of([{ key: 'Escape', run: () => (runButton.current?.focus(), true) }]),
-          // 괄호 자동 닫기와 자동 완성은 끈다: 친 그대로 들어가야 한다.
-          basicSetup({ lineNumbers: false, foldGutter: false, highlightActiveLineGutter: false, highlightActiveLine: false, closeBrackets: false, autocompletion: false, syntaxHighlighting: false, highlightSelectionMatches: false, searchKeymap: false, drawSelection: false, tabSize: 4 }),
-          keymap.of([{ key: 'Tab', run: (view) => (view.dispatch(view.state.replaceSelection('\t')), true) }]),
           syntaxSlot.of([]),
-          editorHighlight,
-          EditorView.lineWrapping,
-          hanging(file.name.endsWith('.go') ? 8 : 6),
-          EditorState.tabSize.of(4),
-          EditorView.contentAttributes.of({ 'aria-label': t('editor', { file: file.name }), spellcheck: 'false', autocorrect: 'off', autocapitalize: 'off' }),
           EditorView.updateListener.of((u) => {
             if (!u.docChanged) return
             const text = u.state.doc.toString()
@@ -174,8 +161,8 @@ export function LiveCode({
         ],
       }),
     })
-    // CodeMirror는 줄 번호를 낭독기에서 숨긴다. 여기서는 번호가 지시를 다는 버튼이다.
-    v.dom.querySelector('.cm-gutters')?.removeAttribute('aria-hidden')
+    // CodeMirror는 줄 번호를 낭독기에서 숨긴다. 리뷰에서는 번호가 지시를 다는 버튼이다.
+    if (review) v.dom.querySelector('.cm-gutters')?.removeAttribute('aria-hidden')
     view.current = v
     const kept = slots.current
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 편집기는 브라우저에서만 만든다. 그 전에는 서버가 그린 코드를 보여 준다
@@ -259,15 +246,23 @@ export function LiveCode({
       return 1
     }
     const ranges: Range<Decoration>[] = []
-    const rows: Marks['rows'] = new Map()
+    const numbers: Range<GutterMarker>[] = []
     for (const [o, n] of at) {
       const state = states[o - 1]!
-      rows.set(n, { origin: o, state, label: latest.current.review?.onLine ? t('mark', { line: n }) : null })
+      if (review) numbers.push(new LineNumber(n, { origin: o, state, label: latest.current.review?.onLine ? t('mark', { line: n }) : null }).range(v.state.doc.line(n).from))
       ranges.push(Decoration.line({ attributes: { class: 'code-line', 'data-row': String(o), 'data-state': state, ...(pointed && pointed[0] <= o && o <= pointed[1] && { 'data-pointed': '' }) } }).range(v.state.doc.line(n).from))
     }
-    for (const e of ends) if (at.has(e.line)) ranges.push(Decoration.widget({ widget: new Slot(slot(e.key, false), false), side: 1 }).range(v.state.doc.line(at.get(e.line)!).to))
-    blocks.forEach((b, i) => ranges.push(Decoration.widget({ widget: new Slot(slot(b.key, true), true), side: 10 + i, block: true }).range(v.state.doc.line(place(b.line)).to)))
-    v.dispatch({ effects: setMarks.of({ deco: Decoration.set(ranges, true), rows }) })
+    for (const e of ends) if (at.has(e.line)) ranges.push(Decoration.widget({ widget: new Slot(slot(e.key, false)), side: 1 }).range(v.state.doc.line(at.get(e.line)!).to))
+    // 줄 밑의 칸은 다음 줄 바로 앞에 붙인다. 보이는 자리는 같지만, 그 줄 끝에 붙이면 거기를 고칠 때 다음 줄이 딸려 올라온다
+    // (@codemirror/view 6.44.5까지 있는 버그. e2e/editor.spec.ts가 본다). 마지막 줄은 딸려 올 줄이 없어서 그 뒤에 붙인다.
+    const now = v.state.doc
+    blocks.forEach((b, i) => {
+      const n = place(b.line)
+      const last = n === now.lines
+      const widget = new Slot(slot(b.key, true), b.key.startsWith('values-'))
+      ranges.push(Decoration.widget({ widget, side: last ? 10 + i : -100 + i, block: true }).range(last ? now.line(n).to : now.line(n + 1).from))
+    })
+    v.dispatch({ effects: setMarks.of({ deco: Decoration.set(ranges, true), numbers: RangeSet.of(numbers, true) }) })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- signature가 나머지를 다 담는다
   }, [signature])
 
@@ -360,19 +355,5 @@ export function LiveCode({
     </div>
   )
 }
-
-// 접힌 아래쪽은 그 줄의 들여쓰기보다 더 들어간다. 맨 앞으로 떨어지면 새 줄처럼 읽힌다 (CodeView의 wrap과 같다).
-const hanging = (by: number) =>
-  EditorView.decorations.compute(['doc'], (state) => {
-    const ranges: Range<Decoration>[] = []
-    for (let n = 1; n <= state.doc.lines; n++) {
-      const line = state.doc.line(n)
-      const indent = /^[\t ]*/.exec(line.text)![0].replaceAll('\t', '    ').length
-      ranges.push(Decoration.line({ attributes: { style: `--hang:${indent + by}ch` } }).range(line.from))
-      const lead = /^[\t ]+\S/.exec(line.text)
-      if (lead) ranges.push(Decoration.mark({ class: 'cm-lead' }).range(line.from, line.from + lead[0].length))
-    }
-    return Decoration.set(ranges)
-  })
 
 const splitDoc = (text: string) => text.replace(/\n$/, '').split('\n')

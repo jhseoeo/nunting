@@ -750,8 +750,12 @@ html body {
   }
   .answer-box > textarea {
     background: var(--c-gi);
+    caret-color: var(--c-accent) !important; /* 리뷰에서는 편집기 안에 끼워져 있어 CodeMirror가 커서 색을 되돌린다 */
     resize: none;
     overflow: hidden;
+  }
+  .answer-box > textarea::selection {
+    background: var(--c-accent) !important;
   }
   .answer-box > textarea::placeholder {
     color: var(--c-soft);
@@ -847,60 +851,21 @@ html body {
 }
 
 @layer components {
-  /* 바로 고치는 코드 (LiveCode, WriteStep). 읽기 화면(CodeView)과 글꼴, 줄 높이, 번호 자리가 같다 */
-  .cm-live .cm-editor {
-    background: transparent;
-  }
-  .cm-live .cm-editor.cm-focused {
-    outline: none;
-  }
-  .cm-live .cm-scroller {
-    font-family: var(--font-mono) !important;
+  /* 바로 고치는 코드 (LiveCode, WriteStep). 읽기 화면(CodeView)과 글꼴, 줄 높이, 번호 자리가 같다.
+     편집기 안쪽(.cm-*)의 모양은 code/editorTheme.ts에 있다. 여기 적으면 CodeMirror의 기본 모양에 진다 */
+  .cm-live {
+    --gutter: 3rem;
+    --gutter-gap: 0.875rem;
     font-size: 15px;
-    line-height: 1.8 !important;
   }
-  .code-wide .cm-live .cm-scroller {
+  .code-wide .cm-live {
     font-size: 13.5px;
   }
-  .cm-live .cm-content {
-    padding: 0.25rem 0;
-    color: var(--c-ink);
-    caret-color: var(--c-accent);
-  }
-  .cm-live .cm-line {
-    padding: 0 1rem 0 var(--hang, 0) !important;
-    text-indent: calc(-1 * var(--hang, 0ch));
-  }
-  /* 접을 곳이 들여쓰기 바로 뒤뿐이어도 첫 줄을 비우지 않는다 */
-  .cm-lead {
-    white-space: pre;
-  }
-  .cm-live .cm-activeLine,
-  .cm-live .cm-activeLineGutter {
-    background: transparent !important;
-  }
-  @media (max-width: 1023px) {
-    .cm-live .cm-line:has(.code-hint) {
-      padding-right: 2.75rem !important;
-    }
-  }
-  .cm-live .cm-gutters {
-    border: 0 !important;
-    background: transparent !important;
-    color: var(--c-soft) !important;
-  }
-  .cm-live .cm-gutterElement {
-    display: flex;
-    width: 3rem;
-  }
-  .cm-live .cm-lineNumbers .cm-gutterElement {
-    justify-content: flex-end;
-    padding: 0 0.875rem 0 0 !important;
-  }
   .live-number {
-    width: 100%;
+    display: block;
+    width: var(--gutter);
     height: 1.8em;
-    padding-right: 0.875rem;
+    padding-right: var(--gutter-gap);
     font: inherit;
     text-align: right;
     user-select: none;
@@ -941,9 +906,13 @@ html body {
 /* 좁은 화면에서는 코드 다음에 글이 이어지고 페이지가 통째로 스크롤된다 (learn/Workspace.tsx) */
 @media (max-width: 1023px) {
   .code,
-  .cm-live .cm-scroller,
-  .code-wide .cm-live .cm-scroller {
+  .cm-live,
+  .code-wide .cm-live {
     font-size: 13px;
+  }
+  .cm-live {
+    --gutter: 2.25rem;
+    --gutter-gap: 0.6rem;
   }
   .belt {
     --spacing-header: 52px;
@@ -958,18 +927,11 @@ html body {
   .steps > span {
     width: 9px;
   }
-  .cm-live .cm-gutterElement {
-    width: 2.25rem;
-  }
   /* 번호 칸이 좁아 동그라미가 화면 왼쪽 끝에서 잘린다 */
   .code-line[data-state] > .line-no::after,
   .live-number[data-state]::after {
     right: 0.2rem;
     width: 1.9rem;
-  }
-  .live-number,
-  .cm-live .cm-lineNumbers .cm-gutterElement {
-    padding-right: 0.6rem !important;
   }
   .text-headline-lg {
     font-size: 30px;
