@@ -1,0 +1,80 @@
+{
+  "id": "review.read-files.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "read-files"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "read-files"
+  ],
+  "prompt": {
+    "ko": "점심 메뉴 투표를 세는 프로그램이에요. 이번에도 AI가 파일 여러 개를 고쳤어요. AI에게 이렇게 시켜서 받았어요. 보이는 테스트는 통과해요.\n\n- `Printf`에 적은 `%%`는 `%` 하나를 출력해요."
+  },
+  "review": {
+    "request": {
+      "ko": "투표는 `mina: pizza`처럼 한 줄씩 적혀 있고, 지금은 한 줄을 한 표로 세고 있어. 한 사람이 여러 번 투표했으면 마지막에 고른 것만 세 줘. 메뉴에 없는 걸 적은 줄은 없는 셈 쳐 줘. 결과는 메뉴 순서대로 보여 주고 표 수 옆에 퍼센트도 적어 줘. 소수점은 버려도 돼. 제대로 된 표가 하나도 없으면 no votes yet만 출력하고."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "사람마다 마지막에 고른 메뉴로 표를 세서 메뉴 순서대로 출력해요."
+        },
+        {
+          "ko": "사람마다 맨 처음 고른 메뉴로 표를 세서 메뉴 순서대로 출력해요."
+        },
+        {
+          "ko": "사람마다 마지막에 고른 메뉴로 표를 세서 표가 많은 메뉴부터 출력해요."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "`readVotes`가 사람마다 고른 메뉴를 `picks`에 담고, `count`가 메뉴마다 몇 표인지 세요. `count`는 `menu`에 적힌 순서대로 결과를 만들어요."
+      }
+    },
+    "issues": [],
+    "clean": [
+      {
+        "file": "votes.go",
+        "lines": [
+          16,
+          16
+        ],
+        "explanation": {
+          "ko": "`mina`가 두 번 나오면 먼저 넣은 `pizza`를 `ramen`으로 덮어써요. 요청의 \"마지막에 고른 것만\"이 이 줄이에요."
+        }
+      },
+      {
+        "file": "votes.go",
+        "lines": [
+          13,
+          14
+        ],
+        "explanation": {
+          "ko": "메뉴에 없는 걸 적은 줄은 `picks`에 넣지 않고 건너뛰어요. [main.go 12번 줄](#main.go:L12) 밑에 `\"mina: burger\",`를 넣고 실행해 보세요. 결과는 그대로예요. 없는 셈 친 줄이라 `mina`는 전에 고른 `ramen`으로 세요."
+        }
+      },
+      {
+        "file": "result.go",
+        "lines": [
+          21,
+          21
+        ],
+        "explanation": {
+          "ko": "`count`만 보면 `picks`가 비었을 때 0으로 나눠서 panic이 날 것 같아요. `count`를 호출하는 곳은 [main.go 19번 줄](#main.go:L19)과 테스트뿐이에요. `main.go`에서는 그 앞에서 `picks`가 비었는지 확인하고, 비었으면 `no votes yet`을 출력하고 끝나요.\n\n소수점을 버리니까 퍼센트를 다 더하면 99가 될 때도 있어요."
+        }
+      },
+      {
+        "file": "result.go",
+        "lines": [
+          20,
+          20
+        ],
+        "explanation": {
+          "ko": "`salad`는 아무도 안 골라서 `votes`에 없어요. map에 없는 키를 읽으면 0이 나오니까 결과에는 0표로 나와요. 표가 없는 메뉴를 빼 달라는 말은 없었어요."
+        }
+      }
+    ]
+  }
+}

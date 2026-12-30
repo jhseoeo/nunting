@@ -47,7 +47,7 @@ test.describe('without scripts', () => {
     await expect(waiting(page)).toHaveCount(0)
     expect(await values(page)).toEqual(['0', '5000', '12700'])
     await expect(page.getByText('스크롤하면')).toBeHidden()
-    await expect(page.locator('[data-path]')).toHaveCount(10)
+    await expect(page.locator('[data-path]')).toHaveCount(11)
   })
 })
 

@@ -1,0 +1,25 @@
+{
+  "id": "card.read-files.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "read-files"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`main.go`를 보면 책마다 `lateFee`로 연체료를 구해서 출력하고, 마지막에 합계를 출력해요. 며칠부터 얼마를 받는지는 `fee.go`에 있어요. 14일까지는 0원이고 그 뒤로 하루에 100원이에요.\n\n`slip.go`는 안 열어 봐도 돼요. `printLine`에 이름과 금액을 넘기니까 한 줄 출력하는 함수겠거니 하고 넘어가요.\n\n이번에는 [main.go 11번 줄](#main.go:L11)의 `\"Emma\"`를 `\"The Little Prince\"`로 바꿔서 실행해 보세요. panic이 나면서 `slip.go`의 줄 번호가 나와요. 누르면 그 줄이 열려요. 이제 `slip.go`를 볼 이유가 생겼어요. 이름이 12바이트보다 길면 찍을 점 개수가 음수가 되는데, `strings.Repeat`는 음수를 받으면 panic을 내요. `len`은 글자가 아니라 바이트를 세서, 한 글자가 3바이트인 한글은 다섯 글자만 돼도 panic이 나요."
+  },
+  "card": {
+    "intro": {
+      "ko": "도서관 연체료를 출력하는 프로그램이에요. 이번에는 파일이 세 개예요. 코드 위의 파일 이름을 누르면 그 파일이 열려요.\n\n`fee.go`가 먼저 열려 있는 건 이름순으로 맨 앞이라서예요. 읽을 때는 `main` 함수가 있는 파일부터 보세요. 보통 `main.go`예요.\n\n`main.go`에서 호출하는 `lateFee`와 `printLine`은 다른 파일에 있어요. 같은 폴더에 있고 맨 위의 `package` 이름이 같으면 `import` 없이 서로의 함수와 타입을 쓸 수 있어요. 그래서 `main.go`만 봐서는 함수가 어느 파일에 있는지 알 수 없어요. `lateFee`는 `fee.go`에 있을 것 같으니 바로 열어 보면 돼요. 짐작이 안 가면 편집기에서 함수 이름으로 검색해요.\n\n`main.go`에 나오는 `{\"Dune\", 14}`는 `Loan`의 필드 이름을 빼고 순서대로 값만 넣은 거예요."
+    },
+    "expectedOutput": "Dune........0\nEmma........300\ntotal.......300\n",
+    "choices": [
+      "Dune........1400\nEmma........1700\ntotal.......3100",
+      "Dune........0\nEmma........1700\ntotal.......1700",
+      "Dune........0\nEmma........300\ntotal.......300"
+    ],
+    "answer": 2
+  }
+}

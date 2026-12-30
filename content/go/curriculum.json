@@ -175,6 +175,22 @@
           "assessment": [
             "review.read-file.002"
           ]
+        },
+        {
+          "id": "read-files",
+          "concepts": [
+            "read-files"
+          ],
+          "card": "card.read-files.001",
+          "moreCards": [
+            "card.read-files.002"
+          ],
+          "practice": [
+            "review.read-files.001"
+          ],
+          "assessment": [
+            "review.read-files.002"
+          ]
         }
       ]
     },
@@ -365,6 +381,9 @@
         },
         {
           "round": "read-file"
+        },
+        {
+          "round": "read-files"
         }
       ]
     },

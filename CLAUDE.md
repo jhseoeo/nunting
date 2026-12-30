@@ -9,7 +9,7 @@
 - 타입체크: `pnpm --filter @prolang/web content && pnpm --filter @prolang/web exec tsc --noEmit` (스크립트 없음. `src/generated/` 번들이 있어야 통과한다)
 - 린트: 설정이 없다. 타입체크와 테스트로 본다.
 - e2e: `pnpm --filter @prolang/web e2e`, 파일 하나는 `pnpm --filter @prolang/web e2e e2e/auth.spec.ts`
-  - Chromium 말고도 WebKit과 Firefox를 쓴다(`e2e/editor.spec.ts`). 없으면 `pnpm --filter @prolang/web exec playwright install webkit firefox`. 편집기 안쪽(`.cm-*`)의 모양은 `globals.css`가 아니라 `src/code/editorTheme.ts`에 적는다.
+  - Chromium 말고도 WebKit과 Firefox를 쓴다(`e2e/editor.spec.ts`, 여러 파일은 `e2e/files.spec.ts`). 없으면 `pnpm --filter @prolang/web exec playwright install webkit firefox`. 편집기 안쪽(`.cm-*`)의 모양은 `globals.css`가 아니라 `src/code/editorTheme.ts`에 적는다.
   - 돌 때마다 `next build`를 새로 한다. 내용은 `test/fixtures/content`, DB는 메모리라 `content/go`와 다르다.
   - `toolchain/go/dist/`가 있어야 뜬다. 새 워크트리에는 없으니 `pnpm toolchain:build`를 하거나 다른 체크아웃의 `toolchain/go/dist/`를 복사한다.
   - 복습처럼 하루 뒤에 열리는 화면은 `e2e/today-review.spec.ts`의 `passDays`로 연다. 서버에 붙인 `e2e/time-server.ts`가 그 사용자의 기록을 며칠 앞으로 옮긴다. 앱 코드와 배포에는 없다.
@@ -59,7 +59,7 @@ Playwright에서는 `browser.newContext({ storageState: 'playwright/.auth/dev.js
     `npx impeccable detect --cdp 9333 --target /learn/go`
   - `docs/impeccable-baseline.json`은 2026-12-14 기준이라 12-19 디자인 개편 전 결과다.
 - 한국어 문구(화면, 랜딩, README)는 필요하면 `/korean-polish:slop-check`로 AI 티를 확인한다. 오너가 가장 자주 되풀이한 요구가 "슬롭 티 내지 말라"다.
-- Go의 새 레슨 글은 해요체로 쓴다. 지금은 `hello-world`, `variables`, `functions`, `if-for`, `slices`, `maps`, `structs`, `errors`, `stdlib`, `read-file`, `slice-window`만 그렇고 나머지 레슨은 아직 평서체(`~다`) 그대로다. 쓰는 법은 `content/SCHEMA.md` "글에 쓰는 말".
+- Go의 새 레슨 글은 해요체로 쓴다. 지금은 `hello-world`, `variables`, `functions`, `if-for`, `slices`, `maps`, `structs`, `errors`, `stdlib`, `read-file`, `read-files`, `slice-window`만 그렇고 나머지 레슨은 아직 평서체(`~다`) 그대로다. 쓰는 법은 `content/SCHEMA.md` "글에 쓰는 말".
 - 학습자에게 보이는 문구는 `apps/web/messages/ko.json`·`en.json`에만 둔다.
 - 영어 화면은 영어 콘텐츠가 생길 때까지 닫혀 있다. 되돌리려면 `apps/web/src/i18n/locale.ts`의 `OPEN_LOCALES`에 `'en'`을 더하고, 닫힌 상태를 지키는 `test/locale.test.ts`와 `e2e/layout.spec.ts`의 기대를 바꾼다. 닫혀 있어도 문구는 `ko.json`과 `en.json`에 함께 넣는다.
 - Go 용어는 원어로 쓴다(map, slice, nil, zero value, struct, capacity). 음차는 굳은 말만(포인터, 메서드, 인터페이스, 고루틴, 채널). 맵·슬라이스·영값·구조체·용량 같은 한글 표기는 쓰지 않는다. 표는 `DESIGN.md` "용어 표기", 검사는 `apps/web/test/terms.test.ts`. TypeScript 용어도 같다(undefined, object, Promise, spread, union). Python도 같다(None, list, dict, generator, coroutine).

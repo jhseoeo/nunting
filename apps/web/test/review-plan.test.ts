@@ -13,7 +13,7 @@ beforeAll(async () => {
 })
 
 const T0 = new Date('2026-12-22T00:00:00Z')
-const LESSON = 5 * 60_000 // 레슨 하나에 걸리는 시간. 레슨을 모두 더해도 review()가 오는 한 시간 안이라, 이튿날에는 모든 레슨의 복습이 열려 있다
+const LESSON = 4 * 60_000 // 레슨 하나에 걸리는 시간. 레슨을 모두 더해도 review()가 오는 한 시간 안이라, 이튿날에는 모든 레슨의 복습이 열려 있다
 const day = (d: number) => new Date(T0.getTime() + d * 86_400_000)
 
 // answer: 문제에서 잡은 것. 리뷰와 조건 쓰기는 항목마다 결과를 낸다. first는 그 문제를 처음 푸는지.
@@ -142,7 +142,7 @@ test('missing one spot in a mixed review only holds back that card', () => {
   expect(counts(l)['slices-pkg']).toBeGreaterThanOrEqual(MASTERY.needed)
 })
 
-// 새 레슨의 복습이 앞 레슨에 남겨 둔 복습을 미루면 안 된다. 하루에 5개까지라 이틀까지는 밀릴 수 있다(레슨을 하루에 다 하고 모두 틀린 사람. 레슨이 열 개를 넘으면서 하루에서 이틀이 됐다).
+// 새 레슨의 복습이 앞 레슨에 남겨 둔 복습을 미루면 안 된다. 하루에 5개까지라 사흘까지는 밀릴 수 있다(열여섯 레슨을 하루에 다 하고 모두 틀린 사람. 레슨이 늘면서 하루에서 사흘이 됐다).
 // 그 레슨을 더하기 전과 후를 비교하므로 뒤에 온 단원은 둘 다에서 뺀다. 고칠 것 없는 문제는 일주일에 하나만 나와서
 // 하나가 늘면 나머지가 그만큼 밀린다. 그 간격은 위의 clean 테스트가 본다.
 // zero-value는 레슨 밖의 문제가 넷인데 한 달에 차례가 네 번이고, 섞은 문제가 그 차례를 대신 채우기도 해서 003이 뒤로 간다.
@@ -163,7 +163,7 @@ test.each([
     }
     const before = firstDay(upTo(at))
     const after = firstDay(upTo(at + 1))
-    expect(kept.filter((id) => before(id) < Infinity && after(id) > before(id) + 2)).toEqual([])
+    expect(kept.filter((id) => before(id) < Infinity && after(id) > before(id) + 3)).toEqual([])
     expect(after(plain)).toBeLessThan(after(mixed))
     expect(after(mixed)).toBeLessThanOrEqual(14)
   }

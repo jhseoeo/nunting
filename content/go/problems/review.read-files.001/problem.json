@@ -1,0 +1,79 @@
+{
+  "id": "review.read-files.001",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "read-files"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "read-files"
+  ],
+  "prompt": {
+    "ko": "메모 앱에 보관 기능을 넣으면서 AI가 파일 여러 개를 한꺼번에 고쳤어요. AI에게 이렇게 시켜서 받았어요. 보이는 테스트는 통과해요.\n\n- `Notebook`의 메서드는 파일 세 개에 나뉘어 있어요. 같은 패키지면 메서드를 타입과 다른 파일에 적어도 돼요."
+  },
+  "review": {
+    "request": {
+      "ko": "메모를 보관하는 기능을 넣어 줘. 보관한 메모는 지우지 말고 보관함에 모아 줘. 한번 보관한 메모는 보관함 말고 다른 데서는 안 보여야 해."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "메모를 보관하면 목록 맨 뒤로 보내고, 검색한 낱말이 든 메모를 찾아요."
+        },
+        {
+          "ko": "메모를 보관하면 목록에서 보관함으로 옮기고, 검색한 낱말이 든 메모를 찾아요."
+        },
+        {
+          "ko": "메모를 보관하면 지우고, 지운 메모 가운데 검색한 낱말이 든 것을 찾아요."
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ko": "`Archive`는 메모를 지우지 않고 `Archived`를 `true`로 바꿔요. `List`가 이 필드를 보고 목록과 보관함을 나눠요."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "name": {
+          "ko": "보관한 메모가 검색에 나옴"
+        },
+        "file": "search.go",
+        "lines": [
+          9,
+          10
+        ],
+        "alsoLines": [
+          {
+            "line": 6,
+            "why": "`Search`가 보관한 메모를 빼게 하라고 함수에 대고 시켜도 고쳐진다."
+          },
+          {
+            "line": 11,
+            "why": "`found`에 넣기 전에 `n.Archived`를 확인해도 고쳐진다."
+          },
+          {
+            "line": 14,
+            "why": "돌려주기 전에 `found`에서 보관한 메모를 빼도 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "요청은 보관한 메모가 보관함 말고 다른 데서는 안 보여야 한다는 것이다. `List`는 `Archived`를 보고 나누지만 `Search`는 `b.notes`에 든 메모를 전부 뒤지고 `Archived`를 확인하지 않는다. 그래서 보관한 메모가 검색 결과에 나온다. AI는 `search.go`를 고치지 않았다. 보이는 테스트의 `TestSearch`에는 보관한 메모가 없다. `b.notes` 대신 `b.List(false)`에서 찾거나 `n.Archived`가 `true`인 메모를 건너뛰어야 한다.\n\n```go\nfor _, n := range b.List(false) {\n```"
+        },
+        "shown": {
+          "ko": "[main.go 17번 줄](#main.go:L17)의 `\"milk\"`을 `\"passport\"`로 바꿔서 실행해 보세요. 방금 보관한 `Renew passport`가 검색 결과에 나와요.\n\n`Search`는 보관 기능이 없을 때 만든 함수라 `b.notes`에 든 메모를 다 뒤져요. AI가 `Archived` 필드를 새로 넣으면서 `search.go`는 안 고쳤어요.\n\n`b.notes`를 검색하면 `list.go`와 `search.go`에서도 쓰는 게 나와요. 둘 다 보여 줄 메모를 고르는 함수인데 `List`만 `Archived`를 확인해요.\n\n```go\nfor _, n := range b.List(false) {\n```\n\n보이는 테스트의 `TestSearch`는 보관한 메모 없이 검색만 해 봐서 통과했어요."
+        },
+        "gradingNote": {
+          "ko": "검색 결과에는 보관한 메모가 하나도 없어야 하고, 보관함에는 그 메모가 그대로 남아 있어야 고친 것이다. 검색 결과에서 보관한 메모를 뒤로 보내거나 보관했다고 표시하는 것은 여전히 보여서 틀린다. `Archive`에서 메모를 지우거나 `format`에서 보관한 메모를 건너뛰면 보관함이 비어서 틀린다. `b.List(false)`에서 찾으라거나, `Archived`가 `true`인 메모를 건너뛰라거나, 검색에서 보관한 메모를 빼라는 지시는 모두 맞다."
+        },
+        "instruction": {
+          "ko": "검색할 때 보관한 메모는 빼 줘. `Search`가 `b.List(false)`에서 찾으면 돼."
+        },
+        "hiddenTests": [
+          "TestSearchSkipsArchived"
+        ]
+      }
+    ]
+  }
+}

@@ -60,6 +60,12 @@
     }
   },
   {
+    "id": "read-files",
+    "name": {
+      "ko": "여러 파일 읽기"
+    }
+  },
+  {
     "id": "goroutines",
     "name": {
       "ko": "고루틴과 채널"

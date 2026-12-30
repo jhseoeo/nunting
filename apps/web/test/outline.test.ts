@@ -51,6 +51,7 @@ test('Go starts with Hello, World and the lessons people already solved keep the
     'start/errors',
     'start/stdlib',
     'start/read-file',
+    'start/read-files',
     'review/slice-window',
     'review/value-copy',
     'errors/error-wrap',

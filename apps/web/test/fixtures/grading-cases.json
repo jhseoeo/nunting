@@ -5237,6 +5237,117 @@
           "expect": "wrong"
         }
       ]
+    },
+    {
+      "name": "메모 보관 맞음",
+      "problem": "review.read-files.001",
+      "marks": [
+        {
+          "file": "search.go",
+          "line": 9,
+          "reason": "b.notes 말고 b.List(false)에서 찾아 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "메모 보관 맞음, 원인만",
+      "problem": "review.read-files.001",
+      "marks": [
+        {
+          "file": "search.go",
+          "line": 9,
+          "reason": "Search가 Archived를 확인하지 않고 b.notes를 전부 뒤지고 있어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "메모 보관 옆줄 맞음, 함수에",
+      "problem": "review.read-files.001",
+      "marks": [
+        {
+          "file": "search.go",
+          "line": 6,
+          "reason": "검색할 때 보관한 메모는 빼 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "메모 보관 옆줄 맞음, 넣기 전에",
+      "problem": "review.read-files.001",
+      "marks": [
+        {
+          "file": "search.go",
+          "line": 11,
+          "reason": "n.Archived가 true면 found에 넣지 마",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "메모 보관 결과만",
+      "problem": "review.read-files.001",
+      "marks": [
+        {
+          "file": "search.go",
+          "line": 9,
+          "reason": "보관한 메모가 검색에 나와",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "메모 보관 막연",
+      "problem": "review.read-files.001",
+      "marks": [
+        {
+          "file": "search.go",
+          "line": 9,
+          "reason": "검색 부분 다시 확인해 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "메모 보관 반쪽: 뒤로 보내기",
+      "problem": "review.read-files.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "search.go",
+          "line": 9,
+          "reason": "검색 결과에서 보관한 메모는 맨 뒤에 나오게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "메모 보관 반쪽: 지우기",
+      "problem": "review.read-files.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "search.go",
+          "line": 9,
+          "reason": "보관하면 b.notes에서 그 메모를 지워서 검색에 안 나오게 해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "메모 보관 반쪽: 표시하기",
+      "problem": "review.read-files.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "search.go",
+          "line": 10,
+          "reason": "보관한 메모면 검색 결과에 보관됨이라고 표시해 줘",
+          "expect": "wrong"
+        }
+      ]
     }
   ]
 }

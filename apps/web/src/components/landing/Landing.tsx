@@ -10,7 +10,7 @@ import { ReviewDemo } from './ReviewDemo'
 import { Scene } from './Scene'
 import { Tokens } from './Tokens'
 
-// 로그인 전 첫 화면 (DESIGN.md Layout 첫 화면). 큰 제목 → 코드 읽기 → 시킨 대로 짰는지 → 레슨 열 개 → 시작.
+// 로그인 전 첫 화면 (DESIGN.md Layout 첫 화면). 큰 제목 → 코드 읽기 → 시킨 대로 짰는지 → 레슨 열한 개 → 시작.
 // 리뷰 예시는 도구가 잡는 버그가 아니라 테스트는 통과하는데 요청과 다르게 동작하는 코드다. 레슨 문제와 겹치지 않게 여기에만 둔다.
 const SAMPLE = `func activeOrders(orders []Order) []Order {
 	active := orders[:0]

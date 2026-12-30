@@ -100,7 +100,7 @@
         },
         "files": {
           "name": "Reading several files",
-          "reads": "Which file to open first and which ones to skip"
+          "reads": "Which file to open first"
         }
       }
     },

@@ -31,6 +31,7 @@ const WRONG: [problem: string, line: number, reasons: string[], file?: string][]
   ['review.error-basics.001', 24, ['에러를 출력하고 8080으로 계속 가 줘', 'port에 8080 말고 0을 넣어 줘', '에러는 돌려주지 말고 그대로 둬', 'err']],
   ['review.stdlib.001', 23, ['p.Name에 붙은 strings.ToLower를 빼 줘', 'strings.EqualFold(p.Name, query)로 바꿔 줘', 'query에 strings.ToLower는 쓰지 말고 그대로 둬', 'strings.ToLower']],
   ['review.read-file.002', 55, ['total에서 Canceled인 구독만 빼 줘', 'dueSubs가 돌려준 slice는 쓰지 말고 그대로 둬', 'dueSubs']],
+  ['review.read-files.001', 9, ['검색 결과에서 보관한 메모를 맨 뒤로 보내 줘', 'b.List(false)는 쓰지 말고 그대로 둬', 'b.List(false)'], 'search.go'],
   ['review.slice-window.002', 20, ['history를 slices.Clone으로 복사해서 돌려줘', 'slices.Clone(balances)는 쓰지 말아 줘', 'slices.Clone']],
   ['review.slice-window.003', 28, ['cmds를 복사해서 돌려줘', 'common은 복사하지 말아 줘', 'append']],
   ['review.slice-window.003', 14, ['slices.Contains(hosts, h)로 바꿔 줘', '명령을 넣은 다음에 slices.Contains(skip, h)로 확인해 줘', 'slices.Contains는 쓰지 말고 이 함수를 그대로 둬', 'slices.Contains']],
