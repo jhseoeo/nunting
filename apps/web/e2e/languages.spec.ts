@@ -18,6 +18,8 @@ test('home goes to the Go lessons; coming-soon languages are listed but cannot b
 anonTest('landing states the pitch', async ({ page }) => {
   await page.goto('/login')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('AI가 짠 코드, 읽을 줄 아세요?')
+  await expect(page.getByText('AI 시대의 언어 공부는 쓰기보다 읽기다')).toBeVisible()
+  await expect(page.getByText('처음 보는 언어라도 대충 읽고 맞는지 판단할 수 있는 데까지 가요.')).toBeVisible()
 })
 
 test('soon and unknown languages are 404', async ({ page }) => {

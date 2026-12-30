@@ -18,7 +18,8 @@
   },
   "picker": {
     "title": "Can you read the code AI writes?",
-    "intro": "Even code that passes its tests can have a line that doesn't do what you asked. This is a place to practice finding that line and telling the AI to fix it in one sentence. You don't need to learn all of a new language before you come.",
+    "lead": "Read a new language before you write it",
+    "intro": "Get far enough to skim a language you have never seen and judge whether the code is right.",
     "sample": {
       "caption": "One review problem",
       "request": "What you asked the AI:",

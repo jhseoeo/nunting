@@ -30,7 +30,10 @@ export async function Hero({ actions }: { actions: ReactNode }) {
     <div className="space-y-16">
       <section className="space-y-5">
         <h1 className="max-w-[18ch] text-display">{t('title')}</h1>
-        <p className="max-w-[60ch] text-lg leading-relaxed">{t('intro')}</p>
+        <div className="space-y-2">
+          <p className="text-xl font-semibold">{t('lead')}</p>
+          <p className="max-w-[60ch] text-lg leading-relaxed">{t('intro')}</p>
+        </div>
         <div className="pt-3">{actions}</div>
       </section>
       <HeroSample
