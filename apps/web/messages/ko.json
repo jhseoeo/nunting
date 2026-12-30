@@ -54,7 +54,7 @@
     },
     "checkTitle": "읽을 줄 알면 시킨\u00a0대로 짰는지도 보여요.",
     "path": {
-      "title": "레슨 열 개를 지나면 파일 하나를 읽어요.",
+      "title": "레슨 열한 개를 지나면 파일 여러 개를 읽어요.",
       "text": "Go를 처음 읽는 순서예요. 지금은 {open}개가 열려 있어요.{more, plural, =0 {} other { 이 밖에 조금 더 어려운 Go 레슨도 #개 있어요.}}",
       "soon": "준비 중",
       "lessons": {
@@ -97,6 +97,10 @@
         "file": {
           "name": "파일 하나 읽기",
           "reads": "60줄쯤 되는 파일이 시킨 대로 짜였는지"
+        },
+        "files": {
+          "name": "여러 파일 읽기",
+          "reads": "어느 파일부터 열고 어느 파일은 넘어가도 되는지"
         }
       }
     },
@@ -201,6 +205,9 @@
     "run": "실행",
     "stop": "중지",
     "reset": "처음 코드로",
+    "resetAll": "모두 처음 코드로",
+    "files": "파일",
+    "changed": "고침",
     "runKey": "⌘/Ctrl + Enter",
     "running": "실행 중…",
     "output": "실행 결과",
@@ -276,6 +283,7 @@
       "missed": "놓침"
     },
     "modelInstruction": "AI에게는 이렇게 말하면 돼요.",
+    "marked": "지시를 단 줄",
     "railEmpty": "어긋난 줄의 번호를 누르면 AI에게 보낼 지시 칸이 열려요.",
     "railLocked": "질문 <link>{question}</link>에 먼저 답하면 줄을 누를 수 있어요.",
     "instructionLabel": "{line}번 줄 지시",

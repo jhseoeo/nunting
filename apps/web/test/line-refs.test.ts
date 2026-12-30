@@ -1,23 +1,27 @@
 import { expect, test } from 'vitest'
 import { buildContentBundle } from '@/content/build'
-import { lineRange } from '@/learn/lines'
+import { linePlace } from '@/learn/lines'
 
 const content = await buildContentBundle('../../content/go', { includeCandidates: true })
 const steps = Object.values(content.problems).flatMap((p) =>
   p.type === 'card'
-    ? [{ id: p.id, code: p.files.example![0]!.content, texts: [p.card.intro?.ko ?? '', p.prompt.ko], figure: p.figure, out: p.card.expectedOutput.trimEnd() }]
+    ? [{ id: p.id, files: p.files.example!, code: p.files.example![0]!.content, texts: [p.card.intro?.ko ?? '', p.prompt.ko], figure: p.figure, out: p.card.expectedOutput.trimEnd() }]
     : p.type === 'quiz'
-      ? [{ id: p.id, code: p.files.code![0]!.content, texts: [p.prompt.ko, p.quiz.explanation.ko], figure: p.figure, out: 'does' in p.quiz ? p.quiz.expectedOutput.trimEnd() : p.quiz.choices[p.quiz.answer]! }]
+      ? [{ id: p.id, files: p.files.code!, code: p.files.code![0]!.content, texts: [p.prompt.ko, p.quiz.explanation.ko], figure: p.figure, out: 'does' in p.quiz ? p.quiz.expectedOutput.trimEnd() : p.quiz.choices[p.quiz.answer]! }]
       : [],
+)
+const reviews = Object.values(content.problems).flatMap((p) =>
+  p.type === 'review' ? [{ id: p.id, files: p.files.code!, texts: [p.prompt.ko, p.review.summary.explanation.ko, ...p.review.issues.map((i) => (i.shown ?? i.explanation).ko), ...(p.review.clean ?? []).map((n) => n.explanation.ko)] }] : [],
 )
 
 test('a line the text points at is in the code, has something on it, and is the number it says', () => {
   let seen = 0
-  for (const { id, code, texts } of steps) {
-    const lines = code.split('\n')
+  for (const { id, files, texts } of [...steps, ...reviews]) {
     for (const [, label, href] of texts.join('\n').matchAll(/\[([^\]]+)\]\((#[^)]*)\)/g)) {
-      const [from, to] = lineRange(href) ?? [0, 0]
-      expect(label, id).toBe(from === to ? `${from}번 줄` : `${from}~${to}번 줄`)
+      const { file, lines: [from, to] } = linePlace(href)!
+      expect(files.length > 1, `${id} ${href} names a file`).toBe(file !== undefined) // 파일이 여럿이면 어느 파일인지 적는다
+      const lines = files.find((f) => f.name === (file ?? files[0]!.name))!.content.split('\n')
+      expect(label, id).toBe(`${file ? `${file} ` : ''}${from === to ? `${from}번 줄` : `${from}~${to}번 줄`}`)
       for (const n of [from, to]) expect(lines[n - 1]?.trim(), `${id} ${label}`).toBeTruthy()
       seen++
     }
@@ -26,7 +30,8 @@ test('a line the text points at is in the code, has something on it, and is the 
 })
 
 test('links to other places are not lines', () => {
-  expect([lineRange('#L6'), lineRange('#L6-L9'), lineRange('#top'), lineRange('https://go.dev/#L6'), lineRange(undefined)]).toEqual([[6, 6], [6, 9], null, null, null])
+  expect(['#L6', '#L6-L9', '#top', 'https://go.dev/#L6', undefined].map(linePlace)).toEqual([{ lines: [6, 6] }, { lines: [6, 9] }, null, null, null])
+  expect(['#store.go:L6', '#store/store.go:L6-L9', '#store.go'].map(linePlace)).toEqual([{ file: 'store.go', lines: [6, 6] }, { file: 'store/store.go', lines: [6, 9] }, null])
 })
 
 // 그림의 값은 검증기가 보지 않는다. 답(검증기가 실행 결과와 맞춘 것)과 같은지 여기서 본다.

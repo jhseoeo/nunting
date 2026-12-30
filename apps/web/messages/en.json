@@ -54,7 +54,7 @@
     },
     "checkTitle": "Once you can read it, you can tell if it did what you asked.",
     "path": {
-      "title": "After ten lessons you can read a whole file.",
+      "title": "After eleven lessons you can read code split across files.",
       "text": "This is the order for a first read of Go. {open} are open now.{more, plural, =0 {} other { There are also # harder Go lessons.}}",
       "soon": "Coming soon",
       "lessons": {
@@ -97,6 +97,10 @@
         "file": {
           "name": "Reading one file",
           "reads": "Whether a file of about 60 lines does what was asked"
+        },
+        "files": {
+          "name": "Reading several files",
+          "reads": "Which file to open first and which ones to skip"
         }
       }
     },
@@ -201,6 +205,9 @@
     "run": "Run",
     "stop": "Stop",
     "reset": "Back to the original",
+    "resetAll": "Reset all",
+    "files": "Files",
+    "changed": "edited",
     "runKey": "⌘/Ctrl + Enter",
     "running": "Running…",
     "output": "Output",
@@ -276,6 +283,7 @@
       "missed": "Missed"
     },
     "modelInstruction": "Tell the AI something like",
+    "marked": "Lines with an instruction",
     "railEmpty": "Click the number of a line that is off to write your instruction to the AI.",
     "railLocked": "Answer <link>{question}</link> first, then you can mark lines.",
     "instructionLabel": "Line {line} instruction",

@@ -67,6 +67,17 @@
           "assessment": [
             "review.functions.002"
           ]
+        },
+        {
+          "id": "files",
+          "concepts": [
+            "functions"
+          ],
+          "card": "card.files.001",
+          "practice": [
+            "review.files.001"
+          ],
+          "assessment": []
         }
       ]
     }

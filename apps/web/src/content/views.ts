@@ -12,7 +12,7 @@ import { pickText } from './text.ts'
 
 export type ProblemView =
   | { id: string; type: 'card'; intro?: string; prompt: string; example: CodeFileView[]; expectedOutput: string; predict?: { choices: string[]; answer: number }; tries?: Try[]; figure?: FigureView; values?: CodeValue[] }
-  | { id: string; type: 'quiz'; prompt: string; code: CodeFileView[]; does?: true; choices: string[]; output: string; answer: number; explanation: string; figure?: FigureView; values?: CodeValue[] }
+  | { id: string; type: 'quiz'; prompt: string; code: CodeFileView[]; does?: true; choices: string[]; answer: number; explanation: string; figure?: FigureView; values?: CodeValue[] }
   | {
       id: string
       type: 'write'
@@ -50,8 +50,8 @@ function withHints(p: BundledProblem, files: CodeFileView[], locale: Locale): Co
 // 줄 밑에 매달 값에 식이 시작하는 칸을 붙인다. 탭은 화면처럼 4칸으로 센다.
 function codeValues(p: BundledProblem, files: SourceFile[] = []): { values?: CodeValue[] } {
   if (!p.values) return {}
-  const lines = splitLines(files[0]?.content ?? '')
   const values = p.values.map((v) => {
+    const lines = splitLines((v.file ? files.find((f) => f.name === v.file) : files[0])?.content ?? '')
     const line = lines[v.line - 1] ?? ''
     const at = line.indexOf(v.expr)
     if (at < 0) throw new Error(`${p.id}: line ${v.line} has no ${v.expr}`)
@@ -101,8 +101,8 @@ export async function toProblemView(p: BundledProblem, locale: Locale): Promise<
         ...codeValues(p, p.files.code),
         code: withHints(p, await highlightFiles(p.files.code), locale),
         ...('does' in p.quiz
-          ? { does: true as const, choices: p.quiz.does.map((c) => pickText(c, locale)), output: p.quiz.expectedOutput }
-          : { choices: p.quiz.choices, output: p.quiz.choices[p.quiz.answer]! }),
+          ? { does: true as const, choices: p.quiz.does.map((c) => pickText(c, locale)) }
+          : { choices: p.quiz.choices }),
         answer: p.quiz.answer,
         explanation: pickText(p.quiz.explanation, locale),
       }

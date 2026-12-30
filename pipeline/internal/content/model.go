@@ -96,6 +96,7 @@ type Hint struct {
 // shown under the line once the learner has run the code or picked an answer.
 // Expr is written as it is on the line and Value as %#v prints it.
 type Value struct {
+	File  string `json:"file,omitempty"` // the first file when empty
 	Line  int    `json:"line"`
 	Expr  string `json:"expr"`
 	Value string `json:"value"`

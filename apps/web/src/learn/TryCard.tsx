@@ -8,7 +8,7 @@ import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { Mats } from './Choice'
 import { useCombo } from './combo'
-import { PointLines, type LineRange } from './lines'
+import { PointLines, useFileNav } from './lines'
 import { triesBeforeText, triesDone, type TryRun } from './tries'
 import { Workspace } from './Workspace'
 
@@ -22,7 +22,7 @@ export function TryCard({ view }: { view: Extract<ProblemView, { type: 'card' }>
   const tries = view.tries!
   const [done, setDone] = useState(0)
   const [stuck, setStuck] = useState(false) // 돌렸는데 컴파일되지 않았고, 그게 시킨 일도 아니다
-  const [pointed, setPointed] = useState<LineRange | null>(null)
+  const nav = useFileNav(view.example)
   function onRun(run: TryRun) {
     const n = triesDone(tries, done, sourceOf(file), view.expectedOutput, run)
     setStuck(run.outcome.kind === 'compile-error' && n === done)
@@ -30,8 +30,8 @@ export function TryCard({ view }: { view: Extract<ProblemView, { type: 'card' }>
     if (n === tries.length && done < n) report('correct', 'step')
   }
   return (
-    <PointLines value={setPointed}>
-      <Workspace code={<LiveCode file={file} pointed={pointed} primary={done < tries.length} onRun={onRun} values={view.values} />}>
+    <PointLines value={nav.point}>
+      <Workspace code={<LiveCode files={[file]} nav={nav} primary={done < tries.length} onRun={onRun} values={view.values} />}>
         {view.intro && <Markdown source={view.intro} />}
         <Mats over={done === tries.length}>
           <ol data-tries className="space-y-2">

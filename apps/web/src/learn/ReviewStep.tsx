@@ -3,7 +3,9 @@
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
+import type { SourceFile } from '@prolang/runner'
 import { CodeView, type LineState } from '@/code/CodeView'
+import { panelId } from '@/code/FileTabs'
 import { Check } from '@/components/Check'
 import type { CodeFileView } from '@/code/highlight'
 import { LiveCode } from '@/code/LiveCode'
@@ -17,8 +19,8 @@ import { useRecall } from './recall'
 import type { SavedReview } from './savedAnswer'
 import { AnswerBox } from './AnswerBox'
 import { CardRecall } from './CardRecall'
-import type { LineRange } from './lines'
-import { ChangeFiles, panelId } from './ChangeFiles'
+import { PlaceLinks, PointLines, useFileNav } from './lines'
+import { ChangeFiles } from './ChangeFiles'
 import { Figure } from './Figure'
 import { FeedbackText } from './FeedbackText'
 import { MissExamples } from './MissExamples'
@@ -86,7 +88,8 @@ export function SpotCount({ counts }: { counts: Extract<ProblemView, { type: 're
 // 복습(hideCounts)에는 "고칠 것 없음"이 늘 있다. 고칠 것 없는 코드면 무엇을 내든 해설(clean)이 바로 열리고 끝난다.
 // saved: 새로고침하기 전에 낸 첫 답. 답을 이미 열었으면 열린 채로 시작한다.
 // lessonCard: 레슨에서 풀 때 그 레슨의 설명 카드. 답 밑에 다시 넣지 않는다.
-// 변경 리뷰(view.code에 change가 있다)는 파일을 탭으로 나누고 하나만 연다. 어느 파일을 볼지는 배우는 사람이 고른다.
+// 변경 리뷰(view.code에 change가 있다)는 파일을 탭으로 나누고 하나만 연다. 어느 파일을 볼지는 배우는 사람이 고른다. 코드를 고칠 수는 없다.
+// 파일을 통째로 받은 리뷰는 LiveCode에서 고치고 돌린다. 여럿이면 지시를 단 줄을 파일 이름과 함께 오른쪽에 모아 적는다.
 // hideCounts: 복습에서는 몇 곳인지 미리 알려 주지 않는다. AI 코드를 받을 때도 모르기 때문이다. 제출하면 남은 수가 나온다.
 export function ReviewStep({
   view,
@@ -112,8 +115,7 @@ export function ReviewStep({
   const [summaryPick, setSummaryPick] = useState<number | null>(null)
   const { report, update } = useCombo()
   const tests = useVisibleTests(view.files, view.tests)
-  const [edited, setEdited] = useState<string | null>(null) // 왼쪽에서 고친 코드. 채점에는 쓰지 않는다: 지시는 받은 코드의 줄에 단다
-  const [pointed, setPointed] = useState<LineRange | null>(null) // 해설의 줄 번호를 눌러서 보는 줄
+  const [edited, setEdited] = useState<SourceFile[] | null>(null) // 왼쪽에서 고친 코드. 채점에는 쓰지 않는다: 지시는 받은 코드의 줄에 단다
   const testCode = useVisibleTestCode(view.testCode)
   const clean = result?.clean ?? null // 고칠 것 없는 코드의 해설
   const over = key !== null || clean !== null // 답이 열려서 더 낼 수 없다
@@ -129,9 +131,13 @@ export function ReviewStep({
 
   const change = view.code.some((f) => f.change)
   const [picked, setPicked] = useState<string | null>(null) // 변경 리뷰에서 연 파일
+  const many = !change && view.code.length > 1
   // 답이 열린 채 시작했으면 놓친 파일부터, 없으면 표시한 파일을 연다.
   const missedFile = (k: ReviewKey | null, ms: WorkMark[]) => k?.find((_, i) => !solvedIssues(ms).has(i))?.file
   const openFile = picked ?? (over ? (missedFile(key, marks) ?? marks[0]?.file ?? clean?.[0]?.file ?? null) : null)
+  const nav = useFileNav(view.code, change ? undefined : (openFile ?? undefined))
+
+  const showFile = change ? setPicked : nav.setOpen
 
   function showLine(file: string, line: number) {
     flushSync(() => setPicked(file))
@@ -141,7 +147,7 @@ export function ReviewStep({
   }
 
   // 코드에서 ←→로 옆 파일에 간다. 그 파일에서 마지막으로 있던 줄로 들어간다.
-  const openLines = change ? showLine : view.code.length === 1 ? (_file: string, from: number, to: number) => setPointed([from, to]) : undefined
+  const openLines = change ? showLine : (file: string, from: number, to: number) => nav.go({ file, lines: [from, to] })
 
   function sideFile(from: string, step: 1 | -1) {
     const names = view.code.map((f) => f.name)
@@ -220,7 +226,7 @@ export function ReviewStep({
   function openAnswer({ key, withheld }: OpenedReview, at: WorkMark[]) {
     setKey(key)
     const missed = missedFile(key, at)
-    if (missed) setPicked(missed)
+    if (missed) showFile(missed)
     setMarks((ms) => withOpened(ms, withheld))
     setFirst((f) => f && withOpened(f, withheld))
   }
@@ -235,9 +241,11 @@ export function ReviewStep({
     if (missing) {
       flushSync(() => {
         setShowMissing(true)
-        setPicked(missing.file)
+        showFile(missing.file)
       })
-      document.getElementById(inputId(missing))?.focus()
+      const box = document.getElementById(inputId(missing))
+      if (box) box.focus()
+      else nav.go({ file: missing.file, lines: [missing.line, missing.line] }) // 긴 파일에서 화면 밖의 줄은 아직 그려지지 않았다
       return
     }
     await grade(
@@ -334,6 +342,7 @@ export function ReviewStep({
       <>
         <div className="flex items-center justify-between gap-2">
           <label htmlFor={id} className="min-w-0 truncate text-[15px] font-bold">
+            {many && `${m.file} `}
             {t(edited === null ? 'instructionLabel' : 'instructionLabelEdited', { line: m.line })}
           </label>
           {removable(m) && (
@@ -361,7 +370,7 @@ export function ReviewStep({
         )}
         {hint && (
           <p id={`${id}-hint`} data-hint={hint} className="text-[15px] font-semibold">
-            {t(change && hint !== 'ungraded' ? `change.${hint}` : `rewrite.${hint}`)}
+            {t((change || many) && hint !== 'ungraded' ? `change.${hint}` : `rewrite.${hint}`)}
           </p>
         )}
         {feedback && (
@@ -384,144 +393,171 @@ export function ReviewStep({
   const examples = result?.examples?.filter((e) => !solved.has(e.issue)) ?? []
   const left = [...(openIssues.size > 0 ? [t('rewrite.open', { n: openIssues.size })] : []), ...(notFound > 0 ? [t('rewrite.notFound', { n: notFound })] : [])]
 
-  const items = (f: CodeFileView) => new Map(marks.flatMap((m, i) => (m.file === f.name ? [[m.line, markItem(m, i)] as const] : [])))
-  // 파일이 하나면 그 자리에서 고치고 돌린다. 지시는 줄 번호를 눌러 단다.
-  const live = (f: CodeFileView) => (
-    <div className="space-y-3">
-      {marks.length === 0 && !over && <p className="px-5 text-[15px] font-semibold">{unlocked ? t('railEmpty') : locked}</p>}
-      <LiveCode file={f} pointed={pointed} onEdit={setEdited} review={{ lineState: lineState(f.name), lineNote: lineNote(f.name), items: items(f), onLine: over || !unlocked ? undefined : (n) => toggle(f.name, n) }} />
-    </div>
+  const items = (file: string) => new Map(marks.flatMap((m, i) => (m.file === file ? [[m.line, markItem(m, i)] as const] : [])))
+  // 그 자리에서 고치고 돌린다. 지시는 줄 번호를 눌러 단다. 파일이 여럿이면 탭이 맨 위라 안내는 탭 밑에 둔다.
+  const guide = marks.length === 0 && !over && (unlocked ? t('railEmpty') : locked)
+  const live = (
+    <PlaceLinks nav={nav}>
+      <div className="space-y-3">
+        {guide && !many && <p className="px-5 text-[15px] font-semibold">{guide}</p>}
+        <LiveCode
+          files={view.code}
+          nav={nav}
+          onEdit={setEdited}
+          note={fileNote}
+          guide={guide}
+          review={(name) => ({ lineState: lineState(name), lineNote: lineNote(name), items: items(name), onLine: over || !unlocked ? undefined : (n) => toggle(name, n) })}
+        />
+      </div>
+    </PlaceLinks>
   )
 
   const codeFile = (f: CodeFileView) => (
     <ReviewFile
       key={f.name}
       file={f}
-      empty={over ? null : unlocked ? t(change ? 'change.railEmpty' : 'railEmpty') : locked}
+      empty={over ? null : unlocked ? t('change.railEmpty') : locked}
       lineState={lineState(f.name)}
       lineNote={lineNote(f.name)}
       // 무엇을 하는 코드인지 고르기 전에는 줄이 버튼이 아니다(눌러도 아무 일 없다).
       onLineClick={over || !unlocked ? undefined : (n) => toggle(f.name, n)}
-      onSide={change ? (step) => sideFile(f.name, step) : undefined}
-      items={items(f)}
+      onSide={(step) => sideFile(f.name, step)}
+      items={items(f.name)}
     />
   )
 
   return (
-    <Workspace
-      code={
-        change ? (
-          <ChangeFiles id={view.id} files={view.code} open={openFile} onOpen={setPicked} note={fileNote} empty={t('change.pick')}>
-            {codeFile}
-          </ChangeFiles>
-        ) : view.code.length === 1 ? (
-          live(view.code[0]!)
-        ) : (
-          view.code.map(codeFile)
-        )
-      }
-      first={
-        <>
-          {testCode.inIntro(intro) ?? <Markdown source={intro} />}
-          <RequestPanel request={view.request} />
-          {codeNotes.length > 0 && (
-            <div data-code-notes className="space-y-1">
-              <p className="text-[15px] text-soft">{t('codeNotes')}</p>
-              <Markdown source={codeNotes.join('\n\n')} />
-            </div>
-          )}
-        </>
-      }
-    >
-      <SummaryQuestion ref={questionRef} summary={view.summary} picked={summaryPick} open={over} change={change} onPick={pickSummary} />
-      {/* 개수를 숨긴 복습은 채점하면 이 자리를 걷는다. 결과가 남은 수를 제목으로 보여 준다 */}
-      {/* 레슨에서는 질문에 답한 뒤에 나오고 답이 열리면 걷는다. 무엇을 하면 되는지는 코드 위 한 줄이 말한다 */}
-      {!(hideCounts ? result : !unlocked || over) && (
-        <div className="space-y-1">
-          <p data-counts={hideCounts ? 'hidden' : 'shown'} className="text-headline-md tabular-nums">
-            {hideCounts ? t('counts.hidden') : <SpotCount counts={view.counts} />}
-          </p>
-          {unlocked && !result && hideCounts && <p className="text-[15px] text-soft">{t('howToHidden')}</p>}
-        </div>
-      )}
-      {/* 점수판은 질문에 답한 뒤에 나온다. 고칠 것 없는 코드에는 줄도 지시도 없어서 접는다 */}
-      {unlocked && !clean && (!over || result) && <Score line={half(found.size)} said={half(solved.size)} />}
-      {/* 채점하면 버튼 줄을 통째로 걷는다. 다시 제출은 결과 자리에 있다 */}
-      {!result && (
-        <div className="flex flex-wrap items-center gap-3">
-          <button type="button" disabled={marks.length === 0 || submitting} onClick={submit} className="btn btn-primary">
-            {submitting ? t('submitting') : t('submit')}
-          </button>
-          {/* 고칠 것이 있는 문제에도 똑같이 나온다. 버튼이 답을 알려 주지 않는다 */}
-          {hideCounts && (
-            <button type="button" disabled={!unlocked || marks.length > 0 || submitting} onClick={submit} className="btn">
-              {t('nothing')}
+    // 해설의 줄 링크는 파일이 여럿일 때만 누를 수 있다
+    <PointLines value={many ? nav.point : null}>
+      <Workspace
+        code={
+          change ? (
+            <ChangeFiles id={view.id} files={view.code} open={openFile} onOpen={setPicked} note={fileNote} empty={t('change.pick')}>
+              {codeFile}
+            </ChangeFiles>
+          ) : (
+            live
+          )
+        }
+        first={
+          <>
+            {testCode.inIntro(intro) ?? <Markdown source={intro} />}
+            <RequestPanel request={view.request} />
+            {codeNotes.length > 0 && (
+              <div data-code-notes className="space-y-1">
+                <p className="text-[15px] text-soft">{t('codeNotes')}</p>
+                <Markdown source={codeNotes.join('\n\n')} />
+              </div>
+            )}
+          </>
+        }
+      >
+        <SummaryQuestion ref={questionRef} summary={view.summary} picked={summaryPick} open={over} change={change} onPick={pickSummary} />
+        {/* 개수를 숨긴 복습은 채점하면 이 자리를 걷는다. 결과가 남은 수를 제목으로 보여 준다 */}
+        {/* 레슨에서는 질문에 답한 뒤에 나오고 답이 열리면 걷는다. 무엇을 하면 되는지는 코드 위 한 줄이 말한다 */}
+        {!(hideCounts ? result : !unlocked || over) && (
+          <div className="space-y-1">
+            <p data-counts={hideCounts ? 'hidden' : 'shown'} className="text-headline-md tabular-nums">
+              {hideCounts ? t('counts.hidden') : <SpotCount counts={view.counts} />}
+            </p>
+            {unlocked && !result && hideCounts && <p className="text-[15px] text-soft">{t('howToHidden')}</p>}
+          </div>
+        )}
+        {/* 점수판은 질문에 답한 뒤에 나온다. 고칠 것 없는 코드에는 줄도 지시도 없어서 접는다 */}
+        {unlocked && !clean && (!over || result) && <Score line={half(found.size)} said={half(solved.size)} />}
+        {many && marks.length > 0 && (
+          <div data-marks className="space-y-1">
+            <p className="text-[15px] text-soft">{t('marked')}</p>
+            <ul className="flex flex-wrap gap-x-5 gap-y-1">
+              {[...marks]
+                .sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line)
+                .map((m) => (
+                  <li key={inputId(m)}>
+                    <Lines file={m.file} lines={[m.line, m.line]} edited={edited !== null} onOpen={openLines} />
+                  </li>
+                ))}
+            </ul>
+          </div>
+        )}
+        {/* 채점하면 버튼 줄을 통째로 걷는다. 다시 제출은 결과 자리에 있다 */}
+        {!result && (
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" disabled={marks.length === 0 || submitting} onClick={submit} className="btn btn-primary">
+              {submitting ? t('submitting') : t('submit')}
             </button>
-          )}
-          <button type="button" disabled={tests.busy} onClick={() => tests.run(edited === null ? null : [{ name: view.files[0]!.name, content: edited }])} className="btn">
-            {t('runTests')}
-          </button>
-          <GradeAlerts failed={failed} expiredNext={expiredNext} />
-        </div>
-      )}
-      {testCode.code}
-      <VisibleTestResults busy={tests.busy} shown={tests.shown} edited={tests.edited} />
-      {result && (
-        <div ref={outcomeRef} data-outcome role="status" className="scroll-mt-6 space-y-4">
-          {clean && (
-            <div data-clean className="space-y-2">
-              {marks.length === 0 && <Check pop className="w-12" />}
-              <p className="text-headline-md">{t(marks.length === 0 ? 'clean.right' : 'clean.marked')}</p>
-              <p className="text-[15px] text-soft">{t(marks.length === 0 ? 'clean.rightBody' : 'clean.markedBody')}</p>
-            </div>
-          )}
-          {!over && result.marks.length === 0 && <p>{t('clean.notClean')}</p>}
-          {!key && result.fallback && <p className="text-[15px] text-soft">{t(`fallback.${result.fallback}`)}</p>}
-          <LearnedBanner learned={result.learned} />
-          {key && result.retry && solved.size === issueCount && <p className="text-[15px] text-soft">{t('rewrite.solved')}</p>}
-          {key && (recall || reopened) && first?.length === 0 && <p className="text-[15px] text-soft">{t('saidNothing')}</p>}
-          {!over && (
-            <RewriteBar left={left} settled={result.settled} submitting={submitting} canSubmit={marksToSend(marks).length > 0} onSubmit={submit} onReveal={reveal} examples={examples.length > 0 && <MissExamples examples={examples} open={openIssues} files={view.files} />}>
-              <GradeAlerts failed={failed} expiredNext={expiredNext} />
-            </RewriteBar>
-          )}
-          {clean?.map((n, k) => (
-            <div key={k} className="space-y-4 border-t-2 border-ink pt-5">
-              <p className="text-headline-md">
-                {t('clean.why')} <Lines {...n} onOpen={openLines} />
-              </p>
-              <Markdown source={n.explanation} />
-            </div>
-          ))}
-          {key?.map((is, k) => (
-            <div key={k} className="space-y-4 border-t-2 border-ink pt-5">
-              <div className="space-y-1">
+            {/* 고칠 것이 있는 문제에도 똑같이 나온다. 버튼이 답을 알려 주지 않는다 */}
+            {hideCounts && (
+              <button type="button" disabled={!unlocked || marks.length > 0 || submitting} onClick={submit} className="btn">
+                {t('nothing')}
+              </button>
+            )}
+            <button type="button" disabled={tests.busy} onClick={() => tests.run(edited)} className="btn">
+              {t('runTests')}
+            </button>
+            <GradeAlerts failed={failed} expiredNext={expiredNext} />
+          </div>
+        )}
+        {testCode.code}
+        <PlaceLinks nav={nav}>
+          <VisibleTestResults busy={tests.busy} shown={tests.shown} edited={tests.edited} />
+        </PlaceLinks>
+        {result && (
+          <div ref={outcomeRef} data-outcome role="status" className="scroll-mt-6 space-y-4">
+            {clean && (
+              <div data-clean className="space-y-2">
+                {marks.length === 0 && <Check pop className="w-12" />}
+                <p className="text-headline-md">{t(marks.length === 0 ? 'clean.right' : 'clean.marked')}</p>
+                <p className="text-[15px] text-soft">{t(marks.length === 0 ? 'clean.rightBody' : 'clean.markedBody')}</p>
+              </div>
+            )}
+            {!over && result.marks.length === 0 && <p>{t('clean.notClean')}</p>}
+            {!key && result.fallback && <p className="text-[15px] text-soft">{t(`fallback.${result.fallback}`)}</p>}
+            <LearnedBanner learned={result.learned} />
+            {key && result.retry && solved.size === issueCount && <p className="text-[15px] text-soft">{t('rewrite.solved')}</p>}
+            {key && (recall || reopened) && first?.length === 0 && <p className="text-[15px] text-soft">{t('saidNothing')}</p>}
+            {!over && (
+              <RewriteBar left={left} settled={result.settled} submitting={submitting} canSubmit={marksToSend(marks).length > 0} onSubmit={submit} onReveal={reveal} examples={examples.length > 0 && <MissExamples examples={examples} open={openIssues} files={view.files} />}>
+                <GradeAlerts failed={failed} expiredNext={expiredNext} />
+              </RewriteBar>
+            )}
+            {clean?.map((n, k) => (
+              <div key={k} className="space-y-4 border-t-2 border-ink pt-5">
                 <p className="text-headline-md">
-                  {is.pitfallName} <Lines {...is} edited={edited !== null} onOpen={openLines} />
+                  {t('clean.why')} <Lines {...n} onOpen={openLines} />
                 </p>
-                {/* 정답 줄 밖에 적었는데 이곳을 고치는 지시로 채점받았으면, 판정이 붙은 줄과 위의 줄 번호가 왜 다른지 알려 준다. */}
-                {outside(is, k).length > 0 && (
-                  <p data-also-line className="text-[15px] text-soft">
-                    {change
-                      ? t('change.alsoLine', { places: outside(is, k).map((m) => `${m.file}:${m.line}`).join(', ') })
-                      : t('alsoLine', { lines: outside(is, k).map((m) => m.line).join(', ') })}
+                <Markdown source={n.explanation} />
+              </div>
+            ))}
+            {key?.map((is, k) => (
+              <div key={k} className="space-y-4 border-t-2 border-ink pt-5">
+                <div className="space-y-1">
+                  <p className="text-headline-md">
+                    {is.pitfallName} <Lines {...is} edited={edited !== null} onOpen={openLines} />
                   </p>
-                )}
-              </div>
-              {/* 학습자가 연습하는 것은 지시 한 줄이라, 긴 해설보다 먼저 자기 지시와 비교할 예를 둔다. */}
-              <div data-model-instruction className="space-y-2">
-                <p className="text-[15px] text-soft">{t('modelInstruction')}</p>
-                <div className="bg-floor px-4 py-3 font-semibold">
-                  <Markdown source={is.instruction} />
+                  {/* 정답 줄 밖에 적었는데 이곳을 고치는 지시로 채점받았으면, 판정이 붙은 줄과 위의 줄 번호가 왜 다른지 알려 준다. */}
+                  {outside(is, k).length > 0 && (
+                    <p data-also-line className="text-[15px] text-soft">
+                      {change || many
+                        ? t('change.alsoLine', { places: outside(is, k).map((m) => `${m.file}:${m.line}`).join(', ') })
+                        : t('alsoLine', { lines: outside(is, k).map((m) => m.line).join(', ') })}
+                    </p>
+                  )}
                 </div>
+                {/* 학습자가 연습하는 것은 지시 한 줄이라, 긴 해설보다 먼저 자기 지시와 비교할 예를 둔다. */}
+                <div data-model-instruction className="space-y-2">
+                  <p className="text-[15px] text-soft">{t('modelInstruction')}</p>
+                  <div className="bg-floor px-4 py-3 font-semibold">
+                    <Markdown source={is.instruction} />
+                  </div>
+                </div>
+                <Markdown source={is.explanation} />
+                {is.figure && edited === null && <Figure figure={is.figure} />}
               </div>
-              <Markdown source={is.explanation} />
-              {is.figure && edited === null && <Figure figure={is.figure} />}
-            </div>
-          ))}
-        </div>
-      )}
-      {key && <CardRecall cards={missedCards(key, solvedIssues(first ?? []), lessonCard)} />}
-    </Workspace>
+            ))}
+          </div>
+        )}
+        {key && <CardRecall cards={missedCards(key, solvedIssues(first ?? []), lessonCard)} />}
+      </Workspace>
+    </PointLines>
   )
 }

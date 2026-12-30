@@ -1,0 +1,68 @@
+{
+  "id": "review.files.001",
+  "type": "review",
+  "status": "approved",
+  "concepts": [
+    "functions"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "functions"
+  ],
+  "prompt": {
+    "ko": "AI에게 시켜서 받은 코드다.",
+    "en": "An AI wrote this code."
+  },
+  "review": {
+    "request": {
+      "ko": "배송비를 구해 줘. 100부터는 무료이고 그 밑은 5야.",
+      "en": "Work out the fee. It is free from 100 and 5 below that."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "100이 넘으면 0, 아니면 5를 돌려준다.",
+          "en": "It returns 0 above 100 and 5 otherwise."
+        },
+        {
+          "ko": "총액에 5를 더한다.",
+          "en": "It adds 5 to the total."
+        },
+        {
+          "ko": "총액이 짝수인지 돌려준다.",
+          "en": "It tells whether the total is even."
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ko": "돌려주는 식을 읽으면 된다.",
+        "en": "Read the returned expression."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "name": {
+          "ko": "딱 100일 때 배송비",
+          "en": "Fee at exactly 100"
+        },
+        "file": "fee.go",
+        "lines": [
+          4,
+          4
+        ],
+        "explanation": {
+          "ko": "딱 100일 때도 무료여야 해요. [main.go 6번 줄](#main.go:L6)의 30을 100으로 바꿔서 실행해 보세요.",
+          "en": "It must be free at exactly 100. Change the 30 on [main.go line 6](#main.go:L6) to 100 and run it."
+        },
+        "instruction": {
+          "ko": "딱 100일 때도 무료로 해 줘.",
+          "en": "Make it free at exactly 100 too."
+        },
+        "hiddenTests": [
+          "TestFeeAtTheLimit"
+        ]
+      }
+    ]
+  }
+}

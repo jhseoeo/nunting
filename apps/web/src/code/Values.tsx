@@ -2,8 +2,8 @@
 
 import { useLayoutEffect, useRef, useState } from 'react'
 
-// 코드의 식 하나와 그 자리에서 나온 값. col은 줄 안에서 식이 시작하는 칸(0부터, 탭은 4칸).
-export type CodeValue = { line: number; col: number; expr: string; value: string }
+// 코드의 식 하나와 그 자리에서 나온 값. col은 줄 안에서 식이 시작하는 칸(0부터, 탭은 4칸). file이 없으면 첫 파일이다.
+export type CodeValue = { file?: string; line: number; col: number; expr: string; value: string }
 
 // 줄 밑에 끼워 넣는 값. 식의 폭만큼 꺾쇠를 대고 값을 매단다. 줄이 접히는 좁은 화면에서는 자리가 안 맞으므로 식과 값을 나란히 적는다.
 export function Values({ values }: { values: CodeValue[] }) {

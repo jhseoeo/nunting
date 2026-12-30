@@ -84,8 +84,8 @@ export const TrySchema = z.discriminatedUnion('do', [
   z.strictObject({ do: z.literal('restore') }),
 ])
 
-// 돌린 뒤나 답을 고른 뒤 그 줄 밑에 매다는 값(card, quiz). expr은 그 줄에 적힌 그대로, value는 Go가 찍는 그대로다. 실행 결과와 같은지는 파이프라인 검증이 본다.
-export const ValueSchema = z.strictObject({ line: z.number().int().min(1), expr: z.string().min(1), value: z.string().min(1) })
+// 돌린 뒤나 답을 고른 뒤 그 줄 밑에 매다는 값(card, quiz). expr은 그 줄에 적힌 그대로, value는 Go가 찍는 그대로다. file이 없으면 첫 파일이다. 실행 결과와 같은지는 파이프라인 검증이 본다.
+export const ValueSchema = z.strictObject({ file: z.string().min(1).optional(), line: z.number().int().min(1), expr: z.string().min(1), value: z.string().min(1) })
 
 const common = {
   id,

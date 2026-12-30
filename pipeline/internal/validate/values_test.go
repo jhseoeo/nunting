@@ -53,3 +53,20 @@ func TestValuesOnALineThatRepeats(t *testing.T) {
 	src := "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfor i := range 2 {\n\t\tfmt.Println(i)\n\t}\n}\n"
 	expectCodes(t, valued(t, src, "0\n1\n", content.Value{Line: 7, Expr: "i", Value: "0"}), "E_SCHEMA")
 }
+
+func TestValuesInTwoFiles(t *testing.T) {
+	p := valued(t, "package main\n\nimport \"fmt\"\n\nfunc main() {\n\tfmt.Println(double(4))\n}\n", "8\n",
+		content.Value{File: "math.go", Line: 4, Expr: "n * 2", Value: "8"},
+		content.Value{Line: 6, Expr: "double(4)", Value: "8"})
+	if err := os.WriteFile(filepath.Join(p.Dir, "example", "math.go"), []byte("package main\n\nfunc double(n int) int {\n\treturn n * 2\n}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// main.go's value calls double once more, so the line in math.go runs twice.
+	if r := expectCodes(t, p, "E_SCHEMA"); !strings.Contains(r.Findings[0].Message, "runs 2 times") {
+		t.Errorf("message = %s", r.Findings[0].Message)
+	}
+	p.Values = p.Values[:1]
+	expectCodes(t, p)
+	p.Values = []content.Value{{File: "other.go", Line: 1, Expr: "x", Value: "1"}}
+	expectCodes(t, p, "E_SCHEMA")
+}

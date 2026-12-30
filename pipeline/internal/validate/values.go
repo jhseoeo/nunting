@@ -15,6 +15,15 @@ import (
 
 const valueMark = "\x01value "
 
+// valuePrint is a file added next to the program's own, so that a line of a
+// file that does not import fmt can be printed too.
+const valuePrint = `package main
+
+import "fmt"
+
+func valuePrint(i int, v any) { fmt.Printf("\n\x01value %d %#v\n", i, v) }
+`
+
 // checkValues runs the program with a print next to every line that has values
 // and requires each to be what the problem says. A name the line declares or
 // assigns is read after the line, anything else before it.
@@ -30,34 +39,40 @@ func checkValues(ctx context.Context, env Env, p *content.Problem) []Finding {
 	if err != nil || len(files) == 0 {
 		return nil // the type's own checks report it
 	}
-	if len(files) != 1 {
-		return schema(p, "values: %s/ must be one file", dir)
-	}
-	name := sortedKeys(files)[0]
+	names := sortedKeys(files)
 	fset := token.NewFileSet()
-	file, err := parser.ParseFile(fset, name, files[name], 0)
-	if err != nil {
-		return nil // as above
+	parsed, lines := map[string]*ast.File{}, map[string][]string{}
+	before, after := map[string]map[int]string{}, map[string]map[int]string{}
+	for _, name := range names {
+		if parsed[name], err = parser.ParseFile(fset, name, files[name], 0); err != nil {
+			return nil // as above
+		}
+		lines[name] = strings.Split(string(files[name]), "\n")
+		before[name], after[name] = map[int]string{}, map[int]string{}
 	}
-	lines := strings.Split(string(files[name]), "\n")
-	before, after := map[int]string{}, map[int]string{}
 	var fs []Finding
 	seen := map[string]bool{}
 	for i, v := range p.Values {
-		key := fmt.Sprintf("%d %s", v.Line, v.Expr)
+		name := v.File
+		if name == "" {
+			name = names[0]
+		}
+		key := fmt.Sprintf("%s:%d %s", name, v.Line, v.Expr)
 		switch {
+		case parsed[name] == nil:
+			fs = append(fs, schema(p, "values[%d]: no file %q in %s/", i, name, dir)...)
 		case v.Line < 1 || v.Line > lineCount(files[name]):
 			fs = append(fs, Finding{p.ID, "E_LINES_RANGE", fmt.Sprintf("values[%d]: line %d outside 1..%d of %s/%s", i, v.Line, lineCount(files[name]), dir, name)})
-		case v.Expr == "" || !strings.Contains(lines[v.Line-1], v.Expr):
+		case v.Expr == "" || !strings.Contains(lines[name][v.Line-1], v.Expr):
 			fs = append(fs, schema(p, "values[%d]: line %d does not have %q", i, v.Line, v.Expr)...)
 		case seen[key]:
 			fs = append(fs, schema(p, "values[%d]: line %d already has the value of %q", i, v.Line, v.Expr)...)
 		default:
-			stmt := fmt.Sprintf("fmt.Printf(\"\\n\\x01value %d %%#v\\n\", %s)\n", i, v.Expr)
-			if assigns(fset, file, v.Line, v.Expr) {
-				after[v.Line] += stmt
+			stmt := fmt.Sprintf("valuePrint(%d, %s)\n", i, v.Expr)
+			if assigns(fset, parsed[name], v.Line, v.Expr) {
+				after[name][v.Line] += stmt
 			} else {
-				before[v.Line] += stmt
+				before[name][v.Line] += stmt
 			}
 		}
 		seen[key] = true
@@ -65,11 +80,15 @@ func checkValues(ctx context.Context, env Env, p *content.Problem) []Finding {
 	if len(fs) > 0 {
 		return fs
 	}
-	var src strings.Builder
-	for i, line := range lines {
-		src.WriteString(before[i+1] + line + "\n" + after[i+1])
+	src := map[string][]byte{"zz_value_print.go": []byte(valuePrint)}
+	for _, name := range names {
+		var b strings.Builder
+		for i, line := range lines[name] {
+			b.WriteString(before[name][i+1] + line + "\n" + after[name][i+1])
+		}
+		src[name] = []byte(b.String())
 	}
-	out, f := runMain(ctx, env, p, dir, map[string][]byte{name: []byte(src.String())})
+	out, f := runMain(ctx, env, p, dir, src)
 	if f != nil {
 		f.Message = "values: the program does not run with a print next to the lines: " + f.Message
 		return []Finding{*f}

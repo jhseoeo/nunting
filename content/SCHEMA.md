@@ -34,7 +34,7 @@ content/go/
 | 단추 | 버튼 |
 
 - Go의 새 레슨은 해요체로 쓴다. 옆 사람에게 말하듯이, 화면마다 제일 중요한 것부터 말한다. 레슨 글, 출력 예측의 해설, 리뷰의 여는 말과 코드 설명, 한 줄 요약의 보기, `shown`, 그림의 `alt`, 도감의 `summary`가 모두 그렇다.
-  - 지금은 `hello-world`, `variables`, `functions`, `if-for`, `slices`, `maps`, `structs`, `errors`, `stdlib`, `read-file`, `slice-window` 레슨, 그리고 `int-division` 리뷰만 해요체다. 나머지 Go 레슨과 다른 언어의 레슨은 아직 예전 평서체(`~다`) 그대로다. 한 레슨 안에서 섞지 않는다.
+  - 지금은 `hello-world`, `variables`, `functions`, `if-for`, `slices`, `maps`, `structs`, `errors`, `stdlib`, `read-file`, `read-files`, `slice-window` 레슨, 그리고 `int-division` 리뷰만 해요체다. 나머지 Go 레슨과 다른 언어의 레슨은 아직 예전 평서체(`~다`) 그대로다. 한 레슨 안에서 섞지 않는다.
   - AI에게 하는 말(`request`, `instruction`)은 사람이 AI에게 치는 말투로 둔다. 채점기만 읽는 글(`shown`이 있는 issue의 `explanation`, `gradingNote`)은 말투 때문에 고치지 않는다.
   - 코드를 줄마다 읽어 주지 않는다. 줄 번호는 그 줄을 찾아봐야 할 때만 쓴다. 뜻풀이는 그 말이 필요한 자리에서 지나가듯 하고, 에러는 고쳐서 실행해 보게 한다. 교훈이나 요약으로 끝맺지 않는다.
   - 실행, 호출, 출력, 선언, 에러처럼 개발자가 쓰는 말로 적는다. "돈다, 부른다, 찍는다"로 바꿔 쓰지 않는다.
@@ -122,14 +122,14 @@ content/go/
 - `concepts`, `pitfalls`, `prereqs`는 항상 배열이다. 비어 있으면 `[]`이고 `null`은 쓰지 않는다.
 - `pitfalls`: 관련 함정 id. review 문제는 `review.issues`가, brief 문제는 `brief.conditions`가 가리키는 함정 집합과 정확히 같아야 한다.
 - `prompt`: 지문 또는 카드 본문 (Markdown, `Text`).
-  카드와 quiz의 글이 코드의 줄을 말할 때는 `[6번 줄](#L6)`, `[6~9번 줄](#L6-L9)`로 적는다. 화면이 왼쪽의 그 줄을 밝힌다. 번호가 맞는지는 `apps/web/test/line-refs.test.ts`가 본다.
+  카드와 quiz의 글이 코드의 줄을 말할 때는 `[6번 줄](#L6)`, `[6~9번 줄](#L6-L9)`로 적는다. 화면이 왼쪽의 그 줄을 밝힌다. 파일이 여럿이면 `[fee.go 5번 줄](#fee.go:L5)`처럼 파일 이름을 함께 적는다. 누르면 그 파일이 열린다. 번호가 맞는지는 `apps/web/test/line-refs.test.ts`가 본다.
 - `revision`: 같은 id로 코드, 어긋난 곳, 보기를 바꿀 때마다 올리는 번호. 처음 낸 문제에는 없고(1로 본다) 처음 바꾸면 `2`다.
   답을 낼 때 그때의 번호를 함께 저장하고, 번호가 다른 옛 답은 화면에 되살리지 않는다. 진도와 복습 날짜는 그대로다. 글만 다듬을 때는 올리지 않는다.
 - `generated`: 생성 출처 (`model`, `at` — RFC 3339). 사람이 쓴 문제에는 없다.
 - `card` / `quiz` / `write` / `review` / `brief` 중 `type`과 같은 이름의 spec이 정확히 하나만 있어야 한다.
 
 - `hints`: 문법에서 막힌 사람만 눌러 보는 한 줄. `{"file", "line", "text"}`의 목록이고 없으면 뺀다. 그 줄 끝에 `?`로 나온다. 본문에서는 문법을 설명하지 않는다.
-- `values`: 코드를 돌린 뒤나 답을 고른 뒤 그 줄 밑에 매다는 값. `{"line", "expr", "value"}`의 목록이고 없으면 뺀다. Go의 `card`와 `quiz`에서 파일이 하나일 때만 쓴다.
+- `values`: 코드를 돌린 뒤나 답을 고른 뒤 그 줄 밑에 매다는 값. `{"line", "expr", "value"}`의 목록이고 없으면 뺀다. Go의 `card`와 `quiz`에서만 쓴다. 파일이 여럿이면 `"file"`도 적는다. 안 적으면 이름순으로 첫 파일이다.
   - `expr`은 그 줄에 적힌 그대로, `value`는 `%#v`가 찍는 그대로 적는다(`"mina"`, `9.5`, `true`). 그 줄에서 선언하거나 대입하는 이름은 줄이 돈 뒤의 값이고, 나머지는 줄이 돌기 전의 값이다.
   - 검증기가 그 줄 앞뒤에 값을 찍는 문장을 넣어 실제로 돌려 본다. 다르면 `E_OUTPUT_MISMATCH`다. 한 번만 도는 줄에만 쓴다.
   - 그림(`figure`)이 이미 보여 주는 값이나 출력에 그대로 나오는 값은 적지 않는다.

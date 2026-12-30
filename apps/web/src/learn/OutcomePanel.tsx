@@ -3,6 +3,7 @@
 import { DEFAULT_TIMEOUT_MS, type RunOutcome, type TestOutcome } from '@prolang/runner'
 import { useTranslations } from 'next-intl'
 import type { CSSProperties } from 'react'
+import { Places } from './lines'
 import { languageName } from '@/languages'
 import { runnerErrorCode, runnerErrorKind } from '@/runner/errors'
 import { useRunner } from '@/runner/RunnerProvider'
@@ -34,15 +35,19 @@ export function OutcomePanel({ outcome }: { outcome: Outcome }) {
       <div className="space-y-1">
         <p className="font-bold text-alert">{t('compileError', { language })}</p>
         <pre data-testid="diagnostics" translate="no" className="output">
-          {outcome.diagnostics.length > 0
-            ? outcome.diagnostics
-                .map((d) =>
-                  d.code === 'unavailable-package'
-                    ? `${d.file}:${d.line}:${d.column}: ${t('unavailablePackage', { pkg: d.pkg ?? '' })}`
-                    : `${d.file}:${d.line}:${d.column}: ${d.message}`,
-                )
-                .join('\n')
-            : outcome.raw}
+          <Places
+            text={
+              outcome.diagnostics.length > 0
+                ? outcome.diagnostics
+                    .map((d) =>
+                      d.code === 'unavailable-package'
+                        ? `${d.file}:${d.line}:${d.column}: ${t('unavailablePackage', { pkg: d.pkg ?? '' })}`
+                        : `${d.file}:${d.line}:${d.column}: ${d.message}`,
+                    )
+                    .join('\n')
+                : outcome.raw
+            }
+          />
         </pre>
       </div>
     )
@@ -72,7 +77,7 @@ export function OutcomePanel({ outcome }: { outcome: Outcome }) {
                     {t(status === 'pass' ? 'passed' : status === 'skip' ? 'skipped' : 'failed')}
                   </span>
                   <span className="font-mono text-[13px]">{c.name}</span>
-                  {!c.passed && c.output && <pre translate="no" className="output mt-1">{c.output}</pre>}
+                  {!c.passed && c.output && <pre translate="no" className="output mt-1"><Places text={c.output} /></pre>}
                 </li>
               )
             })}
