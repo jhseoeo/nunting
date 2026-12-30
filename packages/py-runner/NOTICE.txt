@@ -1,7 +1,7 @@
 Python runner files: third-party notices
 
 The files in this folder let a browser run Python. They come from the projects
-below. The rest of Slop Dojo is licensed under AGPL-3.0; these parts keep their
+below. The rest of Nunting is licensed under AGPL-3.0; these parts keep their
 own licenses.
 
 Pyodide 314.0.8 (pyodide.asm.wasm, python_stdlib.zip, and the Pyodide part of python.js)

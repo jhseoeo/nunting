@@ -39,6 +39,8 @@ anonTest.describe('English browser, logged out', () => {
       await page.goto('/')
       await expect(page).toHaveURL(/\/login/)
       await expectKorean(page)
+      await expect(page).toHaveTitle('눈팅')
+      await expect(page.getByRole('banner').getByRole('link', { name: '눈팅' })).toBeVisible()
       await expect(page.getByRole('button', { name: /로그인/ }).first()).toBeVisible()
     }
   })

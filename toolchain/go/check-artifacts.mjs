@@ -1,5 +1,5 @@
 // Usage: node check-artifacts.mjs <baseUrl> [origin]
-//   e.g. node check-artifacts.mjs https://pub-xxxx.r2.dev/go1.27.4/ https://slop-dojo.vercel.app
+//   e.g. node check-artifacts.mjs https://pub-xxxx.r2.dev/go1.27.4/ https://nunting.vercel.app
 // Checks that hosted runner artifacts load the way the browser runner loads them
 // (packages/go-runner/src/artifacts.ts): manifest, then every file with ?sha=<hash>,
 // verified by sha256 of the decoded body. Also checks CORS for the given origin.

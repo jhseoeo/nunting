@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Slop Dojo(저장소 이름 proLangEdu, 패키지 `@prolang/*`). 사용자에게 하는 답과 보고는 한국어로 한다.
+눈팅(로마자 nunting, 저장소 `jhseoeo/nunting`, 옛 이름 Slop Dojo와 proLangEdu, 패키지 `@prolang/*`). 사용자에게 하는 답과 보고는 한국어로 한다.
 
 ## 확인 명령 (저장소 루트에서)
 

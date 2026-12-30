@@ -34,7 +34,7 @@ pnpm artifacts:check https://<공개 주소>/go1.27.4/              # 브라우�
 
 ## 2. Vercel 프로젝트
 
-1. vercel.com에서 GitHub로 로그인 → **Add New → Project** → `slop-dojo` 저장소 가져오기.
+1. vercel.com에서 GitHub로 로그인 → **Add New → Project** → `nunting` 저장소 가져오기.
 2. **Root Directory**를 `apps/web`으로 바꾼다. 프레임워크는 Next.js로 잡힌다. 빌드 명령은 기본값(`pnpm build`) 그대로 둔다.
    - `prebuild`가 콘텐츠 번들을 만들고(`../../content/<언어>`를 언어마다 읽는다) DB 마이그레이션을 적용한다.
      TypeScript 실행기 파일(4.3MB, 압축해 1MB쯤)도 이때 `public/artifacts/ts6.0.3/`에 만들어 사이트에서 바로 준다. 따로 올릴 것이 없다.
