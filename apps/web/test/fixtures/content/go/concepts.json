@@ -19,5 +19,12 @@
       "ko": "에러 처리",
       "en": "Error handling"
     }
+  },
+  {
+    "id": "functions",
+    "name": {
+      "ko": "함수",
+      "en": "Functions"
+    }
   }
 ]

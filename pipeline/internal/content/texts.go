@@ -20,6 +20,9 @@ func ProblemTexts(p *Problem) []NamedText {
 		out = append(out, NamedText{"card.intro", p.Card.Intro})
 	}
 	if p.Quiz != nil {
+		for i := range p.Quiz.Does {
+			out = append(out, NamedText{fmt.Sprintf("quiz.does[%d]", i), &p.Quiz.Does[i]})
+		}
 		out = append(out, NamedText{"quiz.explanation", &p.Quiz.Explanation})
 	}
 	if p.Write != nil {

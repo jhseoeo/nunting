@@ -20,7 +20,7 @@ import { stepIndex, stepNumber } from './stepNumber'
 // label: 어느 문제인지 떠올릴 한 줄. opened: 새로고침하기 전에 답을 열었다. names: 답이 열렸을 때 적을 밑구조나 개념 이름.
 // waits: 출력을 고르거나 직접 돌려 보는 설명 카드. 하기 전에는 다음이 주 버튼이 아니다.
 // extra: 스케줄러가 덧붙인 복습 문제 (설계 3.6)
-export type RoundStep = { id: string; type: ProblemView['type']; label: string; names: string[]; opened: boolean; node: ReactNode; waits?: boolean; extra?: boolean }
+export type RoundStep = { id: string; type: ProblemView['type']; does?: true; label: string; names: string[]; opened: boolean; node: ReactNode; waits?: boolean; extra?: boolean }
 
 // 회차 진행: 카드 → 실습 → 평가. 모든 단계를 마운트해 두고 현재 것만 보인다
 // (뒤로 가도 쓰기 문제의 편집 내용이 남는다).

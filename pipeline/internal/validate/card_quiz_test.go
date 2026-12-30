@@ -243,3 +243,29 @@ func TestCardTries(t *testing.T) {
 	both.Card.Choices, both.Card.Answer = []string{"hello", "bye"}, new(int)
 	expectCodes(t, both, "E_SCHEMA")
 }
+
+// A quiz with Does asks what the code is for; the output is checked, not asked.
+func TestQuizDoes(t *testing.T) {
+	quiz := func(change func(*content.QuizSpec)) *content.Problem {
+		p := fixture(t, "quiz.loops.001")
+		p.Quiz = &content.QuizSpec{Does: []content.Text{{Ko: "a"}, {Ko: "b"}, {Ko: "c"}}, Answer: 2, ExpectedOutput: "hello\n"}
+		change(p.Quiz)
+		return p
+	}
+	expectCodes(t, quiz(func(*content.QuizSpec) {}))
+	expectCodes(t, quiz(func(q *content.QuizSpec) { q.ExpectedOutput = "hello" }), "E_OUTPUT_MISMATCH")
+	for name, change := range map[string]func(*content.QuizSpec){
+		"two choices":     func(q *content.QuizSpec) { q.Does, q.Answer = q.Does[:2], 0 },
+		"same choice":     func(q *content.QuizSpec) { q.Does[1] = q.Does[0] },
+		"answer":          func(q *content.QuizSpec) { q.Answer = 3 },
+		"both kinds":      func(q *content.QuizSpec) { q.Choices = []string{"hello", "bye"} },
+		"only the output": func(q *content.QuizSpec) { q.Does, q.Choices = nil, []string{"hello", "bye"} },
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := ValidateProblem(context.Background(), testEnv, quiz(change))
+			if len(r.Findings) == 0 || r.Findings[0].Code != "E_SCHEMA" {
+				t.Fatalf("findings: %+v", r.Findings)
+			}
+		})
+	}
+}

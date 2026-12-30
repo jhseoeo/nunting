@@ -58,6 +58,6 @@ export async function recordAttemptAction(a: { language: string; problemId: stri
   if (!problem || (problem.type !== 'quiz' && problem.type !== 'write')) throw badInput()
   if (a.result !== 'correct' && a.result !== 'wrong') throw badInput()
   const picked = problem.type === 'quiz' ? a.picked : undefined
-  if (picked !== undefined && !(Number.isInteger(picked) && picked >= 0 && picked < (problem.type === 'quiz' ? problem.quiz.choices.length : 0))) throw badInput()
+  if (picked !== undefined && !(Number.isInteger(picked) && picked >= 0 && picked < (problem.type === 'quiz' ? ('does' in problem.quiz ? problem.quiz.does : problem.quiz.choices).length : 0))) throw badInput()
   return recordAndLearn(getDb(), user.id, lang, problem, { result: a.result, ...(picked !== undefined && { detail: { picked } }) })
 }

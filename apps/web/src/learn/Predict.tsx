@@ -6,7 +6,7 @@ import { CodeView } from '@/code/CodeView'
 import { LiveCode } from '@/code/LiveCode'
 import type { CodeValue } from '@/code/Values'
 import type { CodeFileView } from '@/code/highlight'
-import { Markdown } from '@/markdown/Markdown'
+import { InlineMarkdown, Markdown } from '@/markdown/Markdown'
 import type { FigureView } from '@/content/figure'
 import { Figure } from './Figure'
 import { Output } from './CardExample'
@@ -14,12 +14,14 @@ import { ChoiceButton, ChoiceFeedback, choiceResult, Mats } from './Choice'
 import { PointLines, type LineRange } from './lines'
 import { Workspace } from './Workspace'
 
-// 출력을 고르면 보기 밑에 설명이 나온다. 코드는 고르기 전에도 돌리고 고칠 수 있고, 안 돌려 봤으면 고를 때 돌린다. 설명 카드와 출력 예측이 같이 쓴다.
+// 출력이나 무엇을 하는 코드인지(does)를 고르면 보기 밑에 설명이 나온다. 코드는 고르기 전에도 돌리고 고칠 수 있고, 안 돌려 봤으면 고를 때 돌린다. 설명 카드와 출력 예측이 같이 쓴다.
 export function Predict({
   code,
   intro,
+  does = false,
   choices,
   answer,
+  output = choices[answer]!,
   explanation,
   figure,
   values,
@@ -29,8 +31,10 @@ export function Predict({
 }: {
   code: CodeFileView[]
   intro?: string
+  does?: boolean
   choices: string[]
   answer: number
+  output?: string
   explanation: string
   figure?: FigureView
   values?: CodeValue[] | undefined
@@ -54,20 +58,24 @@ export function Predict({
               {code.map((f) => (
                 <CodeView key={f.name} file={f} />
               ))}
-              {picked !== null && <Output text={choices[answer]!} />}
+              {picked !== null && <Output text={output} />}
             </>
           )
         }
       >
         {intro && <Markdown source={intro} />}
         <Mats over={picked !== null} className="space-y-4">
-          <p className="text-headline-md">{t('question')}</p>
+          <p className="text-headline-md">{t(does ? 'doesQuestion' : 'question')}</p>
           <div className="space-y-2">
             {choices.map((c, i) => (
               <ChoiceButton key={i} result={choiceResult(i, picked, answer)} locked={picked !== null} onPick={() => onPick(i)}>
-                <span data-choice translate="no" className="block whitespace-pre font-mono text-[17px] leading-[1.55] font-bold">
-                  {c}
-                </span>
+                {does ? (
+                  <InlineMarkdown source={c} />
+                ) : (
+                  <span data-choice translate="no" className="block whitespace-pre font-mono text-[17px] leading-[1.55] font-bold">
+                    {c}
+                  </span>
+                )}
               </ChoiceButton>
             ))}
           </div>

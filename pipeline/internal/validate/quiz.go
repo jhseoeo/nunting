@@ -11,12 +11,17 @@ import (
 // validateQuiz: choices are 2..6, non-empty, stored without a final newline
 // and distinct; Answer is in range; and code/ prints Choices[Answer] once the
 // output's final newline(s) are trimmed (inner newlines must match exactly).
+// A quiz with Does asks what the code is for: 3..4 distinct choices, and code/
+// prints ExpectedOutput.
 func validateQuiz(ctx context.Context, env Env, p *content.Problem) []Finding {
 	files, fs := checkDir(ctx, env, p, dirCheck{name: "code", imports: true, learner: true})
 	if files == nil {
 		return fs
 	}
 	q := p.Quiz
+	if q.Does != nil || q.ExpectedOutput != "" {
+		return append(fs, validateDoes(ctx, env, p, files)...)
+	}
 	cs, seen := checkChoices(p, q.Choices, q.Answer)
 	fs = append(fs, cs...)
 	if rejected(fs) {
@@ -32,6 +37,38 @@ func validateQuiz(ctx context.Context, env Env, p *content.Problem) []Finding {
 			msg += fmt.Sprintf(" (output matches choice %d)", j)
 		}
 		fs = append(fs, Finding{p.ID, "E_OUTPUT_MISMATCH", msg})
+	}
+	return fs
+}
+
+func validateDoes(ctx context.Context, env Env, p *content.Problem, files map[string][]byte) []Finding {
+	q := p.Quiz
+	var fs []Finding
+	if q.Choices != nil {
+		fs = append(fs, schema(p, "quiz has both choices and does")...)
+	}
+	if n := len(q.Does); n < 3 || n > 4 {
+		fs = append(fs, schema(p, "quiz has %d does choices, want 3..4", n)...)
+	}
+	seen := map[string]int{}
+	for i, c := range q.Does {
+		if j, dup := seen[c.Ko]; dup {
+			fs = append(fs, schema(p, "does choices %d and %d are identical: %q", j, i, c.Ko)...)
+		}
+		seen[c.Ko] = i
+	}
+	if q.Answer < 0 || q.Answer >= len(q.Does) {
+		fs = append(fs, schema(p, "answer index %d out of range for %d choices", q.Answer, len(q.Does))...)
+	}
+	if rejected(fs) {
+		return fs
+	}
+	out, f := runMain(ctx, env, p, "code", files)
+	if f != nil {
+		return append(fs, *f)
+	}
+	if out != q.ExpectedOutput {
+		fs = append(fs, Finding{p.ID, "E_OUTPUT_MISMATCH", fmt.Sprintf("code/: actual output %q, expected %q", out, q.ExpectedOutput)})
 	}
 	return fs
 }

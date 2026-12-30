@@ -36,6 +36,42 @@
           "assessment": []
         }
       ]
+    },
+    {
+      "id": "reading",
+      "title": {
+        "ko": "읽기",
+        "en": "Reading"
+      },
+      "rounds": [
+        {
+          "id": "functions",
+          "concepts": [
+            "functions"
+          ],
+          "card": "card.functions.001",
+          "practice": [
+            "quiz.functions.001"
+          ],
+          "assessment": []
+        }
+      ]
+    }
+  ],
+  "outline": [
+    {
+      "title": {
+        "ko": "기초",
+        "en": "Basics"
+      },
+      "lessons": [
+        {
+          "round": "maps"
+        },
+        {
+          "round": "maps-draft"
+        }
+      ]
     }
   ]
 }

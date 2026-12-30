@@ -1,0 +1,70 @@
+{
+  "id": "quiz.functions.001",
+  "type": "quiz",
+  "status": "approved",
+  "concepts": [
+    "functions"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "1부터 세는 반복이에요.",
+    "en": "This loop counts from 1."
+  },
+  "figure": {
+    "kind": "loop",
+    "heads": [
+      "n",
+      "n <= 3",
+      "sum"
+    ],
+    "rows": [
+      [
+        "1",
+        "true",
+        "1"
+      ],
+      [
+        "2",
+        "true",
+        "3"
+      ],
+      [
+        "3",
+        "true",
+        "6"
+      ]
+    ],
+    "stop": [
+      "4",
+      "false",
+      ""
+    ],
+    "alt": {
+      "ko": "n이 1, 2, 3일 때 sum은 1, 3, 6이에요.",
+      "en": "sum is 1, 3 and 6 as n goes 1, 2, 3."
+    }
+  },
+  "quiz": {
+    "does": [
+      {
+        "ko": "1부터 3까지 곱해요.",
+        "en": "Multiplies 1 through 3."
+      },
+      {
+        "ko": "1부터 3까지 더해요.",
+        "en": "Adds 1 through 3."
+      },
+      {
+        "ko": "1부터 3까지 몇 개인지 세어요.",
+        "en": "Counts the numbers 1 through 3."
+      }
+    ],
+    "answer": 1,
+    "expectedOutput": "6\n",
+    "explanation": {
+      "ko": "`n`을 `sum`에 더해요.",
+      "en": "It adds `n` to `sum`."
+    }
+  }
+}

@@ -28,6 +28,7 @@ export const CurriculumSchema = z.strictObject({ units: z.array(UnitSchema), out
 // 답을 고르거나 연 뒤에 글을 줄여 주는 그림 (learn/Figure.tsx). 처음 코드의 값이라, 코드를 고치면 화면이 숨긴다.
 // map: map 하나에서 키 여럿을 읽는다. cases: 같은 키를 서로 다른 map에서 읽는다. slice: 배열 하나를 slice 둘이 본다.
 // vars: 선언한 변수마다 이름, 값, 타입. auto는 코드에 안 적어서 Go가 채운 칸이다. calls: name 함수의 at번째 줄(0부터)이 callee를 부른다. 줄마다 도는 순서가 붙는다. divide: 나눗셈마다 남은 것과 버린 것.
+// io: name 함수를 한 번 호출할 때 매개변수마다 들어간 값과 돌려준 값. loop: 반복마다 한 줄. 칸은 heads의 식이 그때 가진 값이고, 안 간 칸은 빈 문자열이다. stop은 조건이 안 맞아 반복이 끝난 마지막 줄이다.
 // heads와 out은 나온 값의 칸이고, focus는 눈여겨볼 칸(줄과 칸 번호, 0부터)이다. alt는 낭독기가 읽는 한 줄.
 const focus = z.array(z.strictObject({ rows: z.array(z.number().int().min(0)).min(1), cols: z.array(z.number().int().min(0)).min(1) }))
 export const FigureSchema = z.discriminatedUnion('kind', [
@@ -43,6 +44,8 @@ export const FigureSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('vars'), vars: z.array(z.strictObject({ name: id, type: id, value: z.string().min(1), auto: z.enum(['type', 'value']).optional() })).min(1).max(4), alt: TextSchema }),
   z.strictObject({ kind: z.literal('calls'), name: id, lines: z.array(z.string().min(1)).min(1), at: z.number().int().min(0), callee: z.strictObject({ name: id, lines: z.array(z.string().min(1)).min(1) }), alt: TextSchema }),
   z.strictObject({ kind: z.literal('divide'), rows: z.array(z.strictObject({ type: id, expr: z.string().min(1), kept: z.string().min(1), dropped: z.string().optional() })).min(1), alt: TextSchema }),
+  z.strictObject({ kind: z.literal('io'), name: id, ins: z.array(z.strictObject({ name: id, value: z.string().min(1) })).min(1), outs: z.array(z.string().min(1)).min(1), alt: TextSchema }),
+  z.strictObject({ kind: z.literal('loop'), heads: z.array(z.string().min(1)).min(1), rows: z.array(z.array(z.string())).min(1), stop: z.array(z.string()).optional(), alt: TextSchema }).refine((f) => [...f.rows, ...(f.stop ? [f.stop] : [])].every((r) => r.length === f.heads.length), 'every row needs a cell per head'),
 ])
 
 export const IssueSchema = z.strictObject({
@@ -102,11 +105,11 @@ export const ProblemSchema = z.discriminatedUnion('type', [
   z.strictObject({
     ...common,
     type: z.literal('quiz'),
-    quiz: z.strictObject({
-      choices: z.array(z.string()).min(2).max(6),
-      answer: z.number().int().min(0),
-      explanation: TextSchema,
-    }),
+    // choices: 실행하면 무엇이 출력되는지. does: 무엇을 하는 코드인지. 그때 나오는 출력은 expectedOutput에 적는다.
+    quiz: z.union([
+      z.strictObject({ choices: z.array(z.string()).min(2).max(6), answer: z.number().int().min(0), explanation: TextSchema }),
+      z.strictObject({ does: z.array(TextSchema).min(3).max(4), expectedOutput: z.string().min(1), answer: z.number().int().min(0), explanation: TextSchema }),
+    ]),
   }),
   z.strictObject({
     ...common,
