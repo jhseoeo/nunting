@@ -69,10 +69,11 @@ export function Predict({
           <div className="space-y-2">
             {choices.map((c, i) => (
               <ChoiceButton key={i} result={choiceResult(i, picked, answer)} locked={picked !== null} onPick={() => onPick(i)}>
+                {/* 폰에서는 줄이고 접는다. 옆으로 넘치면 끝이 잘린 줄로 보인다 */}
                 {does ? (
                   <InlineMarkdown source={c} />
                 ) : (
-                  <span data-choice translate="no" className="block whitespace-pre font-mono text-[17px] leading-[1.55] font-bold">
+                  <span data-choice translate="no" className="block whitespace-pre font-mono text-[17px] leading-[1.55] font-bold max-sm:text-[14px] max-sm:whitespace-pre-wrap max-sm:wrap-anywhere">
                     {c}
                   </span>
                 )}

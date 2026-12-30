@@ -32,7 +32,8 @@
     "read": {
       "codeLabel": "Go code that works with three prices",
       "lookTitle": "Every lesson starts with short code.",
-      "lookText": "It appears line by line as you scroll. Keep going even if it means nothing yet.",
+      "lookScroll": "It appears line by line as you scroll.",
+      "lookText": "Keep going even if it means nothing yet.",
       "runTitle": "Now run it, one line at a time.",
       "runText": "Each value shows up under its line, so you can see what changes.",
       "start": "total starts at 0.",

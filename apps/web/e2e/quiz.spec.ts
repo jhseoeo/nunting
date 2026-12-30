@@ -30,3 +30,10 @@ test('choices keep whitespace', async ({ page }) => {
   const ws = await step(page).getByRole('button', { name: '3 0 true 0 false' }).locator('[data-choice]').evaluate((e) => getComputedStyle(e).whiteSpace)
   expect(ws).toBe('pre')
 })
+
+test('choices wrap on a phone instead of running off the edge', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const choice = step(page).getByRole('button', { name: '3 0 true 0 false' }).locator('[data-choice]')
+  expect(await choice.evaluate((e) => getComputedStyle(e).whiteSpace)).toBe('pre-wrap')
+  expect(await choice.evaluate((e) => e.scrollWidth <= e.clientWidth)).toBe(true)
+})

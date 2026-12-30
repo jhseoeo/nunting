@@ -369,7 +369,7 @@ function LoopFigure({ f }: { f: Extract<FigureView, { kind: 'loop' }> }) {
       {f.rows.map((r, i) => (
         <g key={i}>
           {i > 0 && <line x1={left} y1={top + i * ROW + 0.5} x2={right} y2={top + i * ROW + 0.5} className="fig-rule" />}
-          <T x={left - 16} y={top + (i + 0.5) * ROW} at="middle" tone="blue">{i + 1}</T>
+          <T x={left - 16} y={top + (i + 0.5) * ROW} at="middle" tone="dim">{i + 1}</T>
           {cells(r, top + (i + 0.5) * ROW)}
         </g>
       ))}

@@ -36,6 +36,8 @@ test('reduced motion shows everything at once', async ({ page }) => {
   await page.waitForLoadState('networkidle')
   await expect(waiting(page)).toHaveCount(0)
   expect(await values(page)).toEqual(['0', '5000', '12700'])
+  await expect(page.getByText('스크롤하면')).toBeHidden()
+  await expect(page.getByText('뜻을 몰라도')).toBeVisible()
 })
 
 test.describe('without scripts', () => {
@@ -44,6 +46,7 @@ test.describe('without scripts', () => {
     await page.goto('/login')
     await expect(waiting(page)).toHaveCount(0)
     expect(await values(page)).toEqual(['0', '5000', '12700'])
+    await expect(page.getByText('스크롤하면')).toBeHidden()
     await expect(page.locator('[data-path]')).toHaveCount(10)
   })
 })

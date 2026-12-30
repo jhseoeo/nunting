@@ -14,7 +14,7 @@ export function CardExample({ view }: { view: Extract<ProblemView, { type: 'card
   )
 }
 
-// 실행 결과는 코드 바로 밑의 전광판이다
+// 실행 결과는 코드 바로 밑의 출력 칸이다
 export function Output({ text }: { text: string }) {
   const t = useTranslations('card')
   return (

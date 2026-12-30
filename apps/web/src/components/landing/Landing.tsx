@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import { highlightCode } from '@/code/highlight'
 import { titleLines, titleWidth } from '../titleLines'
 import { Gaze } from './Gaze'
+import { isOpen, PATH } from './path'
 import { ReadDemo } from './ReadDemo'
 import { READ_CODE } from './readTrace'
 import { ReviewDemo } from './ReviewDemo'
@@ -33,20 +34,6 @@ func main() {
 	fmt.Println("Hello, World")
 }`
 
-// Go 입문 레슨의 순서. round가 콘텐츠에 있으면 열린 레슨이고, 없으면 준비 중이다. 이름과 설명은 messages의 picker.path.lessons.
-const PATH = [
-  { key: 'hello', round: 'hello-world' },
-  { key: 'variables', round: 'variables' },
-  { key: 'functions', round: 'functions' },
-  { key: 'flow', round: 'if-for' },
-  { key: 'slice', round: 'slice-basics' },
-  { key: 'map', round: 'maps' },
-  { key: 'struct', round: 'structs' },
-  { key: 'errors', round: 'errors' },
-  { key: 'library', round: 'standard-library' },
-  { key: 'file', round: 'one-file' },
-] as const
-
 const code = (chunks: ReactNode) => <code className="font-mono text-[0.88em] font-medium">{chunks}</code>
 const nth = (i: number) => ({ '--i': i }) as CSSProperties
 
@@ -57,7 +44,7 @@ export async function Landing({ actions, closing, openRounds }: { actions: React
   const [read, sample, hello] = await Promise.all([highlightCode('main.go', READ_CODE), highlightCode('orders.go', SAMPLE), highlightCode('main.go', HELLO)])
   const title = titleLines(t('title'))
   const short = title.map((l) => titleLines(l, 2)) // 폰에서는 줄마다 한 번 더 나눈다
-  const open = PATH.filter((p) => openRounds.includes(p.round)).length
+  const open = PATH.filter((p) => isOpen(p, openRounds)).length
   let word = 0
   return (
     <div data-hero className="landing">
@@ -117,8 +104,9 @@ export async function Landing({ actions, closing, openRounds }: { actions: React
         <h2 className="land-title">{t('path.title')}</h2>
         <p className="land-text mt-3">{t('path.text', { open, more: openRounds.length - open })}</p>
         <Scene each className="path">
-          {PATH.map(({ key, round }, i) => {
-            const ready = openRounds.includes(round)
+          {PATH.map((lesson, i) => {
+            const { key } = lesson
+            const ready = isOpen(lesson, openRounds)
             return (
               <div key={key} data-path={key} data-open={ready || undefined} className="path-row">
                 <div>

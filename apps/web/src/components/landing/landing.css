@@ -318,7 +318,8 @@
     }
   }
   @media not ((scripting: enabled) and (prefers-reduced-motion: no-preference)) {
-    .read-turn {
+    .read-turn,
+    .scroll-only {
       display: none;
     }
   }

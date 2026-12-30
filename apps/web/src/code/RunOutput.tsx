@@ -11,7 +11,7 @@ const text = 'max-h-56 overflow-auto font-mono'
 // 줄바꿈 글자는 덩이 안에 남긴다. 복사해도 줄이 그대로 나뉜다.
 const errorLines = (s: string) => s.split(/(?<=\n)/).map((line, i) => <span key={i}>{line}</span>)
 
-// 전광판에 나오는 실행 결과. 나온 그대로 보여 준다: 컴파일 에러와 panic도 다듬지 않는다. 한두 줄짜리 짧은 결과는 크게 띄운다.
+// 출력 칸에 나오는 실행 결과. 나온 그대로 보여 준다: 컴파일 에러와 panic도 다듬지 않는다. 한두 줄짜리 짧은 결과는 크게 띄운다.
 export function RunOutput({ busy, last }: { busy: boolean; last: LastRun | null }) {
   const w = useTranslations('write')
   if (!busy && !last) return null

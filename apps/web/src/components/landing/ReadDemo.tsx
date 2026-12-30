@@ -63,7 +63,10 @@ export function ReadDemo({ lines }: { lines: HighlightedLine[] }) {
     <section data-read data-live={live || undefined} className="read">
       <div className="read-look">
         <h2 className="land-title">{t('lookTitle')}</h2>
-        <p className="land-text">{t('lookText')}</p>
+        <p className="land-text">
+          <span className="scroll-only">{t('lookScroll')} </span>
+          {t('lookText')}
+        </p>
       </div>
       <div className="read-play">
         <div className="read-stage">
