@@ -8,8 +8,28 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "JSON에 `rain_mm`이 없어서 `Rain`은 0 그대로예요. 거꾸로 `wind`는 담을 필드가 없어서 버려졌어요. 둘 다 에러는 아니에요.\n\n[10번 줄](#L10)의 `temp_c`를 `temp`로 바꿔서 실행해 보세요. 이름이 안 맞으니 온도도 0이 돼요.\n\n데이터가 파일에 있으면 `data`를 이렇게 받아요. 파일 이름을 넘기면 내용을 `[]byte`로 돌려줘요.\n\n```go\ndata, err := os.ReadFile(\"weather.json\")\n```\n\n반대로 struct를 JSON으로 바꿀 때는 `json.Marshal`을 써요. 이쪽은 만든 JSON과 `error`를 돌려줘요."
+    "ko": "JSON에 `rain_mm`이 없어서 `Rain`은 0 그대로예요. 거꾸로 `wind`는 담을 필드가 없어서 버려졌어요. 둘 다 에러는 아니에요.\n\n[10번 줄](#L10)의 `temp_c`를 `temp`로 바꿔서 실행해 보세요. 이름이 안 맞으니 온도도 0이 돼요."
   },
+  "folds": [
+    {
+      "ask": {
+        "ko": "거꾸로 struct를 JSON으로 바꿀 수도 있나요?"
+      },
+      "answer": {
+        "ko": "`json.Marshal`을 써요. 채워 넣을 데가 없으니까 `&` 없이 값을 넘기고, 만든 JSON과 `error`를 돌려받아요.\n\n```go\ndata, err := json.Marshal(w)\n```"
+      },
+      "after": true
+    },
+    {
+      "ask": {
+        "ko": "`json:\"city\"`를 안 적으면 못 읽나요?"
+      },
+      "answer": {
+        "ko": "이름이 같으면 읽어요. 대소문자는 안 가려서 `City`에는 안 적어도 `city`가 들어가요. `Temp`와 `temp_c`는 이름이 달라서 꼭 적어야 해요.\n\nstruct를 JSON으로 만들 때 안 적으면 필드 이름 그대로 `City`라고 들어가요. 받는 쪽이 `city`를 찾고 있으면 어긋나니까 보통은 다 적어 둬요.\n\n필드 이름은 대문자로 시작해야 해요. `city`라고 지으면 `json` 패키지가 그 필드를 쓸 수 없어서, 에러 없이 비어 있어요."
+      },
+      "after": true
+    }
+  ],
   "card": {
     "intro": {
       "ko": "날씨 서버가 JSON을 보냈어요. 이걸 `Weather`에 담으려고 해요. 필드 뒤의 `json:\"city\"`는 JSON에 있는 `city`를 이 필드에 담으라는 표시예요.\n\n`data`가 받은 JSON이에요. `[]byte(...)`는 문자열을 바이트 slice로 바꿔요. 파일이나 네트워크에서 읽은 데이터는 보통 이 타입이에요. 안에 큰따옴표가 많아서 문자열은 백틱으로 감쌌어요.\n\n`json.Unmarshal`은 JSON을 읽는 함수인데 `error` 하나만 돌려줘요. 읽은 값은 돌려주지 않고 `w`에 바로 채워 넣어요. 그래서 두 번째 자리에 `w`의 포인터인 `&w`를 넘겼어요. 그냥 `w`를 넘기면 복사본이 가니까 채워 넣을 수가 없어요."

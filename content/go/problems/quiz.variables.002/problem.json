@@ -8,8 +8,19 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "두 줄 다 `total`을 `count`로 나누는데 아랫줄은 나누기 전에 둘을 `float64`로 변환했어요. `float64(total)`은 `total`의 값으로 `float64` 값을 새로 만드는 코드예요. `total` 자체는 `int` 그대로예요."
+    "ko": "`Println` 두 줄이 모두 `total`을 `count`로 나눠요. 아랫줄은 나누기 전에 둘을 `float64`로 변환했어요. `float64(total)`은 `total`의 값으로 `float64` 값을 새로 만드는 코드예요. `total` 자체는 `int` 그대로예요."
   },
+  "folds": [
+    {
+      "ask": {
+        "ko": "0으로 나누면 어떻게 되나요?"
+      },
+      "answer": {
+        "ko": "`int`를 0으로 나누면 프로그램이 멈춰요. [7번 줄](#L7)의 2를 0으로 바꿔서 실행해 보세요. 컴파일은 되는데 실행하다가 `integer divide by zero` 에러가 나요.\n\n`float64`를 0으로 나누면 안 멈추고 `+Inf`가 나와요. 무한대라는 뜻이에요. `count`를 0으로 둔 채 [8번 줄](#L8)만 지우고 실행하면 볼 수 있어요."
+      },
+      "after": true
+    }
+  ],
   "figure": {
     "kind": "divide",
     "rows": [

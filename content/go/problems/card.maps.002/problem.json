@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "첫 `latte`를 만났을 때는 `counts`에 `latte`가 없어요. 0으로 읽고 1을 더해서 넣으니까 그때 키가 생겨요. Python의 dict라면 처음 보는 키에서 `KeyError`가 났을 거예요.\n\n값이 slice인 map에서도 똑같아요. `groups[k] = append(groups[k], v)`는 처음 보는 키를 빈 slice로 읽어서 거기에 붙여요. 값을 종류별로 묶을 때 쓰는 코드예요.\n\n읽기만 한 `mocha`는 `counts`에 안 생겨요. `len(counts)`를 출력해 보면 2예요."
+    "ko": "첫 `latte`를 만났을 때는 `counts`에 `latte`가 없어요. 0으로 읽고 1을 더해서 넣으니까 그때 키가 생겨요.\n\n읽기만 한 `mocha`는 `counts`에 안 생겨요. `len(counts)`를 출력해 보면 2예요.\n\n값을 종류별로 묶을 때는 map의 값을 slice로 두고 `groups[k] = append(groups[k], v)`라고 써요. 여기서도 처음 보는 키는 빈 slice로 읽히니까 바로 붙일 수 있어요."
   },
   "figure": {
     "kind": "loop",

@@ -96,7 +96,7 @@
     ],
     "answer": 2,
     "explanation": {
-      "ko": "앞에서 이메일을 자를 때처럼 `if`와 합쳐서 쓸 수도 있어요. 이 코드는 `grape`가 있을 때만 개수를 출력해요.\n\n```go\nif n, ok := stock[\"grape\"]; ok {\n\tfmt.Println(n)\n}\n```\n\n`if _, ok := stock[\"grape\"]; !ok {`라면 반대로 `grape`가 없을 때 실행해요. 개수는 쓸 일이 없어서 `_`로 버렸어요."
+      "ko": "둘 다 0으로 읽히지만 `pear`는 키가 있어서 `ok`가 `true`이고, `grape`는 키가 없어서 `false`예요.\n\n앞에서 이메일을 자를 때처럼 `if`와 합쳐서 쓸 수도 있어요. 이 코드는 `grape`가 있을 때만 개수를 출력해요.\n\n```go\nif n, ok := stock[\"grape\"]; ok {\n\tfmt.Println(n)\n}\n```\n\n`if _, ok := stock[\"grape\"]; !ok {`라면 반대로 `grape`가 없을 때 실행해요. 개수는 쓸 일이 없어서 `_`로 버렸어요."
     }
   }
 }

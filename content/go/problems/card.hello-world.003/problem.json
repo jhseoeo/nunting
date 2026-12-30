@@ -8,13 +8,32 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`strings`를 `import`해 놓고 안 써서 난 에러예요. 다른 언어에서는 보통 그냥 넘어가는데 Go는 컴파일을 안 해 줘요. `\"strings\"`가 적힌 줄을 지우면 다시 실행돼요.\n\n`Println`도 `ToUpper`도 대문자로 시작해요. Go에서는 이름이 대문자로 시작해야 다른 패키지에서 쓸 수 있어요. `fmt.println`으로 바꿔서 실행해 보면 그런 이름은 없고 `Println`은 있다고 알려 줘요."
+    "ko": "`strings`를 `import`해 놓고 안 써서 난 에러예요. `\"strings\"`가 적힌 줄을 지우면 다시 실행돼요.\n\n`Println`도 `ToUpper`도 대문자로 시작해요. Go에서는 이름이 대문자로 시작해야 다른 패키지에서 쓸 수 있어요. `fmt.println`으로 바꿔서 실행해 보면 그런 이름은 없고 `Println`은 있다고 알려 줘요."
   },
   "values": [
     {
       "line": 9,
       "expr": "strings.ToUpper(\"hello\")",
       "value": "\"HELLO\""
+    }
+  ],
+  "folds": [
+    {
+      "ask": {
+        "ko": "`import`에 `github.com/...`이 있으면 뭔가요?"
+      },
+      "answer": {
+        "ko": "표준 라이브러리에 없는, 다른 사람이 만들어서 올려 둔 패키지예요. 패키지를 받아 오는 주소를 그대로 이름으로 써요.\n\n```go\nimport (\n\t\"fmt\"\n\n\t\"github.com/google/uuid\"\n)\n```\n\n코드에서는 보통 주소의 맨 끝만 써서 `uuid.NewString()`처럼 호출해요. 처음 쓸 때는 `go get github.com/google/uuid`를 실행해서 받아야 해요. 무엇을 받았는지는 프로젝트의 맨 위 폴더에 있는 `go.mod`라는 파일에 적혀요.\n\nAI가 이름을 지어낼 때도 있어요. 처음 보는 주소라면 정말 있는 패키지인지 열어 보세요. 이 사이트에서는 표준 라이브러리만 쓸 수 있어요."
+      }
+    },
+    {
+      "ask": {
+        "ko": "안 쓰는 `import`가 있으면 왜 실행을 안 해 주나요?"
+      },
+      "answer": {
+        "ko": "안 쓰는 패키지까지 컴파일하면 그만큼 느려져요. 다른 언어에서는 보통 경고만 하고 넘어가는데, 그러면 다들 안 지우고 두니까 Go는 아예 에러로 정했어요.\n\n손으로 지울 일은 많지 않아요. VS Code에 Go 확장을 깔아 두면 저장할 때 안 쓰는 줄은 지우고 빠진 줄은 넣어 줘요."
+      },
+      "after": true
     }
   ],
   "card": {

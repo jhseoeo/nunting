@@ -8,8 +8,28 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`append`가 돌려준 slice를 아무 데도 안 넣어서 `is not used` 에러가 났어요. Python의 `append`나 JavaScript의 `push`는 호출만 해도 원래 목록이 늘어나요. Go에서는 돌려받은 slice를 `todo`에 다시 넣어야 해요. `todo = append(todo, ...)`처럼 같은 이름이 양쪽에 나오는 건 그래서예요.\n\n다른 slice에 든 값을 모두 붙일 때는 `append(todo, more...)`처럼 점 세 개를 써요. `more`에 든 값을 하나씩 풀어서 넘긴다는 표시예요.\n\n`Println`은 slice를 대괄호로 감싸고 값 사이에 쉼표 대신 빈칸을 넣어서 출력해요."
+    "ko": "`append`가 돌려준 slice를 아무 데도 안 넣어서 `is not used` 에러가 났어요. 호출만 해서는 `todo`가 안 늘어나니까, 돌려받은 slice를 `todo`에 다시 넣어야 해요. `todo = append(todo, ...)`처럼 같은 이름이 양쪽에 나오는 건 그래서예요.\n\n`Println`은 slice를 대괄호로 감싸고 값 사이에 쉼표 대신 빈칸을 넣어서 출력해요."
   },
+  "folds": [
+    {
+      "ask": {
+        "ko": "`append`는 왜 `todo`를 바로 늘려 주지 않나요?"
+      },
+      "answer": {
+        "ko": "slice에는 값이 어디에 몇 개 있는지가 들어 있어요. 값을 붙이면 개수가 바뀌고, 자리가 모자라서 더 넓은 곳으로 옮기면 위치도 바뀌어요. 그런데 `append`는 `todo`를 복사해서 받으니까 `todo`를 직접 바꿀 수 없어요. 그래서 바뀐 slice를 돌려주고, 우리가 그걸 `todo`에 다시 담아요. Python의 `append`나 JavaScript의 `push`는 이걸 안에서 알아서 해 주니까 호출만 해도 목록이 늘어나요.\n\n자리가 어떻게 바뀌는지는 \"배열을 같이 쓰는 slice\" 레슨에 나와요."
+      },
+      "after": true
+    },
+    {
+      "ask": {
+        "ko": "목록 두 개를 합칠 때도 `append`를 쓰나요?"
+      },
+      "answer": {
+        "ko": "네. 뒤에 붙일 slice의 이름 끝에 점 세 개를 써요.\n\n```go\ntodo = append(todo, more...)\n```\n\n`more`에 든 값을 하나씩 풀어서 넘긴다는 표시예요. 점을 빼먹으면 에러가 나요. 문자열이 들어갈 자리에 slice를 넣으려고 한 게 되니까요."
+      },
+      "after": true
+    }
+  ],
   "card": {
     "intro": {
       "ko": "할 일을 목록 뒤에 붙여 가는 코드예요. `var`로 선언만 하고 값을 안 넣은 slice는 비어 있어요. `append`는 slice 뒤에 값을 붙여서 돌려줘요. 붙일 값은 여러 개여도 돼요."

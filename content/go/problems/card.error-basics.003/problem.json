@@ -10,6 +10,17 @@
   "prompt": {
     "ko": "`mocha`가 메뉴에 없어서 바로 `return`했고, 잔 수를 바꾸는 줄까지는 가지 않았어요. [31번 줄](#L31)의 `mocha`를 `tea`로 바꾸면 그제야 `bad count` 에러가 나와요.\n\n`orderTotal`은 절반이 `if err != nil`이에요. 그 부분을 건너뛰고 읽으면 잘됐을 때 하는 일만 남아요.\n\n```go\nprice, err := findPrice(name)\nn, err := strconv.Atoi(count)\nreturn price * n, nil\n```\n\n`if` 안은 그다음에 하나씩 봐요."
   },
+  "folds": [
+    {
+      "ask": {
+        "ko": "매번 `if err != nil`을 다 적어야 하나요?"
+      },
+      "answer": {
+        "ko": "네, 줄여 쓰는 문법이 없어요. 줄이자는 제안이 여러 번 나왔는데 하나도 안 들어갔어요.\n\n그래서 Go 코드에는 이 세 줄이 계속 나와요. 대부분은 받은 에러를 그대로 돌려줘요. 기본값을 넣거나 출력만 하고 넘어가는 데가 있으면 거기는 눈여겨보세요."
+      },
+      "after": true
+    }
+  ],
   "card": {
     "intro": {
       "ko": "카페 주문이에요. 음료 이름과 잔 수를 받아서 낼 돈을 돌려줘요. `Println` 안에 호출 하나만 넣으면 돌려준 값 두 개가 다 출력돼요.\n\n두 번째 주문은 잘못된 데가 둘이에요. `mocha`는 메뉴에 없고 `\"two\"`는 숫자로 못 바꿔요."

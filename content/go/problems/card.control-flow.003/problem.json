@@ -8,8 +8,28 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "C나 JavaScript에서는 `break`를 빼먹으면 다음 `case`까지 내려가요. Go는 안 내려가서 `break`를 쓸 일이 별로 없어요.\n\n`if`와 `else if`가 길게 이어질 것 같으면 `switch` 뒤를 비우고 `case`마다 조건을 써요.\n\n```go\nswitch {\ncase code >= 500:\n\tfmt.Println(\"server error\")\ncase code >= 400:\n\tfmt.Println(\"client error\")\n}\n```"
+    "ko": "201은 첫 번째 `case`에 있어서 `ok`를 출력해요. `case` 하나를 실행하면 `switch`가 끝나서 그 밑의 `case`까지는 내려가지 않아요.\n\n500은 어느 `case`에도 없어서 `default`로 갔어요."
   },
+  "folds": [
+    {
+      "ask": {
+        "ko": "`case`마다 `break`를 안 써도 되나요?"
+      },
+      "answer": {
+        "ko": "안 써도 돼요. `break`를 빼먹으면 다음 `case`까지 내려가는 건 C나 JavaScript 이야기예요.\n\n일부러 다음 `case`까지 실행하려면 끝에 `fallthrough`라고 적어요. 거의 안 쓰는 문법이에요."
+      },
+      "after": true
+    },
+    {
+      "ask": {
+        "ko": "`switch`에서 `>=` 같은 비교도 할 수 있나요?"
+      },
+      "answer": {
+        "ko": "`switch` 뒤를 비우고 `case`마다 조건을 쓰면 돼요. `if`와 `else if`가 길게 이어질 것 같을 때 이렇게 써요.\n\n```go\nswitch {\ncase code >= 500:\n\tfmt.Println(\"server error\")\ncase code >= 400:\n\tfmt.Println(\"client error\")\n}\n```\n\n위에서부터 보다가 처음 맞는 `case` 하나만 실행해요. `code`가 503이면 두 조건에 다 맞지만 `server error`만 나와요."
+      },
+      "after": true
+    }
+  ],
   "card": {
     "intro": {
       "ko": "값 하나를 여러 값과 비교할 때는 `switch`를 써요. `code`와 같은 값이 있는 `case`를 찾아서 그 `case`의 코드만 실행해요. `case` 하나에 값을 쉼표로 여러 개 써도 돼요.\n\n맞는 `case`가 없으면 `default`를 실행해요."

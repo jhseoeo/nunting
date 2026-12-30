@@ -10,7 +10,7 @@
     "read-file"
   ],
   "prompt": {
-    "ko": "두 번째 파일이에요. 이것도 그대로 써도 되는지 정해 보세요. AI에게 이렇게 시켜서 받았어요. 보이는 테스트는 통과해요."
+    "ko": "구독료를 정리하는 프로그램이에요. 이것도 그대로 써도 되는지 정해 보세요. AI에게 이렇게 시켜서 받았어요. 보이는 테스트는 통과해요."
   },
   "review": {
     "request": {
@@ -58,7 +58,7 @@
           "ko": "`report`는 목록을 `dueSubs(subs, month)`에서 받아 적지만 합계는 `total(subs)`로 구한다. `subs`에는 해지한 구독과 다른 달에 내는 구독도 들어 있어서 합계가 목록보다 커진다. 요청은 그 달에 낼 돈의 합계다. 보이는 테스트의 `TestReport`에는 매달 내는 구독만 있어서 두 slice의 합이 같다. 목록에 적은 것과 같은 slice를 `total`에 넘겨야 한다.\n\n```go\ndue := dueSubs(subs, month)\nfor _, s := range due {\n\tline := fmt.Sprintf(\"%d: %s %d\", s.Day, s.Name, s.Price)\n\tlines = append(lines, line)\n}\nsum := total(due)\n```"
         },
         "shown": {
-          "ko": "[71번 줄](#L71)의 3을 4로 바꿔서 실행해 보세요. `domain`은 3월에만 내니까 목록에서 빠지는데 합계는 36200 그대로예요.\n\n목록은 `dueSubs`가 골라 준 구독으로 적었는데 합계는 고르기 전의 `subs`로 구했어요. 해지한 구독이 있으면 그 돈까지 들어가요.\n\n`dueSubs`도 `total`도 따로 보면 맞게 짰어요. 보이는 테스트도 둘을 따로 확인했고, `TestReport`에는 매달 내는 구독만 넣어서 차이가 안 났어요.\n\n```go\ndue := dueSubs(subs, month)\nfor _, s := range due {\n\tline := fmt.Sprintf(\"%d: %s %d\", s.Day, s.Name, s.Price)\n\tlines = append(lines, line)\n}\nsum := total(due)\n```"
+          "ko": "[71번 줄](#L71)의 3을 4로 바꿔서 실행해 보세요. `domain`은 3월에만 내니까 목록에서 빠지는데 합계는 36200 그대로예요.\n\n목록은 `dueSubs`가 골라 준 구독으로 적었는데 합계는 고르기 전의 `subs`로 구했어요. 해지한 구독이 있으면 그 돈까지 들어가요.\n\n`dueSubs`도 `total`도 따로 보면 틀린 데가 없어요. 보이는 테스트도 둘을 따로 확인했고, `TestReport`에는 매달 내는 구독만 넣어서 차이가 안 났어요.\n\n```go\ndue := dueSubs(subs, month)\nfor _, s := range due {\n\tline := fmt.Sprintf(\"%d: %s %d\", s.Day, s.Name, s.Price)\n\tlines = append(lines, line)\n}\nsum := total(due)\n```"
         },
         "gradingNote": {
           "ko": "합계에 해지한 구독도, 다른 달에만 내는 구독도 들어가지 않아야 고친 것이다. `total`에서 `Canceled`인 것만 빼면 다른 달에 내는 1년짜리 구독이 남아서 틀린다. `Month`가 다른 것만 빼면 해지한 구독이 남아서 틀린다. `dueSubs`가 돌려준 slice를 `total`에 넘기라거나, 목록에 적은 구독의 `Price`만 더하라거나, `total`에서도 `DueIn(month)`인 것만 더하라는 지시는 모두 맞다."
@@ -66,6 +66,16 @@
         "instruction": {
           "ko": "합계가 목록이랑 안 맞아. `total`에도 `subs` 말고 `dueSubs`가 돌려준 구독만 넘겨 줘."
         },
+        "folds": [
+          {
+            "ask": {
+              "ko": "함수 하나하나는 맞는데 이런 버그는 어떻게 찾나요?"
+            },
+            "answer": {
+              "ko": "함수를 호출하는 줄에서 무엇을 넘겼는지 비교해 봐요. `report`에는 이런 호출이 있어요.\n\n```go\ndueSubs(subs, month)\ntotal(subs)\n```\n\n`dueSubs`는 `month`로 이번 달에 낼 구독을 골라요. `total`에는 고르기 전의 `subs`를 그대로 넘겼으니 이번 달에 안 내는 구독까지 더해요.\n\n실행해서 찾을 수도 있어요. `main`의 JSON에 해지한 구독을 하나 넣고, 목록에 나온 금액을 더한 것과 `total`이 같은지 보세요."
+            }
+          }
+        ],
         "hiddenTests": [
           "TestReportTotal"
         ]

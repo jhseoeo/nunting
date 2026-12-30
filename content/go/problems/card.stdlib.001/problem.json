@@ -10,6 +10,17 @@
   "prompt": {
     "ko": "`Fields`는 문자열을 빈칸에서 잘라서 단어만 slice에 담아 줘요. 빈칸이 몇 개 이어져도 상관없어요. `Join`은 slice에 든 문자열을 `+`로 이어서 하나로 만들어요.\n\n`Fields`라는 이름만으로는 빈칸에서 자른다는 걸 알기 어려워요. 그럴 때는 pkg.go.dev/strings에서 찾아봐요. 함수마다 이런 줄이 나오고, 그 밑에 무엇을 하는지 짧게 적혀 있어요.\n\n```go\nfunc Fields(s string) []string\nfunc Join(elems []string, sep string) string\nfunc Cut(s, sep string) (before, after string, found bool)\n```\n\n직접 만든 함수와 읽는 법이 같아요. `Fields`는 문자열을 받아 문자열 slice를 돌려줘요. 전에 쓴 `Cut`은 돌려주는 값에도 이름이 있어서 무엇이 몇 번째로 나오는지 바로 보여요."
   },
+  "folds": [
+    {
+      "ask": {
+        "ko": "AI가 표준 라이브러리 함수를 잘못 쓰기도 하나요?"
+      },
+      "answer": {
+        "ko": "없는 함수를 지어낼 때가 가끔 있어요. `strings.Capitalize`처럼 있을 법한 이름인데 없는 함수예요. 이런 건 `undefined: strings.Capitalize` 에러가 나서 바로 알 수 있어요.\n\n있는 함수를 잘못 고르면 에러가 안 나요. 파일 이름에서 `.txt`를 떼려고 `strings.TrimRight(\"test.txt\", \".txt\")`를 쓰면 `tes`가 나와요. `TrimRight`는 끝에서부터 `.`, `t`, `x`인 글자를 만나는 대로 떼는 함수예요. 뒤에 붙은 문자열을 통째로 떼는 건 `TrimSuffix`예요."
+      },
+      "after": true
+    }
+  ],
   "card": {
     "intro": {
       "ko": "누가 쇼핑몰 검색창에 빈칸을 잔뜩 섞어서 쳤어요. `strings.Fields`와 `strings.Join`은 처음 볼 텐데, 찾아보기 전에 먼저 짐작해 보세요.\n\n무엇을 넘기고 무엇을 돌려받는지 보면 짐작이 가요. `Fields`에는 문자열을 넘겼고, 돌려받은 값에는 `words`라는 이름을 붙였어요. `Join`에는 그 `words`와 `\"+\"`를 넘겼어요."

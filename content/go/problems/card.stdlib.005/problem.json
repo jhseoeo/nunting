@@ -10,9 +10,20 @@
   "prompt": {
     "ko": "로그에 `ERROR`라고 적힌 줄이 있어도 읽는 건 잘됐으니까 `err`는 `nil`이에요.\n\n`Scan`은 다 읽었을 때도, 읽다가 실패했을 때도 `false`예요. 그래서 `for`가 끝난 뒤에 `scanner.Err()`로 어느 쪽인지 확인해요. 끝까지 읽었으면 `nil`이 나와요. 이 확인을 빼먹은 코드는 파일을 읽다 말아도 거기까지 센 숫자를 그냥 돌려줘요."
   },
+  "folds": [
+    {
+      "ask": {
+        "ko": "파일을 한꺼번에 읽으면 안 되나요?"
+      },
+      "answer": {
+        "ko": "작은 파일이면 그래도 돼요. `os.ReadFile`에 파일 이름을 넘기면 내용을 통째로 `[]byte`로 돌려줘요. JSON 파일은 보통 이렇게 읽어서 `json.Unmarshal`에 넘겨요.\n\n```go\ndata, err := os.ReadFile(\"weather.json\")\n```\n\n로그는 몇 GB가 될 수도 있어서 한 줄씩 읽어요. 그러면 파일이 커도 메모리를 많이 안 써요.\n\n다만 `Scanner`는 한 줄이 64KB를 넘으면 거기서 멈춰요. 이때 `scanner.Err()`가 `token too long`이라는 에러를 돌려줘요. 줄이 아주 긴 파일이라면 `scanner.Buffer`로 한도를 늘려야 해요."
+      },
+      "after": true
+    }
+  ],
   "card": {
     "intro": {
-      "ko": "로그에 에러가 몇 번 적혀 있는지 세는 코드예요. `bufio.NewScanner`는 받은 것을 한 줄씩 읽게 해 줘요. `Scan`이 다음 줄을 읽고, 읽은 줄은 `Text`로 꺼내요. 더 읽을 줄이 없으면 `Scan`이 `false`를 돌려줘서 `for`가 끝나요.\n\n`io.Reader`는 파일이든 네트워크든 읽을 수 있는 것이면 다 받는 타입이에요. 여기에는 파일이 없어서 문자열을 `strings.NewReader`로 감싸서 넘겼어요."
+      "ko": "로그에 에러가 몇 번 적혀 있는지 세는 코드예요. `bufio.NewScanner`는 받은 것을 한 줄씩 읽게 해 줘요. `Scan`이 다음 줄을 읽고, 읽은 줄은 `Text`로 꺼내요. 그 줄이 `ERROR`로 시작하는지는 `HasPrefix`로 확인해요. 더 읽을 줄이 없으면 `Scan`이 `false`를 돌려줘서 `for`가 끝나요.\n\n`io.Reader`는 파일이든 네트워크든 읽을 수 있는 것이면 다 받는 타입이에요. 여기에는 파일이 없어서 문자열을 `strings.NewReader`로 감싸서 넘겼어요."
     },
     "expectedOutput": "2 <nil>\n",
     "choices": [

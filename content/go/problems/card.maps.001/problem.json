@@ -9,8 +9,19 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`latte`는 원래 있던 키라서 개수가 안 늘었어요. `Println` 바로 위에 `delete(prices, \"mocha\")`를 넣으면 `mocha`가 지워져서 `2 4800`이 나와요.\n\n`map[string]int{}`와 `make(map[string]int)`는 둘 다 빈 map을 만들어요. slice와 달리 `var`로 선언만 한 map에는 값을 넣을 수 없어요. 넣으면 panic이 나요."
+    "ko": "`latte`는 원래 있던 키라서 개수가 안 늘었어요.\n\n키를 지울 때는 `delete`를 써요. `Println` 바로 위에 `delete(prices, \"mocha\")`를 넣으면 `mocha`가 지워져서 `2 4800`이 나와요.\n\n빈 map은 `map[string]int{}`나 `make(map[string]int)`로 만들어요."
   },
+  "folds": [
+    {
+      "ask": {
+        "ko": "slice처럼 `var`로 선언만 하고 써도 되나요?"
+      },
+      "answer": {
+        "ko": "map은 안 돼요. `var prices map[string]int`라고만 쓰고 값을 넣으면 panic이 나요. 아직 값을 담을 곳이 없는 map이라서예요. 읽는 건 돼요. `len`은 0이고, 어떤 키를 읽어도 0이 나와요.\n\nslice는 `append`가 담을 자리까지 만들어서 돌려주니까 선언만 하고 써도 됐어요. `prices[\"tea\"] = 4000`은 돌려주는 게 없어서 그렇게 못 해요. 그래서 map은 `{}`나 `make`로 먼저 만들어 둬요."
+      },
+      "after": true
+    }
+  ],
   "card": {
     "intro": {
       "ko": "음료 이름으로 가격을 찾으려고 해요. 번호 말고 이름으로 값을 찾을 때는 map을 써요. Python의 dict, JavaScript의 객체와 비슷해요.\n\n여기서는 음료 이름이 키이고 가격이 값이에요. `map[string]int`에서 대괄호 안은 키의 타입, 그 뒤는 값의 타입이에요.\n\n꺼낼 때도 넣을 때도 대괄호 안에 키를 써요. 이미 있는 키에 넣으면 값이 바뀌고 없는 키에 넣으면 새로 생겨요."

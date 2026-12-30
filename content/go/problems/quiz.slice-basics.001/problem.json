@@ -10,6 +10,26 @@
   "prompt": {
     "ko": "파일 이름 목록을 받는 함수예요. 돌려주는 값도 같은 `[]string`이에요. `strings.HasSuffix`는 첫 번째 문자열이 두 번째 문자열로 끝나는지 `bool`로 알려 줘요."
   },
+  "folds": [
+    {
+      "ask": {
+        "ko": "`filter` 같은 건 없나요?"
+      },
+      "answer": {
+        "ko": "JavaScript의 배열에는 `filter`와 `map`이 있는데 Go의 slice에는 그런 메서드가 없어요. 값을 고르거나 바꿔 담을 때는 보통 이렇게 `for`로 써요.\n\n그래서 빈 slice를 만들고, `for`로 하나씩 보고, `append`로 붙이는 코드가 아주 자주 나와요. `if`의 조건과 `append`에 넣는 값, 이 두 군데만 봐도 무엇을 모으는 코드인지 알 수 있어요."
+      },
+      "after": true
+    },
+    {
+      "ask": {
+        "ko": "AI는 `images := make([]string, 0, len(names))`로 짜 줬는데 같은 코드인가요?"
+      },
+      "answer": {
+        "ko": "결과는 같아요. 이것도 빈 slice를 만드는 코드예요. 0은 처음 길이이고, 그 뒤의 `len(names)`는 값이 들어갈 자리를 그만큼 미리 잡아 두라는 뜻이에요. 많이 담을 때 조금 빨라요. 0을 빼먹으면 빈 문자열이 `len(names)`개 든 slice가 되고, `append`한 값은 그 뒤에 붙어요.\n\n아무것도 안 담았을 때는 조금 달라요. `var images []string`은 JSON으로 바꾸면 `null`이 되고, `make`나 `[]string{}`로 만든 slice는 `[]`가 돼요."
+      },
+      "after": true
+    }
+  ],
   "quiz": {
     "does": [
       {
@@ -28,7 +48,7 @@
     "expectedOutput": "[cat.png trip.jpg]\n",
     "answer": 3,
     "explanation": {
-      "ko": "비어 있는 `images`에 조건에 맞는 이름만 붙여서 돌려줘요. 새 slice에 따로 담으니까 `files`는 안 바뀌어요. JavaScript라면 `filter` 한 줄로 끝날 일인데, Go의 slice에는 그런 메서드가 없어서 이렇게 `for`로 써요.\n\n`photo.jpeg`나 `TRIP.JPG`도 이미지지만 이 조건에는 안 맞아서 빠져요. 이런 파일도 받으려면 AI에게 조건을 더 넣어 달라고 하세요.\n\n`var images []string`은 `images := []string{}`나 `images := make([]string, 0, len(names))`로 바꿔 써도 돼요. 셋 다 빈 slice에서 시작해요. `make`에 넣은 0은 처음 길이예요. 그 뒤의 `len(names)`는 값이 들어갈 자리를 그만큼 미리 잡아 두라는 뜻이고, 결과는 달라지지 않아요."
+      "ko": "비어 있는 `images`에 조건에 맞는 이름만 붙여서 돌려줘요. 새 slice에 따로 담으니까 `files`는 안 바뀌어요.\n\n`photo.jpeg`나 `TRIP.JPG`도 이미지지만 이 조건에는 안 맞아서 빠져요. 이런 파일도 받으려면 AI에게 조건을 더 넣어 달라고 하세요."
     }
   }
 }

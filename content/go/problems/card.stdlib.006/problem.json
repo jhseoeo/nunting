@@ -8,8 +8,19 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`app.log`는 `defer`가 있는 줄에서 바로 닫히지 않고 다 읽은 다음에 닫혔어요. `empty.log`는 읽지 않고 중간에 `return`으로 나갔는데도 닫혔어요.\n\n`defer`를 지우고 `f.Close()`를 `show`의 맨 끝 줄로 옮겨서 실행해 보세요. 이번에는 `empty.log`가 안 닫혀요. `defer`로 적어 두면 어디서 `return`해도 닫히니까 Go에서는 파일을 열자마자 닫는 줄부터 적어 둬요.\n\n진짜 파일은 이렇게 열어요.\n\n```go\nf, err := os.Open(\"app.log\")\nif err != nil {\n\treturn err\n}\ndefer f.Close()\n```\n\n못 열었으면 닫을 파일도 없으니까 `err`를 먼저 확인하고 그다음에 `defer`를 적어요.\n\n앞 화면의 `countErrors`는 `io.Reader`를 받으니까 이렇게 연 `f`도 넘길 수 있어요."
+    "ko": "`app.log`는 `defer`가 있는 줄에서 바로 닫히지 않고 다 읽은 다음에 닫혔어요. `empty.log`는 읽지 않고 중간에 `return`으로 나갔는데도 닫혔어요.\n\n`defer`를 지우고 `f.Close()`를 `show`의 맨 끝 줄로 옮겨서 실행해 보세요. 이번에는 `empty.log`가 안 닫혀요. `defer`로 적어 두면 어디서 `return`해도 닫히니까 Go에서는 파일을 열자마자 닫는 줄부터 적어 둬요."
   },
+  "folds": [
+    {
+      "ask": {
+        "ko": "진짜 파일을 열 때도 이렇게 쓰나요?"
+      },
+      "answer": {
+        "ko": "네. 파일은 못 열 수도 있어서 에러를 확인하는 줄이 하나 더 있어요.\n\n```go\nf, err := os.Open(\"app.log\")\nif err != nil {\n\treturn err\n}\ndefer f.Close()\n```\n\n못 열었으면 닫을 파일도 없으니까 `err`를 먼저 확인하고 그다음에 `defer`를 적어요. 앞 화면의 `countErrors`는 `io.Reader`를 받으니까 이렇게 연 `f`도 넘길 수 있어요.\n\n닫는 줄을 빼먹어도 처음에는 멀쩡해요. 파일을 계속 여는 서버라면 열린 파일이 쌓여서 `too many open files` 에러가 날 수 있어요."
+      },
+      "after": true
+    }
+  ],
   "card": {
     "intro": {
       "ko": "파일은 열어서 다 쓰고 나면 닫아야 해요. 여기서는 진짜 파일을 쓰지 않고, 열고 닫을 때 출력만 하는 `File`을 만들었어요.\n\n`defer`가 붙은 호출은 바로 실행되지 않고, 그 줄이 있는 함수가 끝날 때 실행돼요. `show`에서 `f.Close()`가 언제 실행될지 생각해 보세요."
