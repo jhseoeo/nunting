@@ -13,8 +13,9 @@
     "dex": "Field guide"
   },
   "picker": {
-    "title": "Read a new language before you write it",
-    "intro": "You don't need all of a new language first. A few of the structures underneath are enough. In Go, for example, a slice points to part of an array, so a copy still sees the same array. Know structures like that and the line where AI-written code misses your request stands out, and the fix fits in one sentence to the AI.",
+    "title": "Can you read the code AI writes?",
+    "lead": "Read a new language before you write it",
+    "intro": "Get far enough to skim a language you have never seen and judge whether the code is right.",
     "sample": {
       "caption": "One review problem",
       "request": "What you asked the AI:",

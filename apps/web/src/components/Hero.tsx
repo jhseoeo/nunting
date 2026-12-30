@@ -42,7 +42,10 @@ export async function Hero({ actions }: { actions: ReactNode }) {
         <div className="relative mt-8 lg:mt-10 lg:min-h-[430px]">
           <Sash label={(await getTranslations('common'))('appName')} />
           <div className="relative space-y-6 px-5 pt-32 pb-14 lg:w-[660px] lg:pt-40 lg:pl-14">
-            <p className="max-w-[34em] text-[18px] leading-[1.7] font-medium">{t('intro')}</p>
+            <div className="space-y-2">
+              <p className="text-headline-md">{t('lead')}</p>
+              <p className="max-w-[34em] text-[18px] leading-[1.7] font-medium">{t('intro')}</p>
+            </div>
             {actions}
           </div>
         </div>
