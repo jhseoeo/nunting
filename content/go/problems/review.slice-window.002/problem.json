@@ -12,7 +12,7 @@
     "slices"
   ],
   "prompt": {
-    "ko": "계좌 이체 화면에 쓸 함수예요. AI에게 이렇게 시켰고 보이는 테스트는 통과해요.\n\n- `Transfer`는 이체 한 건이에요. `From`과 `To`는 `balances`에서 몇 번 칸인지를 담아요.\n- `[][]int`는 `[]int`를 여러 개 담는 slice예요."
+    "ko": "계좌 이체 화면에 쓸 함수예요. AI에게 이렇게 시켜서 받았어요. 보이는 테스트는 통과해요.\n\n- `Transfer`는 이체 한 건이에요. `From`과 `To`는 `balances`에서 몇 번 칸인지를 담아요.\n- `[][]int`는 `[]int`를 여러 개 담는 slice예요."
   },
   "review": {
     "request": {

@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "함수 레슨의 `trackLabel`은 제목과 길이를 하나씩 받았어요. 여기서는 `t` 안에 다 들어 있으니까 `Length` 뒤의 괄호가 비어 있어요.\n\n`t`는 다른 언어의 `this`나 `self` 같은 거예요. Go에서는 receiver라고 부르고, 이름은 보통 타입 이름의 첫 글자로 지어요.\n\n클래스와 달리 메서드는 `struct`의 중괄호 밖에 적어요. 같은 패키지라면 다른 파일에 있어도 돼요. `Track`에 어떤 메서드가 있는지 모두 보려면 `Track)`으로 검색해 보세요.\n\nstruct가 아닌 타입에도 메서드를 붙일 수 있어요. `type Status int`처럼 `int`로 새 타입을 만들고 `func (s Status) Label() string`을 적는 식이에요."
+    "ko": "함수 레슨의 `trackLabel`은 제목과 길이를 하나씩 받았어요. 여기서는 `t` 안에 다 들어 있으니까 `Length` 뒤의 괄호가 비어 있어요.\n\n`t`는 다른 언어의 `this`나 `self` 같은 거예요. Go에서는 receiver라고 부르고, 이름은 보통 타입 이름의 첫 글자로 지어요.\n\n클래스와 달리 메서드는 `struct`의 중괄호 밖에 적어요. 같은 패키지라면 다른 파일에 있어도 돼요. `Track`에 어떤 메서드가 있는지 모두 보려면 `Track)`으로 검색해 보세요."
   },
   "figure": {
     "kind": "io",

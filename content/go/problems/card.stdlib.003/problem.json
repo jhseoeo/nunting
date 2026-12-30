@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`>`니까 `MB`가 큰 앱이 앞에 와요. `<`로 바꿔서 실행하면 작은 것부터 나와요. 무엇을 기준으로 어느 쪽부터 정렬하는지는 이 `return` 한 줄에 다 있어요.\n\n우리가 만든 함수지만 호출은 `sort.Slice`가 해요. 정렬하는 동안 번호 두 개를 넣어 가며 여러 번 호출해요. 우리가 넘긴 함수 안에서도 바깥에서 만든 `apps`를 쓸 수 있어요.\n\n요즘 코드에는 `slices.SortFunc`도 나와요. 번호 대신 값 두 개를 받고, 음수를 돌려주면 `a`가 앞에 와요. `cmp.Compare`는 앞에 넘긴 값이 더 작을 때 음수를 돌려줘요. 여기서는 `b`를 먼저 넘겼으니까 `b`가 작을 때 `a`가 앞에 오고, 결국 큰 것부터 나와요.\n\n```go\nslices.SortFunc(apps, func(a, b App) int {\n\treturn cmp.Compare(b.MB, a.MB)\n})\n```"
+    "ko": "`>`니까 `MB`가 큰 앱이 앞에 와요. `<`로 바꿔서 실행하면 작은 것부터 나와요. 무엇을 기준으로 어느 쪽부터 정렬하는지는 이 `return` 한 줄에 다 있어요.\n\n우리가 만든 함수지만 호출은 `sort.Slice`가 해요. 정렬하는 동안 번호 두 개를 넣어 가며 여러 번 호출해요. 우리가 넘긴 함수 안에서도 바깥에서 만든 `apps`를 쓸 수 있어요.\n\n요즘 코드에는 `slices.SortFunc`도 나와요.\n\n```go\nslices.SortFunc(apps, func(a, b App) int {\n\treturn cmp.Compare(b.MB, a.MB)\n})\n```\n\n번호 대신 앱 두 개를 `a`와 `b`로 받아요. `cmp` 패키지의 `Compare`에 `a`를 앞에 넣으면 작은 것부터, 여기처럼 `b`를 앞에 넣으면 큰 것부터 나와요."
   },
   "card": {
     "intro": {

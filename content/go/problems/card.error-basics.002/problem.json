@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`parseCount`에는 `return`이 세 개 있어요. 맨 끝이 `nil`인 `return n, nil`이 성공이고 나머지 둘은 실패예요. 처음 보는 함수라도 `return`마다 맨 끝부터 보면 어떤 때 실패하는지 금방 보여요. `return strconv.Atoi(text)`처럼 함수 호출이 바로 오면 그 함수가 성공했는지 실패했는지를 그대로 넘기는 거예요.\n\n실패할 때 같이 돌려준 0은 개수가 아니에요. 돌려줄 값이 없으니까 zero value로 자리만 채웠어요. 그래서 `main`도 `err`를 먼저 확인하고, 에러가 없을 때만 `n`을 써요."
+    "ko": "`parseCount`에는 `return`이 세 개 있어요. 맨 끝이 `nil`인 `return n, nil`이 성공이고 나머지 둘은 실패예요. 처음 보는 함수라도 `return`마다 맨 끝부터 보면 어떤 때 실패하는지 금방 보여요. `return strconv.Atoi(text)`처럼 함수 호출이 바로 오면 그 함수가 돌려준 값과 에러를 그대로 돌려주는 거예요.\n\n실패할 때 같이 돌려준 0은 개수가 아니에요. 돌려줄 값이 없으니까 zero value로 자리만 채웠어요. 그래서 `main`도 `err`를 먼저 확인하고, 에러가 없을 때만 `n`을 써요."
   },
   "card": {
     "intro": {

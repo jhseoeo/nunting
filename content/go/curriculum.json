@@ -109,7 +109,8 @@
             "card.struct-basics.002",
             "card.struct-basics.003",
             "card.struct-basics.004",
-            "card.struct-basics.005"
+            "card.struct-basics.005",
+            "card.struct-basics.006"
           ],
           "practice": [
             "quiz.struct-basics.001",

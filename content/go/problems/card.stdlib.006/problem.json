@@ -8,11 +8,11 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`empty.log`는 중간에 `return`했는데도 닫혔어요. `defer`를 지우고 `f.Close()`를 `show`의 맨 끝 줄로 옮겨서 실행하면 `empty.log`는 안 닫혀요. 그래서 Go에서는 여는 줄 바로 밑에 `defer`로 닫는 줄을 적어 둬요.\n\n진짜 파일은 이렇게 열어요.\n\n```go\nf, err := os.Open(\"app.log\")\nif err != nil {\n\treturn err\n}\ndefer f.Close()\n```\n\n앞 화면의 `countErrors`는 `io.Reader`를 받으니까 이렇게 연 `f`도 넘길 수 있어요."
+    "ko": "`app.log`는 `defer`가 있는 줄에서 바로 닫히지 않고 다 읽은 다음에 닫혔어요. `empty.log`는 읽지 않고 중간에 `return`으로 나갔는데도 닫혔어요.\n\n`defer`를 지우고 `f.Close()`를 `show`의 맨 끝 줄로 옮겨서 실행해 보세요. 이번에는 `empty.log`가 안 닫혀요. `defer`로 적어 두면 어디서 `return`해도 닫히니까 Go에서는 파일을 열자마자 닫는 줄부터 적어 둬요.\n\n진짜 파일은 이렇게 열어요.\n\n```go\nf, err := os.Open(\"app.log\")\nif err != nil {\n\treturn err\n}\ndefer f.Close()\n```\n\n못 열었으면 닫을 파일도 없으니까 `err`를 먼저 확인하고 그다음에 `defer`를 적어요.\n\n앞 화면의 `countErrors`는 `io.Reader`를 받으니까 이렇게 연 `f`도 넘길 수 있어요."
   },
   "card": {
     "intro": {
-      "ko": "연 파일은 다 쓰고 나면 닫아야 해요. 진짜 파일 대신 열고 닫을 때 출력만 하는 `File`을 만들었어요.\n\n`defer`가 붙은 호출은 바로 실행되지 않고, 그 줄이 있는 함수가 끝날 때 실행돼요. `show`에서 `f.Close()`가 언제 실행될지 생각해 보세요."
+      "ko": "파일은 열어서 다 쓰고 나면 닫아야 해요. 여기서는 진짜 파일을 쓰지 않고, 열고 닫을 때 출력만 하는 `File`을 만들었어요.\n\n`defer`가 붙은 호출은 바로 실행되지 않고, 그 줄이 있는 함수가 끝날 때 실행돼요. `show`에서 `f.Close()`가 언제 실행될지 생각해 보세요."
     },
     "expectedOutput": "open app.log\nread app.log\nclose app.log\nopen empty.log\nnothing to read\nclose empty.log\n",
     "choices": [

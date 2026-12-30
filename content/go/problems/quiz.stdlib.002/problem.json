@@ -19,7 +19,7 @@
     ],
     "answer": 0,
     "explanation": {
-      "ko": "`joon`은 `stars`를 안 보내서 `Stars`가 `nil`로 남아 있어요. `sora`는 0을 보냈으니까 0이 든 포인터가 들어갔어요. 타입이 그냥 `int`였다면 둘 다 0이라 누가 별점을 안 줬는지 알 수 없었을 거예요.\n\n`if` 네 줄을 지우고 실행하면 `joon`에서 panic이 나요. `nil`은 가리키는 값이 없어서 `*`로 꺼낼 게 없어요.\n\n포인터를 돌려주는 함수에서도 값을 이렇게 꺼내요. 명령줄 옵션을 읽는 `flag.Int`가 그래요. `limit := flag.Int(\"limit\", 10, \"max rows\")`로 받아 두고, `flag.Parse()`로 옵션을 읽은 다음에 `*limit`을 써요."
+      "ko": "`joon`은 `stars`를 안 보내서 `Stars`가 `nil`로 남아 있어요. `sora`는 0을 보냈으니까 0이 든 포인터가 들어갔어요. 타입이 그냥 `int`였다면 둘 다 0이라 누가 별점을 안 줬는지 알 수 없었을 거예요.\n\n`if` 네 줄을 지우고 실행하면 `joon`에서 panic이 나요. `nil`은 가리키는 값이 없어서 `*`로 꺼낼 게 없어요.\n\n명령줄 옵션을 읽는 `flag.Int`도 포인터를 돌려줘서 값을 이렇게 꺼내요. `limit := flag.Int(\"limit\", 10, \"max rows\")`로 받아 두고, `flag.Parse()`로 옵션을 읽은 다음에 `*limit`을 써요."
     }
   }
 }
