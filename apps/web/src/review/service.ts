@@ -6,7 +6,7 @@ import type { Db } from '../db/client.ts'
 import type { LanguageId } from '../languages.ts'
 import type { Locale } from '../i18n/locale.ts'
 import { withGradingBudget } from '../grading/budget.ts'
-import { pitfallCard } from '../learn/lessonCard.ts'
+import { conceptCard, pitfallCard } from '../learn/lessonCard.ts'
 import { learnedFrom } from '../mastery/learned.ts'
 import { firstAnswerGiven, getWithheld, isFirstAnswer, recordAndLearn, revealAnswer } from '../mastery/repo.ts'
 import type { AiMark, AiMarkVerdict, ReviewGrader } from './ai.ts'
@@ -114,11 +114,11 @@ export async function revealReviewForUser(
   return { key: await openReviewKey(content, problem, locale), withheld }
 }
 
-// 답을 연 사람에게 주는 키: 정답과 밑구조를 가르친 설명 카드. 답을 열었는지는 부르는 쪽이 확인한다.
+// 답을 연 사람에게 주는 키: 정답과 밑구조를 가르친 설명 카드. 도감에 없는 곳이면 그 문제의 개념을 가르친 카드다. 답을 열었는지는 부르는 쪽이 확인한다.
 export function openReviewKey(content: ContentBundle, problem: PreparedReview['problem'], locale: Locale): Promise<ReviewKey> {
   return Promise.all(
     reviewKey(content, problem, locale).map(async (is) => {
-      const card = await pitfallCard(content, is.pitfallId, locale)
+      const card = await (is.pitfallId ? pitfallCard(content, is.pitfallId, locale) : conceptCard(content, problem.concepts, locale))
       return card ? { ...is, card } : is
     }),
   )

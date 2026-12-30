@@ -35,7 +35,7 @@ export type Example = { issue: number; steps: string[]; file: SourceFile }
 export type CleanNote = { file: string; lines: [number, number]; explanation: string }
 
 // 정답 키. instruction: AI에게 이렇게 보내면 된다는 지시의 예. card: 그 밑구조를 가르친 설명 카드(없으면 뺀다).
-export type ReviewKey = { file: string; lines: [number, number]; pitfallId: string; pitfallName: string; explanation: string; instruction: string; figure?: FigureView; card?: LessonCard }[]
+export type ReviewKey = { file: string; lines: [number, number]; pitfallId?: string; pitfallName: string; explanation: string; instruction: string; figure?: FigureView; card?: LessonCard }[]
 
 // 답을 열었을 때 받는 것. withheld: 정답을 알려 줘서 그때까지 숨긴 피드백. 어느 답에 쓴 것인지는 줄과 지시로 찾는다(rewrite.ts withOpened).
 export type OpenedReview = { key: ReviewKey; withheld: (ReviewMark & { feedback: string })[] }

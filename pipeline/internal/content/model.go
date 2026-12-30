@@ -189,12 +189,17 @@ type SummarySpec struct {
 // Shown replaces Explanation on the learner's screen; the grading model still
 // reads Explanation.
 //
+// Pitfall is empty when the code just does something other than what was asked,
+// with no structure of the language behind it. Name then says what differs, and
+// takes the place of the pitfall's name once the answer is open.
+//
 // Trace is a situation to follow through the code, shown to a learner whose
 // wrong instruction got feedback that told the answer and so was withheld. It
 // asks what happens and does not say it.
 type Issue struct {
 	Kind        string          `json:"kind"` // "mismatch" | "practice"
-	Pitfall     string          `json:"pitfall"`
+	Pitfall     string          `json:"pitfall,omitempty"` // or Name, exactly one
+	Name        *Text           `json:"name,omitempty"`
 	File        string          `json:"file"`                // file name inside code/
 	Lines       [2]int          `json:"lines"`               // [start, end], 1-based, inclusive
 	AlsoLines   []AlsoLine      `json:"alsoLines,omitempty"` // lines outside Lines where the right instruction also fits

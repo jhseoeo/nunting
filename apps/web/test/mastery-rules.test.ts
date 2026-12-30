@@ -141,6 +141,9 @@ test('review outcomes per issue', () => {
     { kind: 'pitfall', tagId: 'zero-value', result: 'correct' },
     { kind: 'pitfall', tagId: 'goroutine-leak', result: 'wrong' },
   ])
+  // 도감 항목이 없는 어긋난 곳은 개념에만 남는다
+  const plain = { id: 'review.x.002', type: 'review', concepts: ['maps'], pitfalls: [], review: { issues: [{ name: { ko: 'x' } }] } } as unknown as BundledProblem
+  expect(outcomesFor(plain, 'wrong', ['wrong'])).toEqual([{ kind: 'concept', tagId: 'maps', result: 'wrong' }])
   const quiz = { id: 'quiz.maps.001', type: 'quiz', concepts: ['maps'], pitfalls: [] } as unknown as BundledProblem
   expect(outcomesFor(quiz, 'correct')).toEqual([{ kind: 'concept', tagId: 'maps', result: 'correct' }])
 })

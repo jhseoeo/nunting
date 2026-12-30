@@ -25,6 +25,8 @@ function draw(f: FigureView) {
       return <MapFigure f={f} />
     case 'slice':
       return <SliceFigure f={f} />
+    case 'cut':
+      return <CutFigure f={f} />
     case 'vars':
       return <VarsFigure f={f} />
     case 'calls':
@@ -194,6 +196,37 @@ function SliceFigure({ f }: { f: Extract<FigureView, { kind: 'slice' }> }) {
       </T>
       {bracket(down, bottom + 34, bottom + 26)}
       <T x={x(down.from) + 4} y={bottom + 48}>{down.name}</T>
+    </Svg>
+  )
+}
+
+// slice에서 잘라 내는 그림. 칸 위의 번호가 자르는 자리를 정하고, 식마다 나오는 칸을 그 아래에 한 줄로 채운다.
+function CutFigure({ f }: { f: Extract<FigureView, { kind: 'cut' }> }) {
+  const left = widest(f.name, ...f.cuts.map((c) => c.expr)) + 20
+  const cell = Math.max(44, widest(...f.array) + 22)
+  const x = (i: number) => left + i * cell
+  const top = 24
+  const row = (i: number) => top + ROW + 14 + i * (ROW + 8)
+  return (
+    <Svg w={x(f.array.length) + 1} h={row(f.cuts.length - 1) + ROW + 2} alt={f.alt}>
+      <T x={0} y={top + ROW / 2}>{f.name}</T>
+      <rect x={left + 0.5} y={top + 0.5} width={cell * f.array.length} height={ROW} rx={4} className="fig-box" />
+      {f.array.map((v, i) => (
+        <g key={i}>
+          {i > 0 && <line x1={x(i) + 0.5} y1={top} x2={x(i) + 0.5} y2={top + ROW} className="fig-rule" />}
+          <T x={x(i) + cell / 2} y={11} at="middle" tone="blue">{i}</T>
+          <T x={x(i) + cell / 2} y={top + ROW / 2} at="middle">{v}</T>
+        </g>
+      ))}
+      {f.cuts.map((c, k) => (
+        <g key={k}>
+          <T x={0} y={row(k) + ROW / 2}>{c.expr}</T>
+          <rect x={x(c.from) + 2} y={row(k) + 0.5} width={(c.to - c.from) * cell - 3} height={ROW} rx={4} className="fig-focus" />
+          {f.array.slice(c.from, c.to).map((v, i) => (
+            <T key={i} x={x(c.from + i) + cell / 2} y={row(k) + ROW / 2} at="middle">{v}</T>
+          ))}
+        </g>
+      ))}
     </Svg>
   )
 }

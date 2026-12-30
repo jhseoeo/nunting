@@ -27,6 +27,15 @@ test('answer key follows the learner locale', () => {
   expect(ko!.instruction).toContain('안쪽 map이 없으면')
 })
 
+// 시킨 것과 평범하게 다른 곳은 도감 항목 대신 제 이름이 있다.
+test('an issue without a pitfall goes by its own name', () => {
+  const { problem } = prepareReview(b, { problemId: ID, marks: [m(16)] })
+  const { pitfall: _, ...is } = problem.review.issues[0]!
+  const [k] = reviewKey(b, { ...problem, review: { ...problem.review, issues: [{ ...is, name: { ko: '오래된 것을 남겨요' } }] } }, 'ko')
+  expect(k!.pitfallName).toBe('오래된 것을 남겨요')
+  expect(k).not.toHaveProperty('pitfallId')
+})
+
 test('second mark on the same issue is neutral', () => {
   const issues = [{ pitfall: 'p', file: 'main.go', lines: [10, 12] as [number, number], kind: 'mismatch' as const, explanation: { ko: '' }, instruction: { ko: '' }, hiddenTests: [] }]
   expect(gradeByLines(issues, [m(10), m(11), m(13)])).toEqual([

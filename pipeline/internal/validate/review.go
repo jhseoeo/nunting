@@ -199,7 +199,7 @@ func checkHidden(ctx context.Context, env Env, p *content.Problem, code, hidden 
 		}
 		if is.Kind == "mismatch" && !hit {
 			fs = append(fs, Finding{p.ID, "E_NOT_DETECTED", fmt.Sprintf(
-				"issues[%d]: none of the hidden tests %v fails on code/ (pitfall %s)", i, is.HiddenTests, is.Pitfall)})
+				"issues[%d]: none of the hidden tests %v fails on code/ (%s)", i, is.HiddenTests, issueName(is))})
 		}
 	}
 	var unmapped []string
@@ -214,6 +214,14 @@ func checkHidden(ctx context.Context, env Env, p *content.Problem, code, hidden 
 			"hidden tests fail on code/ but no issue lists them: %s", strings.Join(unmapped, ", "))})
 	}
 	return fs
+}
+
+// issueName is what a message calls an issue: its pitfall, or its own name.
+func issueName(is content.Issue) string {
+	if is.Name != nil {
+		return is.Name.Ko
+	}
+	return "pitfall " + is.Pitfall
 }
 
 // checkIssues validates each issue's file, line range and pitfall references.
@@ -231,6 +239,9 @@ func checkIssues(env Env, p *content.Problem, code map[string][]byte) []Finding 
 		} else if n := lineCount(src); is.Lines[0] < 1 || is.Lines[0] > is.Lines[1] || is.Lines[1] > n {
 			fs = append(fs, Finding{p.ID, "E_LINES_RANGE",
 				fmt.Sprintf("%s: lines %v outside 1..%d of %s", where, is.Lines, n, is.File)})
+		}
+		if is.Pitfall == "" {
+			continue
 		}
 		_, known := env.Pitfalls[is.Pitfall]
 		if !inProblem[is.Pitfall] || !known {

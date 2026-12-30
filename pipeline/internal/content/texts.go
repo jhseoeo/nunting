@@ -39,6 +39,9 @@ func ProblemTexts(p *Problem) []NamedText {
 			out = append(out,
 				NamedText{fmt.Sprintf("review.issues[%d].explanation", i), &r.Issues[i].Explanation},
 				NamedText{fmt.Sprintf("review.issues[%d].instruction", i), &r.Issues[i].Instruction})
+			if n := r.Issues[i].Name; n != nil {
+				out = append(out, NamedText{fmt.Sprintf("review.issues[%d].name", i), n})
+			}
 			if s := r.Issues[i].Shown; s != nil {
 				out = append(out, NamedText{fmt.Sprintf("review.issues[%d].shown", i), s})
 			}

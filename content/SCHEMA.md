@@ -34,7 +34,7 @@ content/go/
 | 단추 | 버튼 |
 
 - Go의 새 레슨은 해요체로 쓴다. 옆 사람에게 말하듯이, 화면마다 제일 중요한 것부터 말한다. 레슨 글, 출력 예측의 해설, 리뷰의 여는 말과 코드 설명, 한 줄 요약의 보기, `shown`, 그림의 `alt`, 도감의 `summary`가 모두 그렇다.
-  - 지금은 `hello-world`, `variables`, `functions`, `if-for` 레슨, 그리고 `int-division` 리뷰만 해요체다. 나머지 Go 레슨과 다른 언어의 레슨은 아직 예전 평서체(`~다`) 그대로다. 한 레슨 안에서 섞지 않는다.
+  - 지금은 `hello-world`, `variables`, `functions`, `if-for`, `slices`, `maps` 레슨, 그리고 `int-division` 리뷰만 해요체다. 나머지 Go 레슨과 다른 언어의 레슨은 아직 예전 평서체(`~다`) 그대로다. 한 레슨 안에서 섞지 않는다.
   - AI에게 하는 말(`request`, `instruction`)은 사람이 AI에게 치는 말투로 둔다. 채점기만 읽는 글(`shown`이 있는 issue의 `explanation`, `gradingNote`)은 말투 때문에 고치지 않는다.
   - 코드를 줄마다 읽어 주지 않는다. 줄 번호는 그 줄을 찾아봐야 할 때만 쓴다. 뜻풀이는 그 말이 필요한 자리에서 지나가듯 하고, 에러는 고쳐서 실행해 보게 한다. 교훈이나 요약으로 끝맺지 않는다.
   - 실행, 호출, 출력, 선언, 에러처럼 개발자가 쓰는 말로 적는다. "돈다, 부른다, 찍는다"로 바꿔 쓰지 않는다.
@@ -134,7 +134,7 @@ content/go/
   - 검증기가 그 줄 앞뒤에 값을 찍는 문장을 넣어 실제로 돌려 본다. 다르면 `E_OUTPUT_MISMATCH`다. 한 번만 도는 줄에만 쓴다.
   - 그림(`figure`)이 이미 보여 주는 값이나 출력에 그대로 나오는 값은 적지 않는다.
 - `figure`: 답을 고른 뒤에 나오는 그림의 값과 이름(`card`, `quiz`). 리뷰는 issue에 둔다. 색과 자리는 앱(`learn/Figure.tsx`)에만 있다.
-  - `kind`: `map`(map 하나에서 키를 읽는다) | `cases`(같은 식을 서로 다른 map에서 읽는다) | `slice`(배열 하나를 slice 둘이 본다) | `vars`(선언한 변수의 이름, 값, 타입. `auto`는 코드에 안 적어서 Go가 채운 칸) | `calls`(함수 하나의 `at`번째 줄이 다른 함수를 부른다. 줄마다 도는 순서를 앱이 매긴다) | `divide`(나눗셈마다 남은 것과 버린 것) | `io`(함수를 한 번 호출할 때 매개변수마다 들어간 값과 돌려준 값) | `loop`(반복마다 한 줄. `heads`는 식이나 대입문이고 `stop`은 반복이 끝난 마지막 줄. 안 간 칸은 빈 문자열). 항목은 `apps/web/src/content/schema.ts`의 `FigureSchema`.
+  - `kind`: `map`(map 하나에서 키를 읽는다) | `cases`(같은 식을 서로 다른 map에서 읽는다) | `slice`(배열 하나를 slice 둘이 본다) | `cut`(slice의 칸마다 번호를 적고, 꺼내거나 자르는 식마다 나오는 칸을 채운다. `from`부터 `to` 앞까지) | `vars`(선언한 변수의 이름, 값, 타입. `auto`는 코드에 안 적어서 Go가 채운 칸) | `calls`(함수 하나의 `at`번째 줄이 다른 함수를 부른다. 줄마다 도는 순서를 앱이 매긴다) | `divide`(나눗셈마다 남은 것과 버린 것) | `io`(함수를 한 번 호출할 때 매개변수마다 들어간 값과 돌려준 값) | `loop`(반복마다 한 줄. `heads`는 식이나 대입문이고 `stop`은 반복이 끝난 마지막 줄. 안 간 칸은 빈 문자열). 항목은 `apps/web/src/content/schema.ts`의 `FigureSchema`.
   - 이름과 값은 코드에 있는 그대로 적는다. **검증기는 그림의 값이 실행 결과와 같은지 보지 않는다.** 코드를 바꾸면 그림도 손으로 맞춘다.
   - `alt`: 낭독기가 읽을 한 줄 (`Text`).
 
@@ -178,7 +178,10 @@ content/go/
   보기는 버튼 안에 그려서 Markdown 중 인라인 코드와 강조만 된다.
 - `issues`: 1개 이상이고 `mismatch`가 최소 1개. 고칠 것이 없는 문제만 `[]`이고 대신 `clean`이 있다. 레슨에서는 학습자에게 개수를 알려 주고, 복습에서는 제출한 뒤에 남은 개수만 알려 준다.
   - `kind`: `mismatch`(요청과 다르게 동작) | `practice`(동작은 하지만 관용적이지 않음).
-  - `pitfall`: 함정 id. `file`: `code/` 안의 파일 이름.
+  - `pitfall`: 함정 id. 언어의 구조와 상관없이 시킨 것과 다르게 짠 곳(최근 3건을 시켰는데 오래된 3건)이면 빼고 대신 `name`을 적는다. 둘 중 하나만 있어야 한다.
+    `name`: 무엇이 다른지 짧게 (`Text`). 답을 연 뒤 함정 이름이 나오는 자리에 나온다. 도감에 올리지 않고 도감 횟수에도 넣지 않는다. 틀리면 도감의 카드 대신 문제의 `concepts`를 가르친 카드를 보여 준다.
+    다른 어긋난 곳과 똑같이 보이는 테스트는 통과하고 숨은 테스트는 실패해야 한다.
+  - `file`: `code/` 안의 파일 이름.
     `lines`: `[시작, 끝]`, 1부터, 양 끝 포함. `explanation`: 해설 (`Text`).
   - `alsoLines`: `lines` 밖이지만 맞는 지시를 적을 만한 줄. `{"line": 줄 번호, "why": "받아 주는 이유 한 줄"}`의 목록이고 없으면 뺀다.
     다른 파일의 줄이면 `"file"`을 더한다. 없으면 issue의 `file`이다.
@@ -229,7 +232,7 @@ content/go/
 `pitfall.<id>` / `concept.<id>`다.
 
 - `E_SCHEMA`: id 중복(개념·함정·문제·단원, 그리고 커리큘럼 전체에서 회차 id), ID 형식·유형 접두사 불일치, 디렉터리 이름 ≠ ID, 알 수 없는 `status`,
-  `type`과 채워진 spec이 정확히 하나로 일치하지 않음, review의 `pitfalls` ≠ issues 함정 집합,
+  `type`과 채워진 spec이 정확히 하나로 일치하지 않음, review의 `pitfalls` ≠ issues 함정 집합, issue에 `pitfall`과 `name`이 둘 다 없음·둘 다 있음,
   review에 issue와 `clean`이 둘 다 없음·둘 다 있음, `mismatch` 없음, issue `kind` 허용값 아님, `mismatch`에 `hiddenTests` 없음·`practice`에 있음,
   `summary` 보기가 3..4개 아님·`answer` 범위 밖, brief의 조건이 1..5개 아님·`pitfalls` ≠ 조건 함정 집합,
   `difficulty` 범위 밖, 함정 `kind`가 `structure|idiom` 아님,
