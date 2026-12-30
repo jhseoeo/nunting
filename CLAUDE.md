@@ -9,6 +9,7 @@
 - 타입체크: `pnpm --filter @prolang/web content && pnpm --filter @prolang/web exec tsc --noEmit` (스크립트 없음. `src/generated/` 번들이 있어야 통과한다)
 - 린트: 설정이 없다. 타입체크와 테스트로 본다.
 - e2e: `pnpm --filter @prolang/web e2e`, 파일 하나는 `pnpm --filter @prolang/web e2e e2e/auth.spec.ts`
+  - Chromium 말고도 WebKit과 Firefox를 쓴다(`e2e/editor.spec.ts`). 없으면 `pnpm --filter @prolang/web exec playwright install webkit firefox`. 편집기 안쪽(`.cm-*`)의 모양은 `globals.css`가 아니라 `src/code/editorTheme.ts`에 적는다.
   - 돌 때마다 `next build`를 새로 한다. 내용은 `test/fixtures/content`, DB는 메모리라 `content/go`와 다르다.
   - `toolchain/go/dist/`가 있어야 뜬다. 새 워크트리에는 없으니 `pnpm toolchain:build`를 하거나 다른 체크아웃의 `toolchain/go/dist/`를 복사한다.
   - 복습처럼 하루 뒤에 열리는 화면은 `e2e/today-review.spec.ts`의 `passDays`로 연다. 서버에 붙인 `e2e/time-server.ts`가 그 사용자의 기록을 며칠 앞으로 옮긴다. 앱 코드와 배포에는 없다.
