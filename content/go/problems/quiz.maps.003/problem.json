@@ -28,7 +28,7 @@
     "expectedOutput": "[web go db]\n",
     "answer": 1,
     "explanation": {
-      "ko": "처음 보는 태그는 `seen`에 없어서 `false`가 나와요. `bool`의 zero value가 `false`니까요. 그때는 `seen`에 적어 두고 `result`에 담아요. 다음에 같은 태그가 나오면 `continue`로 넘어가요.\n\n겹치는 값 없이 담아 두는 set이 Go에는 따로 없어서 map을 대신 써요. 이렇게 이미 본 것을 적어 두는 map에는 `seen`이라는 이름을 많이 붙여요. `map[string]struct{}`로 쓴 코드도 하는 일은 같아요.\n\n결과를 `seen`에서 `range`로 꺼내 만들었다면 순서가 매번 달라졌을 거예요. `result`에 따로 담아서 처음 나온 순서가 남았어요."
+      "ko": "처음 보는 태그는 `seen`에 없어서 `false`가 나와요. `bool`의 zero value가 `false`니까요. 그때는 `seen`에 적어 두고 `result`에 담아요. 다음에 같은 태그가 나오면 `continue`로 넘어가요.\n\n겹치는 값 없이 담아 두는 set이 Go에는 따로 없어서 map을 대신 써요. `seen`은 이미 본 것을 적어 두는 map에 흔히 붙이는 이름이에요. `bool` 대신 `struct{}`를 담는 `map[string]struct{}`도 같은 일을 해요.\n\n결과를 `seen`에서 `range`로 꺼내 만들었다면 순서가 매번 달라졌을 거예요. `result`에 따로 담아서 처음 나온 순서가 남았어요."
     }
   }
 }

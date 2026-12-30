@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "C나 JavaScript에서는 `break`를 빼먹으면 다음 `case`까지 내려가요. Go는 안 내려가서 `break`를 쓸 일이 별로 없어요.\n\n`switch` 뒤에 값을 안 쓰고 `case`마다 조건을 쓴 코드도 많아요. `if`와 `else if`를 길게 이을 자리에 이렇게 써요.\n\n```go\nswitch {\ncase code >= 500:\n\tfmt.Println(\"server error\")\ncase code >= 400:\n\tfmt.Println(\"client error\")\n}\n```"
+    "ko": "C나 JavaScript에서는 `break`를 빼먹으면 다음 `case`까지 내려가요. Go는 안 내려가서 `break`를 쓸 일이 별로 없어요.\n\n`if`와 `else if`가 길게 이어질 것 같으면 `switch` 뒤를 비우고 `case`마다 조건을 써요.\n\n```go\nswitch {\ncase code >= 500:\n\tfmt.Println(\"server error\")\ncase code >= 400:\n\tfmt.Println(\"client error\")\n}\n```"
   },
   "card": {
     "intro": {

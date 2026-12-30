@@ -8,11 +8,11 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`mocha`가 메뉴에 없어서 바로 `return`했고, 잔 수를 바꾸는 줄까지는 가지 않았어요. [31번 줄](#L31)의 `mocha`를 `tea`로 바꾸면 그제야 `bad count` 에러가 나와요.\n\n`orderTotal`은 절반이 `if err != nil`이에요. 그 부분을 건너뛰고 읽으면 잘됐을 때 하는 일만 남아요.\n\n```go\nprice, err := findPrice(name)\nn, err := strconv.Atoi(count)\nreturn price * n, nil\n```\n\n무엇을 하는 함수인지는 이 세 줄로 알 수 있어요. `if` 안은 그다음에 하나씩 보면 돼요."
+    "ko": "`mocha`가 메뉴에 없어서 바로 `return`했고, 잔 수를 바꾸는 줄까지는 가지 않았어요. [31번 줄](#L31)의 `mocha`를 `tea`로 바꾸면 그제야 `bad count` 에러가 나와요.\n\n`orderTotal`은 절반이 `if err != nil`이에요. 그 부분을 건너뛰고 읽으면 잘됐을 때 하는 일만 남아요.\n\n```go\nprice, err := findPrice(name)\nn, err := strconv.Atoi(count)\nreturn price * n, nil\n```\n\n`if` 안은 그다음에 하나씩 봐요."
   },
   "card": {
     "intro": {
-      "ko": "음료 이름과 잔 수로 낼 돈을 구해요. `Println` 안에 호출 하나만 넣으면 돌려준 값 두 개가 다 출력돼요.\n\n두 번째 주문은 잘못된 데가 둘이에요. `mocha`는 메뉴에 없고 `\"two\"`는 숫자로 못 바꿔요."
+      "ko": "카페 주문이에요. 음료 이름과 잔 수를 받아서 낼 돈을 돌려줘요. `Println` 안에 호출 하나만 넣으면 돌려준 값 두 개가 다 출력돼요.\n\n두 번째 주문은 잘못된 데가 둘이에요. `mocha`는 메뉴에 없고 `\"two\"`는 숫자로 못 바꿔요."
     },
     "expectedOutput": "9000 <nil>\n0 not on the menu: mocha\n",
     "choices": [

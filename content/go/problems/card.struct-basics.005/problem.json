@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`Delete`는 `nextID`를 안 건드려요. 그래서 2번을 지웠어도 `email`은 3번이 돼요.\n\n`Delete`에는 `s.todos = ...` 같은 대입이 없지만 `todos`에 든 값이 하나 없어졌어요. 메서드가 무엇을 바꾸는지 볼 때는 필드에 값을 넣는 줄 말고도 필드에 든 map이나 slice를 바꾸는 줄, 다른 메서드를 호출하는 줄까지 봐요. 필드가 map이면 `*`가 없는 메서드에서도 안에 든 값이 바뀔 수 있어요. 왜 그런지는 \"복사되는 struct\" 레슨에서 볼게요.\n\n`NewStore` 없이 `var store Store`로 만들면 `todos`가 선언만 한 map이라 첫 `Add`에서 panic이 나요."
+    "ko": "`Delete`는 `nextID`를 안 건드려요. 그래서 2번을 지웠어도 `email`은 3번이 돼요.\n\n`Delete`에는 `s.todos = ...` 같은 대입이 없지만 `todos`에 든 값이 하나 없어졌어요. 그래서 `s.필드 = ...`만 찾으면 놓쳐요. `delete`처럼 필드에 든 map이나 slice를 고치는 줄도 보고, 다른 메서드를 호출하면 거기도 봐요. 필드가 map이면 `*`가 없는 메서드에서도 안에 든 값이 바뀔 수 있어요. 왜 그런지는 \"복사되는 struct\" 레슨에서 볼게요.\n\n`NewStore` 없이 `var store Store`로 만들면 `todos`가 선언만 한 map이라 첫 `Add`에서 panic이 나요."
   },
   "figure": {
     "kind": "loop",

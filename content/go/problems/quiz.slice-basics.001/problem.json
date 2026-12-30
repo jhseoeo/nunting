@@ -28,7 +28,7 @@
     "expectedOutput": "[cat.png trip.jpg]\n",
     "answer": 3,
     "explanation": {
-      "ko": "비어 있는 `images`에 조건에 맞는 이름만 붙여서 돌려줘요. JavaScript라면 `filter` 한 줄로 끝날 일인데, Go의 slice에는 그런 메서드가 없어서 이렇게 `for`로 써요.\n\n`photo.jpeg`나 `TRIP.JPG`도 이미지지만 이 `if`에는 안 걸려서 빠져요. 이런 파일도 받아야 한다면 AI에게 조건을 더 넣어 달라고 해야 해요. 맞는 이름만 새 slice에 따로 담으니까 `files`는 안 바뀌어요.\n\n`var images []string` 자리에 `images := []string{}`나 `images := make([]string, 0, len(names))`가 올 때도 있어요. 셋 다 빈 slice에서 시작해요. `make`에 넣은 숫자는 \"배열을 같이 쓰는 slice\" 레슨에서 볼게요."
+      "ko": "비어 있는 `images`에 조건에 맞는 이름만 붙여서 돌려줘요. 새 slice에 따로 담으니까 `files`는 안 바뀌어요. JavaScript라면 `filter` 한 줄로 끝날 일인데, Go의 slice에는 그런 메서드가 없어서 이렇게 `for`로 써요.\n\n`photo.jpeg`나 `TRIP.JPG`도 이미지지만 이 `if`에는 안 걸려서 빠져요. 이런 파일도 받으려면 AI에게 조건을 더 넣어 달라고 하세요.\n\n`var images []string`은 `images := []string{}`나 `images := make([]string, 0, len(names))`로 바꿔 써도 돼요. 셋 다 빈 slice에서 시작해요. `make`에 넣은 0이 처음 길이예요. 뒤의 숫자는 값이 들어갈 자리를 그만큼 미리 잡아 두라는 뜻이고, 결과는 달라지지 않아요."
     }
   }
 }

@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "`append`가 돌려준 slice를 아무 데도 안 넣어서 `is not used` 에러가 났어요. Python의 `append`나 JavaScript의 `push`는 호출만 해도 원래 목록이 늘어나요. Go에서는 돌려받은 slice를 `todo`에 다시 넣어야 해요. `todo = append(todo, ...)`처럼 같은 이름이 양쪽에 나오는 건 그래서예요.\n\n`append(todo, more...)`처럼 점 세 개가 붙은 코드도 있어요. `more`도 slice일 때 그 안의 값을 하나씩 풀어서 넘기는 거예요. `more`에 든 값이 모두 `todo` 뒤에 붙어요.\n\n`Println`은 slice를 대괄호로 감싸고 값 사이에 쉼표 대신 빈칸을 넣어서 출력해요."
+    "ko": "`append`가 돌려준 slice를 아무 데도 안 넣어서 `is not used` 에러가 났어요. Python의 `append`나 JavaScript의 `push`는 호출만 해도 원래 목록이 늘어나요. Go에서는 돌려받은 slice를 `todo`에 다시 넣어야 해요. `todo = append(todo, ...)`처럼 같은 이름이 양쪽에 나오는 건 그래서예요.\n\n다른 slice에 든 값을 모두 붙일 때는 `append(todo, more...)`처럼 점 세 개를 써요. `more`에 든 값을 하나씩 풀어서 넘긴다는 표시예요.\n\n`Println`은 slice를 대괄호로 감싸고 값 사이에 쉼표 대신 빈칸을 넣어서 출력해요."
   },
   "card": {
     "intro": {
