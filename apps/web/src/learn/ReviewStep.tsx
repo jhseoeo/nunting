@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
 import { CodeView, type LineState } from '@/code/CodeView'
-import { Stamp } from '@/components/Stamp'
+import { Check } from '@/components/Check'
 import type { CodeFileView } from '@/code/highlight'
 import { LiveCode } from '@/code/LiveCode'
 import type { ProblemView } from '@/content/views'
@@ -30,7 +30,7 @@ import { missedCards } from './missedCards'
 import { Workspace } from './Workspace'
 
 const VERDICT_STATE: Record<Verdict, LineState> = { correct: 'correct', partial: 'partial', wrong: 'wrong', neutral: 'neutral' }
-const VERDICT_COLOR: Record<Verdict, string> = { correct: 'text-mat', partial: 'text-ink', wrong: 'text-ink', neutral: 'text-soft' }
+const VERDICT_COLOR: Record<Verdict, string> = { correct: 'text-ok', partial: 'text-ink', wrong: 'text-ink', neutral: 'text-soft' }
 
 // 코드 패널. 표시한 줄 바로 밑에 "AI에게 보낼 지시" 칸이 열린다 (DESIGN.md Layout: GitHub 리뷰 코멘트 자리).
 // 아직 표시한 줄이 없으면 코드 위 한 줄로 무엇을 하면 되는지 알린다.
@@ -195,7 +195,7 @@ export function ReviewStep({
 
   const removable = (m: WorkMark) => !over && (!m.graded || (m.graded.verdict === 'wrong' && m.graded.issue === undefined))
 
-  // 줄은 맞고 지시를 고칠 표시는 줄과 지시를 따로 판정한다. 도장 하나에 "틀림"이라고 하면 줄까지 틀린 것으로 읽힌다.
+  // 줄은 맞고 지시를 고칠 표시는 줄과 지시를 따로 판정한다. 표시 하나에 "틀림"이라고 하면 줄까지 틀린 것으로 읽힌다.
   const rightLine = (g: NonNullable<WorkMark['graded']>) => g.issue !== undefined && (g.verdict === 'wrong' || g.verdict === 'partial')
 
   function lineState(file: string) {
@@ -285,7 +285,7 @@ export function ReviewStep({
 
   // 탭 끝 글자: 놓친 곳이 있는 파일, 채점한 표시 중 가장 낮은 판정(자리가 하나라 고칠 것만), 아직 채점하지 않은 표시의 수.
   function fileNote(file: string) {
-    if (view.code.some((f) => f.name === file && f.lines.some((_, i) => lineState(file)(i + 1) === 'answer'))) return <span className="font-sans font-bold text-mat">{t('note.missed')}</span>
+    if (view.code.some((f) => f.name === file && f.lines.some((_, i) => lineState(file)(i + 1) === 'answer'))) return <span className="font-sans font-bold text-ok">{t('note.missed')}</span>
     const here = marks.filter((m) => m.file === file)
     const graded = here.flatMap((m) => (m.graded ? [m.graded] : []))
     const worst = graded.find((g) => g.verdict === 'wrong' && !rightLine(g)) ?? (['wrong', 'partial', 'neutral', 'correct'] as const).flatMap((v) => graded.filter((g) => g.verdict === v))[0]
@@ -305,7 +305,7 @@ export function ReviewStep({
       const v = graded.verdict
       return (
         <>
-          {rightLine(graded) && <span className="mr-1 text-mat">{t('verdict.rightLine')} </span>}
+          {rightLine(graded) && <span className="mr-1 text-ok">{t('verdict.rightLine')} </span>}
           <span data-verdict={v} className={VERDICT_COLOR[v]}>
             {verdictWord(graded)}
           </span>
@@ -462,7 +462,7 @@ export function ReviewStep({
         <div ref={outcomeRef} data-outcome role="status" className="scroll-mt-6 space-y-4">
           {clean && (
             <div data-clean className="space-y-2">
-              {marks.length === 0 && <Stamp word={t('verdict.correct')} slam className="w-28" />}
+              {marks.length === 0 && <Check pop className="w-12" />}
               <p className="text-headline-md">{t(marks.length === 0 ? 'clean.right' : 'clean.marked')}</p>
               <p className="text-[15px] text-soft">{t(marks.length === 0 ? 'clean.rightBody' : 'clean.markedBody')}</p>
             </div>

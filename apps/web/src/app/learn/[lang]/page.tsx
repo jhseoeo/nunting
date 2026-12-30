@@ -3,8 +3,8 @@ import Link from 'next/link'
 import { requirePageUser } from '@/auth/server'
 import { LanguageLinks, otherOpenLanguages } from '@/components/LanguageLinks'
 import { PageFrame } from '@/components/PageFrame'
-import { Stamp } from '@/components/Stamp'
-import { Tape } from '@/components/Tape'
+import { Check } from '@/components/Check'
+import { Steps } from '@/components/Steps'
 import { lessonOrder, outline } from '@/content/outline'
 import { findRound, getContent } from '@/content/server'
 import { pickText } from '@/content/text'
@@ -67,13 +67,13 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
             <h1 className="text-headline-lg">{languageName(language)}</h1>
             <LanguageLinks current={language} path={learnPath} due={Object.fromEntries(otherDue)} />
           </div>
-          <p className="text-on-mat tabular-nums">{t(unwritten ? 'progressOpen' : 'progress', { done: done.size, total })}</p>
+          <p className="text-soft tabular-nums">{t(unwritten ? 'progressOpen' : 'progress', { done: done.size, total })}</p>
         </div>
         <div className="flex h-12 items-center gap-4">
           <span aria-hidden className="text-[18px] font-bold tabular-nums">
             {done.size} / {total}
           </span>
-          <Tape total={total} done={(i) => i < done.size} />
+          <Steps total={total} done={(i) => i < done.size} />
         </div>
       </header>
       {/* 할 일: 레슨이 남았으면 레슨이, 다 끝냈으면 복습이 주 버튼이다. 할 복습이 없으면 다음 복습 시각을 알린다. */}
@@ -102,7 +102,7 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
         {sections.map((s) => (
           <section key={s.title.ko} className="grid gap-x-10 gap-y-3 lg:grid-cols-[220px_minmax(0,1fr)]">
             <h2 className="text-headline-md lg:pt-4">{pickText(s.title, locale)}</h2>
-            <ol className="border-t-2 border-ink">
+            <ol className="border-t border-edge">
               {s.lessons.map((l) => {
                 if ('soon' in l)
                   return (
@@ -121,8 +121,9 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
                       <span className="w-9 shrink-0 text-right font-mono text-[14px] text-soft tabular-nums">{++n}</span>
                       <span className="min-w-0 flex-1 text-[18px] font-bold">{roundLabel(r, concepts, locale)}</span>
                       {isDone ? (
-                        <span role="img" aria-label={t('completed')}>
-                          <Stamp word={t('completed')} />
+                        <span role="img" aria-label={t('completed')} className="flex items-center gap-2.5 text-label-md text-ok">
+                          {t('completed')}
+                          <Check />
                         </span>
                       ) : (
                         <span aria-hidden className="spot" />

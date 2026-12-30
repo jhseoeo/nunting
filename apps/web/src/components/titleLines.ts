@@ -1,8 +1,8 @@
 // 첫 화면의 큰 제목을 낱말 사이에서 나눈다. 짧으면 한 줄, 길면 두 줄이나 세 줄이고 가장 긴 줄이 가장 짧아지게 고르되, 글자가 조금 작아지더라도 조사 뒤("공부는 / 쓰기보다")에서 끊는 쪽을 먼저 고른다.
-// 글자 크기는 가장 긴 줄의 폭으로 정하므로(titleWidth, Hero) 제목이 바뀌어도 첫 화면이 넘치지 않는다.
-export function titleLines(title: string): string[] {
+// 글자 크기는 가장 긴 줄의 폭으로 정하므로(titleWidth, Landing) 제목이 바뀌어도 첫 화면이 넘치지 않는다.
+export function titleLines(title: string, count = title.length <= 12 ? 1 : title.length <= 30 ? 2 : 3): string[] {
   const words = title.trim().split(/\s+/)
-  const lines = Math.min(words.length, title.length <= 12 ? 1 : title.length <= 30 ? 2 : 3)
+  const lines = Math.min(words.length, count)
   const cost = (ls: string[]) => Math.max(...ls.map((l) => l.length)) - (/[은는면고,.]$/.test(ls[0]!) ? 2 : 0)
   const split = (from: number, left: number): string[] => {
     if (left === 1) return [words.slice(from).join(' ')]

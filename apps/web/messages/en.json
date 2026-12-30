@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Slop Dojo",
+    "appName": "Nunting",
     "next": "Next",
     "prev": "Back",
     "localeName": {
@@ -28,6 +28,80 @@
       "ask": "One line still misses the request. Click it in the code.",
       "notThis": "Not this one",
       "reveal": "Show the answer"
+    },
+    "read": {
+      "codeLabel": "Go code that works with three prices",
+      "lookTitle": "Every lesson starts with short code.",
+      "lookText": "It appears line by line as you scroll. Keep going even if it means nothing yet.",
+      "runTitle": "Now run it, one line at a time.",
+      "runText": "Each value shows up under its line, so you can see what changes.",
+      "start": "total starts at 0.",
+      "turn": "Pass {n}",
+      "end": "The last line printed {value}.",
+      "output": "Output",
+      "askTitle": "What does this code do?",
+      "choices": {
+        "sum": "Adds up the prices",
+        "average": "Averages the prices",
+        "max": "Finds the highest price"
+      },
+      "replies": {
+        "sum": "It does add them. But the last line divides once more.",
+        "average": "Right. It divides the sum by the count. Reading this much is enough.",
+        "max": "No line compares prices. Look again at how total changes."
+      }
+    },
+    "checkTitle": "Once you can read it, you can tell if it did what you asked.",
+    "path": {
+      "title": "After ten lessons you can read a whole file.",
+      "text": "This is the order for a first read of Go. {open} are open now.{more, plural, =0 {} other { There are also # harder Go lessons.}}",
+      "soon": "Coming soon",
+      "lessons": {
+        "hello": {
+          "name": "Hello, World",
+          "reads": "Where a program starts"
+        },
+        "variables": {
+          "name": "Variables and types",
+          "reads": "Where a value comes from and when it changes"
+        },
+        "functions": {
+          "name": "Functions",
+          "reads": "What a function takes and what it returns"
+        },
+        "flow": {
+          "name": "if and for",
+          "reads": "Which way it goes and how many times it repeats"
+        },
+        "slice": {
+          "name": "slice",
+          "reads": "Code that picks from a list to build a new one"
+        },
+        "map": {
+          "name": "map",
+          "reads": "Code that counts or looks things up by name"
+        },
+        "struct": {
+          "name": "structs and methods",
+          "reads": "Which function changes which data"
+        },
+        "errors": {
+          "name": "Errors",
+          "reads": "Where it goes on success and on failure"
+        },
+        "library": {
+          "name": "Standard library",
+          "reads": "What an unfamiliar call takes and gives back"
+        },
+        "file": {
+          "name": "Reading one file",
+          "reads": "Whether a file of about 60 lines does what was asked"
+        }
+      }
+    },
+    "closing": {
+      "title": "Start with seven lines today.",
+      "codeLabel": "The code in the first lesson"
     }
   },
   "home": {
@@ -252,11 +326,10 @@
       "railEmpty": "Click a line to write an instruction to the AI below it. On the keyboard, ↑↓ moves between lines, ←→ between files, and Enter marks a line."
     },
     "score": {
-      "win": "Ippon",
-      "half": "Half",
+      "got": "Right",
       "line": "Find the line",
       "said": "Write the instruction",
-      "rule": "Get both the line and the instruction right for an ippon, a full win."
+      "rule": "Get both the line and the instruction right."
     }
   },
   "brief": {
@@ -295,7 +368,8 @@
     "github": "Continue with GitHub",
     "dev": "Log in with dev account",
     "pending": "Logging in…",
-    "error": "Could not log in. Please try again."
+    "error": "Could not log in. Please try again.",
+    "start": "Start the first lesson"
   },
   "dex": {
     "title": "field guide",

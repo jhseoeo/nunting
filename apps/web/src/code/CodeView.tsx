@@ -10,7 +10,7 @@ const TAB = 4 // 탭 폭. 써 보기 편집기와 같다
 export type LineState = 'none' | 'selected' | 'correct' | 'partial' | 'wrong' | 'neutral' | 'answer'
 
 // 줄 번호가 붙은 코드. onLineClick이 있으면 줄마다 버튼이라 눌러서(키보드로도) 표시할 수 있다 (리뷰 문제).
-// lineNote는 줄 끝에 붙는 짧은 글자다 (잡았다 도장, 놓친 곳). 상태를 색만으로 알리지 않으려고 쓴다.
+// lineNote는 줄 끝에 붙는 짧은 글자다 (맞음, 놓침). 상태를 색만으로 알리지 않으려고 쓴다.
 // after는 줄 바로 밑에 끼워 넣는 칸이다 (리뷰의 지시 입력칸, GitHub 리뷰 코멘트처럼).
 // wrap이면 긴 줄을 가로 스크롤 대신 낱말 사이에서 접어서, 끼워 넣은 칸이 코드 폭에 맞는다. 접힌 아래쪽은 그 줄의 들여쓰기보다 여섯 칸 더 들어간다:
 // 4칸 들여쓰기에는 없는 깊이라 Python에서도 새 블록으로 읽히지 않는다. 탭을 쓰는 Go는 여덟 칸이다(탭 폭의 배수가 아니면 탭 자리가 밀린다).
@@ -138,5 +138,5 @@ export function CodeView({
 
 // 줄 번호와 코드 사이의 + 또는 −. 새 줄은 세로줄로 이어져서 어디가 바뀌었는지 훑을 수 있다.
 function Sign({ char }: { char: '+' | '−' | '' }) {
-  return <span className={`w-5 shrink-0 self-stretch border-l-2 pl-1 select-none ${char === '+' ? 'border-mat text-mat' : 'border-transparent'}`}>{char}</span>
+  return <span className={`w-5 shrink-0 self-stretch border-l-2 pl-1 select-none ${char === '+' ? 'border-ok text-ok' : 'border-transparent'}`}>{char}</span>
 }

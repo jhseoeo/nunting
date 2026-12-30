@@ -13,8 +13,8 @@ export type CodeFileView = { name: string; lines: HighlightedLine[]; change?: Fi
 
 const THEME: ThemeRegistration = {
   name: 'dojo',
-  type: 'light',
-  colors: { 'editor.foreground': SYNTAX.ink, 'editor.background': '#ffffff' },
+  type: 'dark',
+  colors: { 'editor.foreground': SYNTAX.ink, 'editor.background': '#131313' },
   settings: [
     { settings: { foreground: SYNTAX.ink } },
     { scope: ['keyword', 'storage', 'constant.language', 'variable.language'], settings: { foreground: SYNTAX.word, fontStyle: 'bold' } },

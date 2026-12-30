@@ -18,8 +18,8 @@ export function CardExample({ view }: { view: Extract<ProblemView, { type: 'card
 export function Output({ text }: { text: string }) {
   const t = useTranslations('card')
   return (
-    <figure className="mx-4 overflow-hidden rounded-[6px] bg-board text-white lg:mx-5">
-      <figcaption className="px-5 pt-3 text-[15px] text-on-board">{t('output')}</figcaption>
+    <figure className="mx-4 overflow-hidden rounded-[8px] bg-mat lg:mx-5">
+      <figcaption className="px-5 pt-3 text-[15px] text-soft">{t('output')}</figcaption>
       <pre data-testid="expected-output" translate="no" className="max-h-80 overflow-auto whitespace-pre px-5 pt-1 pb-4 font-mono text-[15px] leading-[1.7] font-medium">
         {text}
       </pre>

@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useState } from 'react'
 import { LiveCode, sourceOf } from '@/code/LiveCode'
-import { Stamp } from '@/components/Stamp'
+import { Check } from '@/components/Check'
 import type { ProblemView } from '@/content/views'
 import { Markdown } from '@/markdown/Markdown'
 import { Mats } from './Choice'
@@ -47,9 +47,9 @@ export function TryCard({ view }: { view: Extract<ProblemView, { type: 'card' }>
                 </div>
                 {/* 누르는 칸이 아니라서 빈 동그라미를 미리 그리지 않는다 */}
                 {i < done && (
-                  <span data-done-stamp className="shrink-0">
-                    <span className="sr-only">{t('done')}</span>
-                    <Stamp word={t('done')} slam />
+                  <span data-done className="flex shrink-0 items-center gap-2.5 text-label-md text-ok">
+                    {t('done')}
+                    <Check pop />
                   </span>
                 )}
               </li>

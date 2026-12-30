@@ -14,7 +14,7 @@ export async function LanguageLinks({ current, path, due = {} }: { current: Lang
   return (
     <nav aria-label={t('otherLanguages')} data-languages className="flex flex-wrap gap-x-5 gap-y-1 font-semibold">
       {others.map((l) => (
-        <Link key={l} href={path(l)} className="text-on-mat underline underline-offset-4 hover:text-white">
+        <Link key={l} href={path(l)} className="text-soft underline underline-offset-4 hover:text-ink">
           {due[l] ? t('languageWithReviews', { language: languageName(l), n: due[l] }) : languageName(l)}
         </Link>
       ))}

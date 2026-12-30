@@ -3,7 +3,6 @@
 import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
-import { Stamp } from '@/components/Stamp'
 import { Markdown } from '@/markdown/Markdown'
 import type { LearnedEvent } from '@/mastery/learned'
 import { dexPath } from '@/paths'
@@ -133,14 +132,13 @@ export function RewriteBar({
   )
 }
 
-// 점수판. 채점기가 줄과 지시를 따로 판정하므로 줄 찾기와 지시 쓰기가 절반씩이고, 둘을 다 맞히면 한판이다.
+// 점수판. 채점기가 줄과 지시를 따로 판정하므로 줄 찾기와 지시 쓰기를 나란히 보인다.
 // line, said: 다 맞혔으면 true, 일부만 맞혔으면 "1/2" 같은 글자.
 export function Score({ line, said }: { line: boolean | string; said: boolean | string }) {
   const t = useTranslations('review.score')
-  const both = line === true && said === true
   const cell = (got: boolean | string, name: 'line' | 'said') => (
     <div data-got={got === true || undefined}>
-      {got === true && !both && <b>{t('half')}</b>}
+      {got === true && <b>{t('got')}</b>}
       <span>
         {t(name)}
         {typeof got === 'string' && ` ${got}`}
@@ -150,12 +148,9 @@ export function Score({ line, said }: { line: boolean | string; said: boolean | 
   return (
     <div className="space-y-2.5">
       <p className="font-semibold">{t('rule')}</p>
-      <div className="relative">
-        <div data-score data-win={both || undefined} className="score">
-          {cell(line, 'line')}
-          {cell(said, 'said')}
-        </div>
-        {both && <Stamp word={t('win')} slam className="absolute top-1/2 left-1/2 -mt-[56px] -ml-[56px] w-[112px]" />}
+      <div data-score className="score">
+        {cell(line, 'line')}
+        {cell(said, 'said')}
       </div>
     </div>
   )

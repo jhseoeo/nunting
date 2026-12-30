@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { Ref } from 'react'
-import { Stamp } from '@/components/Stamp'
+import { Check } from '@/components/Check'
 import { InlineMarkdown } from '@/markdown/Markdown'
 import type { StepOutcome } from '@/progress/results'
 import type { ComboResult } from './combo'
@@ -30,11 +30,10 @@ export function Recap({ rows, onOpen, focusRef, focusId }: { rows: RecapRow[]; o
                   {opened && names.length > 0 && <span>{names.join(', ')}</span>}
                 </span>
               </span>
-              {/* 맞음 도장이 같은 낱말을 말하니 글자는 읽어 주는 데만 남긴다. 한판은 유도 말이라 맞음을 옆에 적는다. */}
-              <span data-recap-result className={outcome?.result === 'correct' && step.type !== 'review' ? 'sr-only' : 'shrink-0'}>
+              <span data-recap-result className="shrink-0">
                 {!outcome && opened ? <span className="text-soft">{t('result.ungraded')}</span> : <StepResult r={outcome?.result} fixed={outcome?.fixed} clean={outcome?.clean} />}
               </span>
-              {outcome?.result === 'correct' ? <Stamp word={step.type === 'review' ? tr('score.win') : tr('verdict.correct')} /> : <span aria-hidden className="spot" />}
+              {outcome?.result === 'correct' ? <Check /> : <span aria-hidden className="spot" />}
               <span data-recap-action className="w-20 shrink-0 text-right text-[15px] underline underline-offset-4 max-sm:hidden">
                 {t(opened ? 'recap.again' : 'recap.solve')}
               </span>
@@ -50,7 +49,7 @@ export function Recap({ rows, onOpen, focusRef, focusId }: { rows: RecapRow[]; o
 export function StepResult({ r, fixed, clean }: { r?: ComboResult; fixed?: boolean; clean?: true }) {
   const t = useTranslations('round')
   return (
-    <span className={r === 'correct' ? 'font-bold text-mat' : r === 'wrong' || r === 'partial' ? 'font-bold' : 'text-soft'}>
+    <span className={r === 'correct' ? 'font-bold text-ok' : r === 'wrong' || r === 'partial' ? 'font-bold' : 'text-soft'}>
       {t(`result.${clean && r === 'partial' ? 'clean' : (r ?? 'skipped')}`)}
       {fixed && <span className="font-normal text-soft">, {t('fixed')}</span>}
     </span>

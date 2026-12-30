@@ -7,7 +7,8 @@ import { authClient } from '@/auth/client'
 
 const DEV = { email: 'dev@prolang.local', password: 'dev-password-123', name: 'Dev' }
 
-export function LoginButtons({ next, devLogin }: { next: string; devLogin: boolean }) {
+// only: 버튼 하나만 둔다 (첫 화면 맨 아래). 배포에서는 GitHub로, 개발에서는 개발용 계정으로 들어간다.
+export function LoginButtons({ next, devLogin, only = false }: { next: string; devLogin: boolean; only?: boolean }) {
   const t = useTranslations('login')
   const router = useRouter()
   const [pending, setPending] = useState<'github' | 'dev' | null>(null)
@@ -40,16 +41,16 @@ export function LoginButtons({ next, devLogin }: { next: string; devLogin: boole
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <button type="button" disabled={pending !== null} onClick={github} className="btn btn-primary">
-        {pending === 'github' ? t('pending') : t('github')}
+      <button type="button" disabled={pending !== null} onClick={only && devLogin ? dev : github} className="btn btn-primary">
+        {pending !== null && (only || pending === 'github') ? t('pending') : only ? t('start') : t('github')}
       </button>
-      {devLogin && (
+      {devLogin && !only && (
         <button type="button" disabled={pending !== null} onClick={dev} className="btn">
           {pending === 'dev' ? t('pending') : t('dev')}
         </button>
       )}
       {failed && (
-        <p role="alert" className="w-full font-semibold text-white">
+        <p role="alert" className="w-full font-semibold text-alert">
           {t('error')}
         </p>
       )}

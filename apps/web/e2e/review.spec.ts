@@ -20,7 +20,7 @@ test('shows issue count and grades a correct mark', async ({ page }) => {
   await step(page).getByLabel('18번 줄 지시').fill('안쪽 map을 만들지 않아 nil map에 쓴다')
   await step(page).getByRole('button', { name: '제출', exact: true }).click()
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
-  await expect(step(page).locator('[data-score] [data-got]')).toHaveCount(2) // 줄과 지시, 둘이면 한판
+  await expect(step(page).locator('[data-score] [data-got]')).toHaveCount(2) // 줄과 지시
   // 해설 카드의 함정 이름 (도감 알림에도 이름이 나오므로 해설 쪽으로 좁힌다)
   await expect(step(page).getByText(/^nil map에 쓰기 main\.go:18$/)).toBeVisible()
   await expect(step(page).getByText('안쪽 map은 아무도 만들지 않는다')).toBeVisible()
@@ -70,9 +70,9 @@ test('right line, wrong instruction: rewrite in place, wrong again, then right',
   const input = step(page).getByLabel('18번 줄 지시')
   const again = step(page).getByRole('button', { name: '다시 제출' })
   await expect(line(page, 18)).toHaveAttribute('data-state', 'partial')
-  // 줄은 맞고 지시만 틀렸다. 점수판은 줄 찾기 절반만 켜진다.
+  // 줄은 맞고 지시만 틀렸다. 점수판은 줄 찾기만 켜진다.
   await expect(row(page, 18).locator('[data-note]')).toHaveText('줄 맞음 지시 틀림')
-  await expect(step(page).locator('[data-score] [data-got]')).toHaveText('절반줄 찾기')
+  await expect(step(page).locator('[data-score] [data-got]')).toHaveText('맞음줄 찾기')
   await expect(input).toHaveAccessibleDescription('고른 줄은 그대로 두고 지시만 고쳐 써 보세요. 코드가 어긋난 이유는 이 줄과 이어진 다른 줄에 있을 수도 있어요.')
   await expect(step(page).locator('[data-rewrite]')).toContainText('지시를 고쳐 쓸 곳 1개')
   await expect(step(page).locator('[data-rewrite]')).toContainText('첫 답 그대로예요')

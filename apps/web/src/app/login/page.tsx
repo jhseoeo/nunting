@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { readAuthEnv } from '@/auth/config'
 import { safeNext } from '@/auth/next'
 import { getUser } from '@/auth/server'
-import { Hero } from '@/components/Hero'
+import { Landing } from '@/components/landing/Landing'
 import { getContent } from '@/content/server'
 import { LANGUAGES } from '@/languages'
 import { LoginButtons } from './LoginButtons'
@@ -17,21 +17,24 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const next = safeNext(typeof sp.next === 'string' ? sp.next : undefined)
   if (await getUser()) redirect(next)
   const t = await getTranslations('login')
+  const devLogin = readAuthEnv().devLogin
   return (
-      <Hero
-        actions={
-          <div className="space-y-3">
-            {sp.error && (
-              <p role="alert" className="font-semibold">
-                {t('error')}
-              </p>
-            )}
-            <LoginButtons next={next} devLogin={readAuthEnv().devLogin} />
-            <p data-lessons className="text-on-mat">
-              {t('lessons', { list: lessonCounts().map(([language, n]) => t('lessonCount', { language, n })).join(', ') })}
+    <Landing
+      openRounds={getContent('go').curriculum.units.flatMap((u) => u.rounds.map((r) => r.id))}
+      closing={<LoginButtons next={next} devLogin={devLogin} only />}
+      actions={
+        <div className="space-y-3">
+          {sp.error && (
+            <p role="alert" className="font-semibold text-alert">
+              {t('error')}
             </p>
-          </div>
-        }
-      />
+          )}
+          <LoginButtons next={next} devLogin={devLogin} />
+          <p data-lessons className="text-soft">
+            {t('lessons', { list: lessonCounts().map(([language, n]) => t('lessonCount', { language, n })).join(', ') })}
+          </p>
+        </div>
+      }
+    />
   )
 }

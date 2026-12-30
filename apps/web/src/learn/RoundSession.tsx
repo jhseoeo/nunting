@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { ProblemView } from '@/content/views'
 import { DexLink } from '@/components/DexLink'
-import { Tape } from '@/components/Tape'
+import { Steps } from '@/components/Steps'
 import { Wordmark } from '@/components/Wordmark'
 import { dexPath, learnPath } from '@/paths'
 import { completeRoundAction, saveStepAction } from '@/progress/actions'
@@ -41,7 +41,7 @@ export function RoundSession({
   before = {},
 }: {
   heading: ReactNode
-  hint?: ReactNode // 띠 바로 밑의 한 줄 (먼저 보면 좋은 레슨)
+  hint?: ReactNode // 머리줄 바로 밑의 한 줄 (먼저 보면 좋은 레슨)
   // null이면 복습만 푸는 화면이다. 회차 진도("마지막 위치")를 건드리지 않는다.
   round: { unitId: string; roundId: string } | null
   steps: RoundStep[]
@@ -163,7 +163,7 @@ export function RoundSession({
     (current?.type === 'write' ? solved === 'correct' : currentResult?.open === undefined ? solved !== undefined || current?.opened : !currentResult.open)
   return (
     <div className="flex min-h-dvh flex-col lg:h-dvh">
-      {/* 레슨의 띠: 어디인지, 연속 정답, 그리고 검은 끝단에 감기는 테이프가 진행이다 */}
+      {/* 레슨의 머리줄: 어디인지, 연속 정답, 진행 */}
       <header data-lesson-belt className="belt">
         <Link href="/" className="belt-patch shrink-0 max-lg:pr-1 lg:ml-7">
           <Wordmark label={t('common.appName')} />
@@ -188,10 +188,10 @@ export function RoundSession({
               {index + 1} / {steps.length}
             </span>
           )}
-          <Tape total={steps.length} done={(i) => i < index} current={index} />
+          <Steps total={steps.length} done={(i) => i < index} current={index} />
         </div>
       </header>
-      {hint && <div className="mt-1 bg-mat-tint px-5 py-2 text-[15px] lg:px-10">{hint}</div>}
+      {hint && <div className="mt-1 bg-key px-5 py-2 text-[15px] lg:px-10">{hint}</div>}
       <div className="relative flex-1 pt-1 lg:min-h-0">
         {all.map(
           (s, i) =>
@@ -207,7 +207,7 @@ export function RoundSession({
         )}
         {done && (
           <div className="lg:h-full lg:overflow-y-auto">
-            <div className="on-mat teeth-bottom relative">
+            <div className="on-mat relative">
               <div className="mx-auto max-w-content space-y-6 px-5 pt-11 pb-14 lg:px-10">
                 <h2 className="text-headline-lg">{round ? t('round.done') : t('round.reviewDone')}</h2>
                 <div className="flex flex-wrap gap-3">
@@ -263,7 +263,7 @@ export function RoundSession({
           {extraStep && <p className="text-[15px]">{t('round.optional.note')}</p>}
           {visit && <p className="text-[15px]">{visit.recall && t('round.recap.note')}</p>}
           {current?.extra && (
-            <span className="bg-mat-tint px-2 py-0.5 text-label-md text-mat">{t('round.review')}</span>
+            <span className="rounded-[4px] bg-key px-2 py-0.5 text-label-md">{t('round.review')}</span>
           )}
           <button type="button" onClick={() => (visit ? back() : go(extraStep ? steps.length : index + 1))} className={`btn shrink-0 whitespace-nowrap ${nextIsPrimary ? 'btn-primary' : ''}`}>
             {extraStep || visit ? t('round.optional.back') : t('common.next')}

@@ -32,7 +32,7 @@ export function useVisibleTestCode(files: CodeFileView[]) {
         <p>
           {intro.slice(0, at)}
           <span className="whitespace-nowrap">
-            <button type="button" aria-controls={id} onClick={show} className="cursor-pointer underline underline-offset-4 hover:text-mat">
+            <button type="button" aria-controls={id} onClick={show} className="cursor-pointer underline underline-offset-4 hover:text-accent">
               {word}
             </button>
             {particle}

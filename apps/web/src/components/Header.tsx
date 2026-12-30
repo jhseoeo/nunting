@@ -6,7 +6,7 @@ import { LocaleSwitcher } from './LocaleSwitcher'
 import { UserMenu } from './UserMenu'
 import { Wordmark } from './Wordmark'
 
-// 사이트의 띠. 레슨을 푸는 화면에서는 레슨의 띠(RoundSession)가 대신한다 (globals.css의 data-lesson-belt).
+// 사이트의 머리줄. 레슨을 푸는 화면에서는 레슨의 머리줄(RoundSession)이 대신한다 (globals.css의 data-lesson-belt).
 export async function Header() {
   const t = await getTranslations('common')
   const user = await getUser()

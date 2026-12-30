@@ -20,3 +20,9 @@ test('globals.css does not use the default palette', () => {
   const css = readFileSync(join(SRC, 'app/globals.css'), 'utf8')
   expect(css).not.toMatch(/--color-(zinc|gray|amber|emerald|rose|sky|orange)-/)
 })
+
+// 앞 디자인(파란 매트)의 이름. 다른 브랜치의 화면을 합칠 때 섞여 들어오면 색이 빠지므로 여기서 잡는다. 맞음은 text-ok다.
+test('no class from the blue mat design is left', () => {
+  const old = /\b(text-mat|bg-mat-tint|text-on-mat|bg-board|text-on-board|text-spark|teeth-(top|bottom)|text-white|bg-white)\b/
+  expect(files.filter((f) => old.test(readFileSync(join(SRC, f), 'utf8')))).toEqual([])
+})

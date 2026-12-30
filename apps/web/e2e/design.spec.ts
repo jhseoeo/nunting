@@ -10,12 +10,12 @@ const bodyColors = (page: Page) =>
     return [s.backgroundColor, s.color]
   })
 
-// 밝은 테마 하나만 둔다 (DESIGN.md Colors): OS가 어두운 테마여도 같은 색이다.
+// 어두운 테마 하나만 둔다 (DESIGN.md Colors): OS가 밝은 테마여도 같은 색이다.
 test('the same tokens regardless of OS scheme', async ({ page }) => {
   for (const colorScheme of ['light', 'dark'] as const) {
     await page.emulateMedia({ colorScheme })
     await page.goto('/')
-    expect(await bodyColors(page)).toEqual(['rgb(252, 253, 254)', 'rgb(20, 22, 27)'])
+    expect(await bodyColors(page)).toEqual(['rgb(10, 10, 10)', 'rgb(239, 238, 235)'])
   }
 })
 
@@ -32,14 +32,24 @@ test('fonts', async ({ page }) => {
   ).toBe(true)
 })
 
-test('line states use the seal colors', async ({ page }) => {
+// 토큰을 화면에서 셈한 색. 섞어 만든 색(color-mix)도 브라우저가 같은 모양으로 돌려준다.
+const token = (page: Page, name: string) =>
+  page.evaluate((n) => {
+    const probe = document.body.appendChild(document.createElement('i'))
+    probe.style.background = `var(--c-${n})`
+    const c = getComputedStyle(probe).backgroundColor
+    probe.remove()
+    return c
+  }, name)
+
+test('line states use the design tokens', async ({ page }) => {
   await page.goto('/learn/go/basics/maps?step=4')
   await mark(page, 18, '안쪽 map이 nil이라 panic')
   const marker = () => row(page, 18).evaluate((e) => getComputedStyle(e, '::before').backgroundColor)
-  expect(await marker()).toBe('rgb(252, 253, 254)') // gi
+  expect(await marker()).toBe(await token(page, 'point'))
   await submit(page)
   await expect(line(page, 18)).toHaveAttribute('data-state', 'correct')
-  await expect(row(page, 18)).toHaveCSS('background-color', 'rgb(252, 253, 254)') // gi
+  await expect(row(page, 18)).toHaveCSS('background-color', await token(page, 'ok-tint'))
 })
 
 test('code line focus ring stays inside the line', async ({ page }) => {

@@ -7,7 +7,7 @@ import CodeMirror from '@uiw/react-codemirror'
 import { useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
 import type { ProblemView } from '@/content/views'
-import { Stamp } from '@/components/Stamp'
+import { Check } from '@/components/Check'
 import { Markdown } from '@/markdown/Markdown'
 import { recordAttemptAction } from '@/progress/actions'
 import { useCombo } from './combo'
@@ -134,7 +134,12 @@ export function WriteStep({ view }: { view: Extract<ProblemView, { type: 'write'
       </div>
       {explain && (
         <div className="space-y-4 border-t-2 border-ink pt-5">
-          {passed && <Stamp word={win} slam className="w-28" />}
+          {passed && (
+            <p className="flex items-center gap-3 text-headline-md text-ok">
+              <Check pop className="w-10" />
+              {win}
+            </p>
+          )}
           <Markdown source={view.explanation} />
         </div>
       )}

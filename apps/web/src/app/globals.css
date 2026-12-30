@@ -1,49 +1,49 @@
 @import "tailwindcss";
 
-/* DESIGN.md 토큰 (도장). 밝은 테마 하나만 둔다. @theme inline으로 유틸리티(bg-gi, text-ink…)를 만든다.
-   읽는 자리(gi, floor)는 가라앉히고 진한 파랑(mat)은 배우는 사람이 할 일이 있는 곳에만, 빨빨강(seal)은 도장과 내가 고른 줄의 동그라미에만 쓴다 쓴다. */
+/* DESIGN.md 토큰. 검은 바탕 하나만 둔다. @theme inline으로 유틸리티(bg-gi, text-ink…)를 만든다.
+   포인트 색을 바꾸려면 --c-accent 한 줄만 바꾼다. 옅게 섞은 색은 모두 거기서 나온다. */
 :root {
-  --c-gi: #fcfdfe;
-  --c-floor: #e6edf7;
-  --c-ink: #14161b;
-  --c-soft: #4c5566;
-  --c-rule: #c6d1e1;
-  --c-mat: #0d51ae;
-  --c-mat-deep: #0a3c86;
-  --c-mat-tint: #cfe0f8;
-  --c-on-mat: #d9e7fc;
-  --c-seal: #c41b27;
-  --c-alert: #8a3800;
-  --c-alert-tint: #fdebd8;
-  --c-miss-tint: #d5dbe5;
-  --c-board: #16181e;
-  --c-board-key: #2c303a;
-  --c-on-board: #bcc5d3;
-  --c-board-alert: #ffb692;
-  --c-spark: #ffd84a;
+  /* 밝기 단계: 어두운 것부터 */
+  --c-gi: #0a0a0a; /* 글을 읽는 바탕 */
+  --c-floor: #131313; /* 코드가 놓이는 바탕 */
+  --c-mat: #1c1c1c; /* 할 일이 있는 자리, 전광판 */
+  --c-key: #2a2a2a; /* 그 위의 보기와 버튼 */
+  --c-rule: #363636;
+  --c-edge: #6f6f6f; /* 누를 수 있는 것의 테두리 */
+  --c-soft: #a6a5a2; /* 보조 글자, 줄 번호, 주석 */
+  --c-ink: #efeeeb;
+  /* 포인트 색: 누를 것, 지금 보는 줄, 지금 단계에만 */
+  --c-accent: #ff8fb8;
+  --c-point: color-mix(in srgb, var(--c-accent) 8%, var(--c-key));
+  /* 판정: 맞음은 옅은 초록, 틀림은 회색, 실행 실패는 모래색 */
+  --c-ok: #8fcfae;
+  --c-ok-tint: color-mix(in srgb, var(--c-ok) 17%, var(--c-floor));
+  --c-miss-tint: #303030;
+  --c-alert: #eeb27c;
+  --c-alert-tint: color-mix(in srgb, var(--c-alert) 14%, var(--c-floor));
   /* 문법 색 (code/syntax.ts가 같은 값을 쓴다) */
-  --c-code-word: #0b4aa3;
-  --c-code-text: #744600;
+  --c-code-word: #a3b8cf;
+  --c-code-text: #d0bd98;
+  /* 튀어나오는 움직임: 감쇠 0.42짜리 용수철. 목표를 조금 지나쳤다가 돌아온다 */
+  --spring: linear(0, 0.044, 0.158, 0.316, 0.496, 0.677, 0.843, 0.985, 1.095, 1.172, 1.217, 1.233, 1.226, 1.202, 1.166, 1.125, 1.082, 1.043, 1.009, 0.982, 0.962, 0.951, 0.946, 0.947, 0.952, 0.96, 0.969, 0.979, 1);
 }
 
 @theme inline {
   --color-gi: var(--c-gi);
   --color-floor: var(--c-floor);
-  --color-ink: var(--c-ink);
-  --color-soft: var(--c-soft);
-  --color-rule: var(--c-rule);
   --color-mat: var(--c-mat);
-  --color-mat-deep: var(--c-mat-deep);
-  --color-mat-tint: var(--c-mat-tint);
-  --color-on-mat: var(--c-on-mat);
-  --color-seal: var(--c-seal);
+  --color-key: var(--c-key);
+  --color-rule: var(--c-rule);
+  --color-edge: var(--c-edge);
+  --color-soft: var(--c-soft);
+  --color-ink: var(--c-ink);
+  --color-accent: var(--c-accent);
+  --color-point: var(--c-point);
+  --color-ok: var(--c-ok);
+  --color-ok-tint: var(--c-ok-tint);
+  --color-miss-tint: var(--c-miss-tint);
   --color-alert: var(--c-alert);
   --color-alert-tint: var(--c-alert-tint);
-  --color-miss-tint: var(--c-miss-tint);
-  --color-board: var(--c-board);
-  --color-on-board: var(--c-on-board);
-  --color-board-alert: var(--c-board-alert);
-  --color-spark: var(--c-spark);
 }
 
 @theme {
@@ -69,7 +69,12 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
+}
+/* Next.js가 404 화면에 넣는 body 색(흰 바탕)을 이긴다. 그 스타일은 레이어 밖에 있다 */
+html body {
+  background: var(--c-gi);
+  color: var(--c-ink);
 }
 @layer base {
   body {
@@ -82,7 +87,7 @@
     font-variant-ligatures: none;
   }
   :focus-visible {
-    outline: 3px solid var(--c-mat);
+    outline: 2px solid var(--c-accent);
     outline-offset: 2px;
   }
   h1,
@@ -98,7 +103,8 @@
     cursor: pointer;
   }
   ::selection {
-    background: #ffe28a;
+    background: var(--c-accent);
+    color: var(--c-gi);
   }
 }
 
@@ -162,7 +168,7 @@
     padding: 0.45rem 0.75rem 0.45rem 0;
   }
   .markdown thead th {
-    border-bottom: 2px solid var(--c-ink);
+    border-bottom: 1px solid var(--c-edge);
   }
   .markdown pre {
     overflow-x: auto;
@@ -173,26 +179,32 @@
     white-space: pre;
   }
 
-  /* 버튼. 주 버튼은 화면에 하나: 흰 바탕에서는 검은 띠, 파란 매트와 전광판에서는 흰 도복 (DESIGN.md Components) */
+  /* 버튼. 주 버튼은 화면에 하나이고 포인트 색으로 칠한다 (DESIGN.md Components) */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border-radius: 5px;
-    border: 2px solid var(--c-ink);
+    border-radius: 8px;
+    border: 1px solid var(--c-edge);
     background: transparent;
     min-height: 2.75rem;
     padding: 0.5rem 1.125rem;
     font-size: 16px;
-    font-weight: 700;
+    font-weight: 650;
     line-height: 1.3;
     color: var(--c-ink);
-    transition: background-color 100ms ease-out;
+    transition:
+      background-color 100ms ease-out,
+      transform 100ms ease-out;
   }
   .btn:hover:enabled,
   a.btn:hover {
-    background: var(--c-floor);
+    background: var(--c-key);
+  }
+  .btn:active:enabled,
+  a.btn:active {
+    transform: scale(0.97);
   }
   .btn:disabled {
     border-color: var(--c-rule);
@@ -200,41 +212,18 @@
     cursor: not-allowed;
   }
   .btn-primary {
-    background: var(--c-ink);
-    color: #fff;
-    font-weight: 800;
+    border-color: var(--c-accent);
+    background: var(--c-accent);
+    color: var(--c-gi);
+    font-weight: 750;
   }
   .btn-primary:disabled {
+    border-color: var(--c-rule);
     background: transparent;
   }
   .btn-primary:hover:enabled,
   a.btn-primary:hover {
-    background: #353a45;
-  }
-  .on-mat .btn {
-    border-color: var(--c-on-mat);
-    color: #fff;
-  }
-  .on-mat .btn:hover:enabled,
-  .on-mat a.btn:hover {
-    background: var(--c-mat-deep);
-  }
-  .on-mat .btn:disabled {
-    border-color: transparent;
-    color: var(--c-on-mat);
-  }
-  .on-mat .btn-primary {
-    border-color: #fff;
-    background: #fff;
-    color: var(--c-ink);
-  }
-  .on-mat .btn-primary:hover:enabled,
-  .on-mat a.btn-primary:hover {
-    border-color: var(--c-on-mat);
-    background: var(--c-on-mat);
-  }
-  .on-mat :focus-visible {
-    outline-color: var(--c-spark);
+    background: color-mix(in srgb, var(--c-accent) 82%, #fff);
   }
   .text-btn {
     text-decoration: underline;
@@ -249,7 +238,7 @@
     font-size: 14px;
     line-height: 1.65;
     white-space: pre-wrap;
-    color: var(--c-board-alert);
+    color: var(--c-alert);
   }
   .board-error > span {
     display: block;
@@ -260,16 +249,16 @@
     max-height: 20rem;
     overflow: auto;
     white-space: pre;
-    background: var(--c-board);
-    color: #fff;
-    border-radius: 5px;
+    background: var(--c-mat);
+    color: var(--c-ink);
+    border-radius: 6px;
     padding: 0.75rem 1rem;
     font-family: var(--font-mono);
     font-size: 13px;
     line-height: 1.65;
   }
 
-  /* ── 띠: 이름은 자수로, 레슨의 진행은 검은 끝단에 감는 흰 테이프로 ── */
+  /* ── 머리줄: 왼쪽에 이름, 레슨에서는 오른쪽 끝에 진행 ── */
   .belt {
     position: sticky;
     top: 0;
@@ -277,74 +266,51 @@
     display: flex;
     height: var(--spacing-header);
     align-items: center;
-    background: repeating-linear-gradient(#fff 0 8px, #e2e8f1 8px 9px);
-    box-shadow: 0 4px 0 var(--c-mat-deep);
+    background: var(--c-gi);
+    border-bottom: 1px solid var(--c-rule);
     font-weight: 600;
   }
-  /* 글자가 놓이는 자리에는 박음질 줄이 지나가지 않게 한다 */
   .belt-patch {
-    background: #fff;
     padding: 0.25rem 0.75rem;
   }
-  /* 레슨에는 레슨의 띠가 있다. 사이트의 띠를 접는다 */
+  /* 레슨에는 레슨의 머리줄이 있다. 사이트의 머리줄을 접는다 */
   body:has([data-lesson-belt]) [data-site-belt] {
     display: none;
   }
   .wordmark {
     display: block;
-    font-size: 23px;
-    font-weight: 900;
-    letter-spacing: -0.02em;
-    line-height: 1.3;
-    white-space: nowrap;
+    height: 27px;
+    width: auto;
+    fill: var(--c-ink);
   }
-  /* 검은 띠 끝: 칸 하나가 단계 하나, 끝낸 만큼 흰 테이프가 감긴다 */
-  .tape {
+  .wordmark .pupil {
+    fill: var(--c-accent);
+    transform: translate(calc(var(--gaze-x, -0.4) * 225px), calc(var(--gaze-y, 0) * 22px));
+    transition: transform 110ms ease-out;
+  }
+  /* 진행: 칸 하나가 단계 하나, 끝낸 만큼 밝아지고 지금 칸만 포인트 색이다 */
+  .steps {
     display: flex;
-    align-self: stretch;
-    justify-content: center;
-    gap: 14px;
+    align-items: center;
+    gap: 4px;
+    padding-right: 28px;
+  }
+  .steps > span {
+    width: 18px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--c-rule);
+  }
+  .steps > span[data-filled] {
     background: var(--c-ink);
-    padding: 0 28px;
   }
-  .tape > span {
-    width: 13px;
-    background: #3a3f4a;
-  }
-  .tape > span[data-filled] {
-    background: #fff;
-    animation: wind 240ms var(--ease-out-expo);
-  }
-  .tape > span[data-current] {
-    background: repeating-linear-gradient(#fff 0 6px, #3a3f4a 6px 12px);
-  }
-  @keyframes wind {
-    from {
-      clip-path: inset(0 0 100% 0);
-    }
+  .steps > span[data-current] {
+    background: var(--c-accent);
   }
 
-  /* ── 매트: 답을 고르거나 해 볼 일이 있는 자리. 위아래가 퍼즐 매트처럼 물린다 ── */
+  /* ── 매트: 답을 고르거나 해 볼 일이 있는 자리. 한 단계 밝은 바탕이다 ── */
   .on-mat {
     background: var(--c-mat);
-    color: #fff;
-  }
-  .teeth-top::before,
-  .teeth-bottom::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 12px;
-    background: 50% 0 / 48px 12px repeat-x;
-  }
-  .teeth-top::before {
-    top: -1px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cpath d='M0 0H48V1H35L39 10Q40 12 38 12H10Q8 12 9 10L13 1H0Z' fill='%23fcfdfe'/%3E%3C/svg%3E");
-  }
-  .teeth-bottom::after {
-    bottom: -1px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12'%3E%3Cpath d='M0 12V11H13L9 2Q8 0 10 0H38Q40 0 39 2L35 11H48V12Z' fill='%23fcfdfe'/%3E%3C/svg%3E");
   }
   .mats {
     position: relative;
@@ -355,12 +321,13 @@
     padding-block: 30px 0;
   }
   .mats[data-over] .mat-choice {
+    background: transparent;
     box-shadow: inset 0 0 0 1px var(--c-rule);
   }
   .mats[data-over]:first-child {
     padding-top: 0;
   }
-  /* 답 하나가 흰 매트 한 장이다. 오른쪽 점선이 도장 찍을 자리 */
+  /* 답 하나가 한 장이다. 오른쪽 동그라미가 맞히면 체크로 바뀐다 */
   .mat-choice {
     position: relative;
     display: flex;
@@ -369,14 +336,15 @@
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    background: var(--c-gi);
+    border-radius: 8px;
+    background: var(--c-key);
     color: var(--c-ink);
     padding: 0.75rem 1.25rem;
     text-align: left;
     transition: background-color 100ms ease-out;
   }
   .mat-choice:enabled:hover {
-    background: var(--c-floor);
+    background: #363636;
   }
   .mat-choice:focus-visible {
     outline-offset: 3px;
@@ -384,60 +352,49 @@
   .mat-choice[data-result="none"]:disabled {
     color: var(--c-soft);
   }
+  .mats .mat-choice[data-result="wrong"],
   .mat-choice[data-result="wrong"] {
     background: var(--c-miss-tint);
   }
-  .mat-choice .stamp {
-    position: absolute;
-    right: 2px;
-    top: 50%;
-    width: 76px;
-    margin-top: -38px;
-  }
   .spot {
     display: block;
-    width: 44px;
-    height: 44px;
+    width: 28px;
+    height: 28px;
     flex: none;
     border-radius: 50%;
-    border: 2px dashed #8296b3;
+    border: 1.5px solid var(--c-edge);
   }
   .mat-choice:enabled:hover .spot {
-    border-color: var(--c-seal);
-  }
-  .mat-choice[data-result="correct"] .spot {
-    visibility: hidden;
+    border-color: var(--c-accent);
   }
   .mat-choice[data-result="answer"] .spot {
-    border: 3px solid var(--c-mat);
+    border: 2px solid var(--c-ok);
   }
   .mat-choice[data-result="wrong"] .spot {
-    border: 3px solid var(--c-soft);
+    border: 2px solid var(--c-soft);
     background: linear-gradient(135deg, transparent calc(50% - 1.5px), var(--c-soft) calc(50% - 1.5px) calc(50% + 1.5px), transparent calc(50% + 1.5px));
   }
 
-  /* ── 도장 ── */
-  .stamp {
+  /* 맞았거나 끝냈다는 체크 (components/Check.tsx) */
+  .check {
     display: block;
-    color: var(--c-seal);
-    transform: rotate(-9deg);
-    mix-blend-mode: multiply;
-    pointer-events: none;
+    flex: none;
+    fill: var(--c-ok);
   }
-  .stamp text {
-    font-family: var(--font-sans);
-    font-weight: 1000;
-    fill: currentColor;
-    text-anchor: middle;
-    letter-spacing: -0.04em;
+  .check path {
+    fill: none;
+    stroke: var(--c-gi);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
-  .slam {
-    animation: slam 240ms cubic-bezier(0.5, 0, 0.9, 0.4) both;
+  .check-pop {
+    animation: check-pop 420ms var(--spring) both;
   }
-  @keyframes slam {
+  @keyframes check-pop {
     from {
       opacity: 0;
-      transform: rotate(4deg) scale(2.1);
+      transform: scale(0.2);
     }
   }
 
@@ -450,7 +407,7 @@
   .code-wide {
     font-size: 13.5px;
   }
-  /* 줄 상태 (DESIGN.md Components). 바탕으로만 표시하고 글자색은 그대로 둔다. 고른 줄은 번호에 인주로 동그라미를 친다. */
+  /* 줄 상태 (DESIGN.md Components). 바탕으로만 표시하고 글자색은 그대로 둔다. 고른 줄은 번호에 동그라미를 친다. */
   .code-line {
     position: relative;
     isolation: isolate;
@@ -458,7 +415,10 @@
   }
   .code-line[data-state="partial"],
   .code-line[data-state="correct"] {
-    background: var(--c-gi);
+    background: var(--c-key);
+  }
+  .code-line[data-state="correct"] {
+    background: var(--c-ok-tint);
   }
   .code-line[data-state="correct"] {
     animation: catch 360ms ease-out;
@@ -467,21 +427,23 @@
   .code-line[data-state="neutral"] {
     background: var(--c-miss-tint);
   }
-  .code-line[data-state="answer"],
+  .code-line[data-state="answer"] {
+    background: var(--c-ok-tint);
+  }
   .code-line[data-pointed] {
-    background: var(--c-mat-tint);
+    background: var(--c-point);
   }
   .code-line[data-state="selected"]::before {
     content: "";
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: var(--c-gi);
+    background: var(--c-point);
     transform-origin: left;
     animation: stroke 180ms var(--ease-out-expo);
   }
   button.code-line[data-state="none"]:hover {
-    background: var(--c-mat-tint);
+    background: var(--c-key);
   }
   /* 줄은 가로 스크롤 상자 안에 있어 바깥 링이 잘린다 */
   .code-line:focus-visible {
@@ -504,33 +466,35 @@
     width: 2.2rem;
     height: 1.8rem;
     margin-top: -0.95rem;
-    border: 3px solid var(--c-seal);
+    border: 2px solid var(--c-accent);
     border-radius: 49% 51% 47% 53% / 52% 47% 53% 48%;
     transform: rotate(-10deg);
     pointer-events: none;
   }
+  .code-line[data-state="correct"] > .line-no::after,
+  .live-number[data-state="correct"]::after {
+    border-color: var(--c-ok);
+  }
   .line-ref {
-    color: var(--c-code-word);
+    color: var(--c-ink);
     font-weight: 600;
     text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-decoration-color: #9dbce8;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: var(--c-accent);
     text-underline-offset: 4px;
   }
   .line-ref:hover,
   .line-ref:focus-visible {
-    background: var(--c-mat-tint);
+    background: var(--c-key);
   }
-  /* 변경 리뷰의 파일 탭. 연 파일만 흰 도복이다 */
+  /* 변경 리뷰의 파일 탭. 연 파일만 밝다 */
   .file-tab {
     display: inline-flex;
     gap: 0.5rem;
     align-items: baseline;
-    border: 2px solid transparent;
-    border-radius: 5px;
-    background: var(--c-floor);
+    border: 1px solid var(--c-rule);
+    border-radius: 6px;
     padding: 0.25rem 0.75rem;
-    box-shadow: inset 0 0 0 1px var(--c-rule);
     font-family: var(--font-mono);
     font-size: 13px;
     line-height: 1.6;
@@ -541,8 +505,8 @@
   }
   .file-tab[aria-selected="true"],
   .file-tab[aria-pressed="true"] {
-    border-color: var(--c-ink);
-    background: var(--c-gi);
+    border-color: var(--c-edge);
+    background: var(--c-key);
     color: var(--c-ink);
   }
   @keyframes stroke {
@@ -555,16 +519,16 @@
   }
   @keyframes catch {
     from {
-      background: #f2a9ad;
+      background: color-mix(in srgb, var(--c-ok) 45%, var(--c-floor));
     }
   }
   /* 문법 설명을 여는 ? */
   .code-hint {
     width: 1.5rem;
     height: 1.5rem;
-    border: 1.5px solid #8296b3;
+    border: 1px solid var(--c-edge);
     border-radius: 50%;
-    background: var(--c-gi);
+    background: var(--c-floor);
     color: var(--c-soft);
     font-size: 12px;
     font-weight: 700;
@@ -595,7 +559,7 @@
     position: absolute;
     top: 0;
     height: 9px;
-    border: 2px solid var(--c-mat);
+    border: 1.5px solid var(--c-soft);
     border-top: 0;
     animation: hang 180ms ease-out both;
   }
@@ -607,9 +571,9 @@
   }
   .value-tag {
     box-shadow: 0 0 0 1.5px var(--c-floor); /* 좁은 화면에서 옆 값과 붙지 않게 */
-    background: var(--c-mat);
-    color: #fff;
-    border-radius: 3px;
+    background: var(--c-ink);
+    color: var(--c-gi);
+    border-radius: 4px;
     padding: 0 0.375rem;
     font-size: 13px;
     font-weight: 700;
@@ -645,9 +609,8 @@
     bottom: 0;
     z-index: 5;
     overflow: hidden;
-    border-radius: 6px;
-    background: var(--c-board);
-    color: #fff;
+    border-radius: 8px;
+    background: var(--c-mat);
     /* 긴 코드 위에 떠 있을 때 둘레로 코드가 비치지 않게 바탕색을 깐다 */
     box-shadow: 0 14px 0 10px var(--c-floor);
   }
@@ -655,25 +618,22 @@
     min-width: 7rem;
     border: 0;
     border-radius: 0;
-    background: var(--c-board-key);
-    color: #fff;
+    background: var(--c-key);
   }
   .board .btn:hover:enabled {
-    background: #414754;
+    background: #3a3a3a;
   }
   .board .btn-primary {
-    background: #fff;
-    color: var(--c-ink);
+    background: var(--c-accent);
   }
   .board .btn-primary:hover:enabled {
-    background: var(--c-on-mat);
+    background: color-mix(in srgb, var(--c-accent) 82%, #fff);
   }
   .board .btn:focus-visible {
-    outline-color: var(--c-spark);
     outline-offset: -5px;
   }
   .board .btn-primary:focus-visible {
-    outline-color: var(--c-mat);
+    outline-color: var(--c-gi);
   }
   .board-short {
     font-size: 22px;
@@ -681,16 +641,16 @@
     line-height: 1.45;
   }
 
-  /* 점수판: 줄 찾기와 지시 쓰기가 절반씩, 둘이면 한판 */
+  /* 점수판: 줄 찾기와 지시 쓰기를 나란히 */
   .score {
     position: relative;
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 2px;
     overflow: hidden;
-    border-radius: 6px;
-    border: 2px solid var(--c-board);
-    background: var(--c-board);
+    border-radius: 8px;
+    border: 1px solid var(--c-rule);
+    background: var(--c-rule);
   }
   .score:not(:has(> div:not([data-got]))) {
     gap: 0;
@@ -701,24 +661,21 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    background: var(--c-board-key);
-    color: #fff;
+    background: var(--c-mat);
+    color: var(--c-soft);
     font-size: 15px;
     font-weight: 600;
   }
-  .score[data-win] > div {
-    min-height: 128px;
-  }
   .score > div[data-got] {
-    background: #fff;
+    background: var(--c-ok-tint);
     color: var(--c-ink);
     animation: light-up 200ms ease-out;
   }
   .score > div[data-got] b {
-    color: var(--c-mat);
-    font-size: 32px;
-    font-weight: 1000;
-    line-height: 1.2;
+    color: var(--c-ok);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.3;
     letter-spacing: -0.02em;
   }
 
@@ -767,21 +724,6 @@
   .recap-row:hover {
     background: var(--c-floor);
   }
-  .round-row .stamp,
-  .recap-row .stamp {
-    width: 60px;
-    margin: -8px;
-  }
-  .mat-choice [data-done-stamp] {
-    display: block;
-    width: 44px;
-  }
-  .mat-choice [data-done-stamp] .stamp {
-    right: 1rem;
-    width: 60px;
-    margin-top: -30px;
-  }
-
   /* 지시나 조건을 쓰는 칸. 뒤에 깔린 ::after가 같은 글을 같은 모양으로 접어서 높이를 만들고, textarea가 그 높이를 채운다 */
   .answer-box {
     display: grid;
@@ -795,8 +737,8 @@
     grid-area: 1 / 1;
     margin: 0;
     padding: 0.5rem 0.75rem;
-    border: 2px solid var(--c-ink);
-    border-radius: 5px;
+    border: 1px solid var(--c-edge);
+    border-radius: 8px;
     font: inherit;
     letter-spacing: inherit;
     white-space: pre-wrap;
@@ -807,7 +749,7 @@
     visibility: hidden;
   }
   .answer-box > textarea {
-    background: #fff;
+    background: var(--c-gi);
     resize: none;
     overflow: hidden;
   }
@@ -824,32 +766,15 @@
     -webkit-text-fill-color: var(--c-ink);
   }
 
-  /* 도감: 도장 벽의 명패. 가로대에 못이 박혀 있고, 잡은 것만 패가 걸린다 */
-  .rail {
-    border-top: 10px solid var(--c-ink);
-  }
+  /* 도감: 못 잡은 것은 이름만 있는 빈 자리, 잡은 것은 채운 카드 */
   .plate {
-    position: relative;
-    padding: 34px 10px 0;
+    border: 1px solid var(--c-rule);
+    border-radius: 10px;
+    padding: 18px 20px 20px;
   }
-  .plate::before {
-    content: "";
-    position: absolute;
-    left: 50%;
-    top: 0;
-    width: 4px;
-    height: 34px;
-    margin-left: -2px;
-    background: var(--c-ink);
-  }
-  .plate[data-state="locked"]::before {
-    width: 14px;
-    height: 24px;
-    margin-left: -12px;
-    border: solid var(--c-ink);
-    border-width: 0 4px 4px 0;
-    border-radius: 0 0 10px 0;
-    background: none;
+  .plate:not([data-state="locked"]) {
+    border-color: transparent;
+    background: var(--c-mat);
   }
 }
 
@@ -884,7 +809,7 @@
     font-family: var(--font-mono);
   }
   .figure .fig-blue {
-    fill: var(--c-mat);
+    fill: var(--c-accent);
     font-weight: 700;
   }
   .figure .fig-old {
@@ -892,8 +817,8 @@
     text-decoration: line-through;
   }
   .figure .fig-box {
-    fill: #fff;
-    stroke: var(--c-ink);
+    fill: var(--c-mat);
+    stroke: var(--c-edge);
     stroke-width: 1.5;
   }
   .figure .fig-clear {
@@ -917,7 +842,7 @@
     stroke-width: 1.5;
   }
   .figure .fig-focus {
-    fill: var(--c-mat-tint);
+    fill: var(--c-point);
   }
 }
 
@@ -940,7 +865,7 @@
   .cm-live .cm-content {
     padding: 0.25rem 0;
     color: var(--c-ink);
-    caret-color: var(--c-seal);
+    caret-color: var(--c-accent);
   }
   .cm-live .cm-line {
     padding: 0 1rem 0 var(--hang, 0) !important;
@@ -985,10 +910,10 @@
     font-weight: 500;
   }
   button.live-number:hover {
-    background: var(--c-mat-tint);
+    background: var(--c-key);
   }
   button.live-number[aria-pressed="true"] {
-    color: var(--c-seal);
+    color: var(--c-accent);
     font-weight: 700;
   }
   button.live-number:focus-visible {
@@ -1024,14 +949,14 @@
     --spacing-header: 52px;
   }
   .wordmark {
-    font-size: 19px;
+    height: 24px;
   }
-  .tape {
-    gap: 6px;
-    padding: 0 12px;
+  .steps {
+    gap: 3px;
+    padding-right: 16px;
   }
-  .tape > span {
-    width: 7px;
+  .steps > span {
+    width: 9px;
   }
   .cm-live .cm-gutterElement {
     width: 2.25rem;
@@ -1057,30 +982,14 @@
   }
 }
 
-/* 첫 화면의 큰 제목: 가장 긴 줄의 폭(--n, em)으로 크기를 정한다 (components/titleLines.ts) */
 @layer components {
-  .hero-title {
-    font-size: clamp(28px, calc((100vw - 40px) / var(--n)), 108px);
-    font-weight: 1000;
-    letter-spacing: -0.03em;
-    line-height: 1.12;
-  }
-  /* 넓은 화면의 첫 화면에는 큰 띠에 이름이 있어서 위쪽 띠를 접는다 */
-  @media (min-width: 1024px) {
-    body:has([data-hero]) [data-site-belt] {
-      display: none;
-    }
-  }
-}
-
-@layer components {
-  /* 읽는 열: 글자 17px, 줄 간격 1.8. 파란 매트(.mats)는 --pad만큼 밖으로 나가 열의 폭을 채운다 */
+  /* 읽는 열: 글자 17px, 줄 간격 1.8. 매트(.mats)는 --pad만큼 밖으로 나가 열의 폭을 채운다 */
   .reading {
     --pad: 20px;
     padding: 26px var(--pad) 36px;
     font-size: 17px;
     line-height: 1.7;
-    overflow-x: clip; /* 도장이 크게 나타났다 줄어들 때 화면이 옆으로 늘어나지 않게 한다 */
+    overflow-x: clip; /* 첫 화면의 것이 크게 나타났다 줄어들 때 화면이 옆으로 늘어나지 않게 한다 */
   }
   .reading > * + * {
     margin-top: 1.5rem;

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl'
 import type { ComponentProps, ReactNode } from 'react'
-import { Stamp } from '@/components/Stamp'
+import { Check } from '@/components/Check'
 import { Markdown } from '@/markdown/Markdown'
 
 // 한 번 고르면 잠기는 객관식 (출력 예측 퀴즈, 리뷰의 "이 코드는 무엇을 하나?").
@@ -14,16 +14,16 @@ export function choiceResult(i: number, picked: number | null, answer: number): 
   return i === picked ? 'wrong' : 'none'
 }
 
-// 답을 고르거나 해 볼 일이 있는 파란 매트. 다 했으면(over) 바탕과 톱니를 걷어서 밑의 설명이 먼저 보이게 한다.
+// 답을 고르거나 해 볼 일이 있는 한 단계 밝은 자리. 다 했으면(over) 바탕을 걷어서 밑의 설명이 먼저 보이게 한다.
 export function Mats({ over, className = '', children }: { over: boolean; className?: string; children: ReactNode }) {
   return (
-    <div data-over={over || undefined} className={`mats ${over ? '' : 'on-mat teeth-top teeth-bottom'} ${className}`}>
+    <div data-over={over || undefined} className={`mats ${over ? '' : 'on-mat'} ${className}`}>
       {children}
     </div>
   )
 }
 
-// 보기 하나가 흰 매트 한 장이다. 오른쪽 점선이 도장 찍을 자리이고, 맞히면 거기에 정답 도장이 찍힌다. 판정은 늘 낱말로도 알린다.
+// 보기 하나. 오른쪽 동그라미가 맞히면 체크로 바뀐다. 판정은 늘 낱말로도 알린다.
 // 고른 뒤 결과는 data-result로도 알린다 (e2e 훅).
 export function ChoiceButton({
   result,
@@ -50,10 +50,9 @@ export function ChoiceButton({
     >
       <span className="min-w-0 overflow-x-auto">{children}</span>
       <span className="flex shrink-0 items-center gap-3">
-        {tag && <span className={result === 'correct' ? 'sr-only' : `text-label-md ${result === 'wrong' ? '' : 'text-mat'}`}>{tag}</span>}
-        <span aria-hidden className="spot" />
+        {tag && <span className={`text-label-md ${result === 'wrong' ? '' : 'text-ok'}`}>{tag}</span>}
+        {result === 'correct' ? <Check pop /> : <span aria-hidden className="spot" />}
       </span>
-      {result === 'correct' && <Stamp word={t('answerTag')} slam />}
     </button>
   )
 }
@@ -63,7 +62,7 @@ export function ChoiceFeedback({ correct, explanation, children, ...props }: { c
   const t = useTranslations('quiz')
   return (
     <div {...props} className="space-y-3">
-      <p className={`text-headline-md ${correct ? 'text-mat' : ''}`}>{correct ? t('correct') : t('wrong')}</p>
+      <p className={`text-headline-md ${correct ? 'text-ok' : ''}`}>{correct ? t('correct') : t('wrong')}</p>
       {children}
       <Markdown source={explanation} />
     </div>

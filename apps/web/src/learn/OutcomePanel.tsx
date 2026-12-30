@@ -52,7 +52,7 @@ export function OutcomePanel({ outcome }: { outcome: Outcome }) {
     <div className="space-y-3">
       {outcome.kind === 'tested' && (
         <div className="space-y-2">
-          <p className={`font-bold ${outcome.allPassed ? 'text-mat' : 'text-alert'}`}>
+          <p className={`font-bold ${outcome.allPassed ? 'text-ok' : 'text-alert'}`}>
             {outcome.allPassed
               ? t('allPassed')
               : t('someFailed', { failed: outcome.tests.filter((c) => !c.passed).length, total: outcome.tests.length })}
@@ -66,7 +66,7 @@ export function OutcomePanel({ outcome }: { outcome: Outcome }) {
                   <span
                     data-status={status}
                     className={`mr-2 inline-block min-w-14 px-1.5 text-center text-[13px] font-bold ${
-                      status === 'pass' ? 'bg-mat-tint text-mat' : status === 'skip' ? 'bg-floor text-soft' : 'bg-alert-tint text-alert'
+                      status === 'pass' ? 'bg-ok-tint text-ok' : status === 'skip' ? 'bg-floor text-soft' : 'bg-alert-tint text-alert'
                     }`}
                   >
                     {t(status === 'pass' ? 'passed' : status === 'skip' ? 'skipped' : 'failed')}
