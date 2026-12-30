@@ -22,6 +22,7 @@
   "go review.int-division.001": "bfacc6e2467149abc5e1ffed54ae7ab6e92b95f32d6ea73f93d862eca62cc80f",
   "go review.int-division.002": "738927038e71d9deb371f51c838df9d8414bda9027853f01602dff431cae3287",
   "go review.int-division.003": "566bd811636ba88de9eb39cf7b205d3bb9ed914dfb89563862292e80c2b9f55b",
+  "go review.slice-basics.001": "79dc834152ac0fcb25407fed651daa22f0eb3d5d617bef254e316be02db38a1a",
   "go review.slice-window.002": "a08cda92f2bf0571dc7be49b37f1eeb5bbc5fd8d8247020d22795b5cec64c8d7",
   "go review.slice-window.003": "52b04c26f8841d73163ab61023caf051a52bf1ee135b8b07d5131367889784dd",
   "go review.slice-window.004": "7380c5257f7dc039918bf85d183b3a5946bbf294c00aad16f188135ef22af99d",

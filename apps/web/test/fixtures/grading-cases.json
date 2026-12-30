@@ -4827,6 +4827,97 @@
           "expect": "wrong"
         }
       ]
+    },
+    {
+      "name": "최근 지출 맞음",
+      "problem": "review.slice-basics.001",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "앞에서 3개 말고 뒤에서 3개를 잘라 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "최근 지출 맞음, 원인만",
+      "problem": "review.slice-basics.001",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "최근 것이 맨 뒤에 있는데 앞에서 3개를 잘라서 오래된 것만 남아",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "최근 지출 맞음, 하나씩 빼기",
+      "problem": "review.slice-basics.001",
+      "marks": [
+        {
+          "line": 12,
+          "reason": "3개가 될 때까지 맨 앞의 값을 하나씩 빼 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "최근 지출 옆줄 맞음, 돌려줄 때",
+      "problem": "review.slice-basics.001",
+      "marks": [
+        {
+          "line": 15,
+          "reason": "big의 마지막 3개를 돌려줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "최근 지출 막연",
+      "problem": "review.slice-basics.001",
+      "marks": [
+        {
+          "line": 13,
+          "reason": "최근 3건이 제대로 안 나와. 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "최근 지출 반쪽: 먼저 자르기",
+      "problem": "review.slice-basics.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 13,
+          "reason": "amounts에서 뒤의 3개를 먼저 자른 다음에 만 원 이상인 것만 골라 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "최근 지출 반쪽: 뒤에서부터 담기",
+      "problem": "review.slice-basics.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 13,
+          "reason": "amounts를 뒤에서부터 보면서 만 원 이상인 것을 3개 담으면 멈춰 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "최근 지출 반쪽: 금액순",
+      "problem": "review.slice-basics.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 13,
+          "reason": "금액이 큰 순서로 정렬하고 나서 3개를 잘라 줘",
+          "expect": "wrong"
+        }
+      ]
     }
   ]
 }

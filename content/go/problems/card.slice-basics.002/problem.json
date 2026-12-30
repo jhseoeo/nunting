@@ -1,0 +1,25 @@
+{
+  "id": "card.slice-basics.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "slice-basics"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`i`는 0부터 시작하니까 출력할 때 1을 더했어요.\n\n번호가 필요 없으면 `for _, name := range queue`라고 써요. 함수가 돌려준 값을 버릴 때 쓴 그 `_`예요. slice를 하나씩 보는 코드는 대부분 이 모양이에요.\n\n변수를 하나만 쓰면 값이 아니라 번호가 들어가요. `for i := range queue`는 `i`에 0, 1, 2를 넣어 주고 이름은 안 꺼내 줘요. 이름이 필요하면 안에서 `queue[i]`로 꺼내야 해요."
+  },
+  "card": {
+    "intro": {
+      "ko": "식당에서 기다리는 사람들을 순서대로 출력해요. 앞에서는 `range 6`처럼 횟수를 썼는데, `range` 뒤에 slice를 쓰면 담긴 값을 처음부터 하나씩 꺼내면서 반복해요.\n\n`for` 뒤에 변수를 두 개 썼어요. 첫 번째에는 번호가, 두 번째에는 그 자리의 값이 들어가요."
+    },
+    "expectedOutput": "1. mina\n2. joon\n3. sora\n",
+    "choices": [
+      "1. mina\n2. joon\n3. sora",
+      "0. mina\n1. joon\n2. sora",
+      "1. joon\n2. sora"
+    ],
+    "answer": 0
+  }
+}

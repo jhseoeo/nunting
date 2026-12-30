@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "값이 두 개 돌아오는데 받는 변수는 하나라서 `assignment mismatch` 에러가 났어요. 밑에 있는 `undefined: left`는 `left`가 없어져서 따라 나온 에러예요.\n\n하나만 필요하면 필요 없는 값 자리에 `_`를 넣어요. \"처음 코드로\"를 누르고 `each, left`를 `each, _`로 바꾼 다음, `left`를 출력하는 [12번 줄](#L12)을 지우고 실행해 보세요.\n\n변수로 받아만 놓고 안 쓰면 `declared and not used` 에러가 나요. 그래서 Go 코드에서는 버릴 값을 `_`로 받아요."
+    "ko": "값이 두 개 돌아오는데 받는 변수는 하나라서 `assignment mismatch` 에러가 났어요. 밑에 있는 `undefined: left`는 `left`가 없어져서 따라 나온 에러예요.\n\n하나만 필요하면 필요 없는 값 자리에 `_`를 넣어요. \"처음 코드로\"를 누르고 `each, left`를 `each, _`로 바꾼 다음, `left`를 출력하는 [12번 줄](#L12)을 지우고 실행해 보세요.\n\n`left`로 받아 놓고 안 쓰면 변수 레슨에서 본 `declared and not used` 에러가 나요. 그래서 버릴 값은 `_`로 받아요."
   },
   "card": {
     "intro": {

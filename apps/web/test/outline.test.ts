@@ -45,7 +45,7 @@ test('Go starts with Hello, World and the lessons people already solved keep the
     'start/variables',
     'start/functions',
     'start/if-for',
-    'slice',
+    'start/slices',
     'basics/maps',
     'struct와 메서드',
     '에러',
