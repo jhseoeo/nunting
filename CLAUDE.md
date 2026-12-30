@@ -58,7 +58,7 @@ Playwright에서는 `browser.newContext({ storageState: 'playwright/.auth/dev.js
     `npx impeccable detect --cdp 9333 --target /learn/go`
   - `docs/impeccable-baseline.json`은 2026-12-14 기준이라 12-19 디자인 개편 전 결과다.
 - 한국어 문구(화면, 랜딩, README)는 필요하면 `/korean-polish:slop-check`로 AI 티를 확인한다. 오너가 가장 자주 되풀이한 요구가 "슬롭 티 내지 말라"다.
-- Go의 새 레슨 글은 해요체로 쓴다. 지금은 `hello-world`와 `variables`만 그렇고 나머지 레슨은 아직 평서체(`~다`) 그대로다. 쓰는 법은 `content/SCHEMA.md` "글에 쓰는 말".
+- Go의 새 레슨 글은 해요체로 쓴다. 지금은 `hello-world`, `variables`, `functions`, `if-for`만 그렇고 나머지 레슨은 아직 평서체(`~다`) 그대로다. 쓰는 법은 `content/SCHEMA.md` "글에 쓰는 말".
 - 학습자에게 보이는 문구는 `apps/web/messages/ko.json`·`en.json`에만 둔다.
 - 영어 화면은 영어 콘텐츠가 생길 때까지 닫혀 있다. 되돌리려면 `apps/web/src/i18n/locale.ts`의 `OPEN_LOCALES`에 `'en'`을 더하고, 닫힌 상태를 지키는 `test/locale.test.ts`와 `e2e/layout.spec.ts`의 기대를 바꾼다. 닫혀 있어도 문구는 `ko.json`과 `en.json`에 함께 넣는다.
 - Go 용어는 원어로 쓴다(map, slice, nil, zero value, struct, capacity). 음차는 굳은 말만(포인터, 메서드, 인터페이스, 고루틴, 채널). 맵·슬라이스·영값·구조체·용량 같은 한글 표기는 쓰지 않는다. 표는 `DESIGN.md` "용어 표기", 검사는 `apps/web/test/terms.test.ts`. TypeScript 용어도 같다(undefined, object, Promise, spread, union). Python도 같다(None, list, dict, generator, coroutine).
@@ -67,6 +67,6 @@ Playwright에서는 `browser.newContext({ storageState: 'playwright/.auth/dev.js
 
 - Next.js 16이라 학습 데이터와 API가 다르다. `apps/web/AGENTS.md`대로 `node_modules/next/dist/docs/`를 먼저 읽는다.
 - 코드의 `pitfall`(파일·타입·필드·`data-pitfall`)은 지금 기획의 "밑구조·관례"를 가리키는 옛 이름이다. 바꾸는 일은 `TODO.md`에 남아 있다.
-- 랜딩·소개 문구는 핵심 메시지로 시작한다: 쓰기보다 읽기, 새 언어를 100% 배울 필요 없음, 밑구조를 알면 AI 코드의 어긋난 곳을 짚고 고칠 지시를 한 줄로 내린다.
+- 랜딩·소개 문구는 핵심 메시지로 시작한다: 쓰기보다 읽기, 새 언어를 100% 배울 필요 없음, 처음 보는 언어도 대충 읽고 시킨 대로 짰는지 판단할 수 있는 데까지. 어긋난 줄 찾기는 그 안의 연습 하나다. 언어의 특성, 문법 설탕, 최적화는 뒤 단계다.
 - 예시와 문제에 컴파일러·`go vet`·테스트가 잡는 버그(무시한 에러, nil map 등)를 쓰지 않는다. 오너가 "함정 찾기" 방향을 2026-12-15에 버렸다.
 - 다음 할 일을 제안할 때는 끝까지 돌아가는 기능을 먼저 두고, 비용·운영 대책은 요청이 있을 때까지 미룬다.
