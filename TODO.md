@@ -43,7 +43,7 @@
 - [ ] 파일 하나를 통째로 읽고 여러 가지를 묻는 화면. "파일 하나 읽기" 레슨에 쓴다
 - [x] 첫 화면에서 "무엇을 하는 코드일까요?"를 먼저 묻기 (`components/landing/ReadDemo.tsx`). 그 밑의 리뷰 예시(`ReviewDemo.tsx`, `picker.sample`)는 아직 2단계 내용이다
 - [ ] 웹 서버 코드(`net/http`)는 1단계에 넣지 않는다. 필요한 레슨에서만 따로 받게 나눌 수 있는지 보고 2단계에 넣을지 정한다
-- [ ] 2단계 레슨을 해요체로 고치고, 그 뒤에 다른 언어로 옮기기
+- [ ] 2단계 레슨을 해요체로 고치고, 그 뒤에 다른 언어로 옮기기. `slice-window`는 고쳤다. 복습에만 나오는 `review.slice-window.003`, `005`, `006`은 아직 평서체다
 
 ## 방향 전환: 밑구조·관례로 판단하고 시키기
 설계 문서: `docs/superpowers/specs/2026-12-15-structure-and-instruction-design.md`
