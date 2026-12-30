@@ -54,6 +54,12 @@
     }
   },
   {
+    "id": "read-tests",
+    "name": {
+      "ko": "테스트 읽기"
+    }
+  },
+  {
     "id": "read-file",
     "name": {
       "ko": "파일 하나 읽기"

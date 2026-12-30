@@ -1,0 +1,48 @@
+{
+  "id": "card.read-tests.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "read-tests"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "35분이면 무료 시간을 5분 넘겼어요. `5 / 10`은 `int`끼리 나눈 거라 0이고, 요금도 0원이 나왔어요.\n\n출력에서 `got 0, want 1000`을 찾아보세요. 바로 윗줄에 `TestParkingFee/35_minutes`가 있어서 표의 어느 줄이 실패했는지 알 수 있어요. `name`에 있는 빈칸은 출력에 `_`로 나와요.\n\n`FAIL`이 세 번 나와도 표에서 실패한 건 `35 minutes` 한 줄이에요. 표에서 하나라도 실패하면 `TestParkingFee`도 `FAIL`이고 맨 밑의 전체 결과도 `FAIL`이에요.\n\n[parking.go 8번 줄](#parking.go:L8)의 `(minutes - 30)`을 `(minutes - 30 + 9)`로 바꿔서 실행하면 다 통과해요. 나눌 수인 10보다 1 작은 수를 미리 더해서 올림을 하는 방법이에요. 35분은 30을 빼면 5이고, 9를 더하면 14라서 10으로 나눈 몫이 1이에요. 50분은 30을 빼면 20이고, 9를 더해도 29라서 몫은 그대로 2예요."
+  },
+  "folds": [
+    {
+      "ask": {
+        "ko": "`t.Run`은 왜 쓰나요?"
+      },
+      "answer": {
+        "ko": "`t.Run` 없이 `for` 안에서 바로 비교해도 표의 줄은 다 확인해요. 그런데 출력에 `TestParkingFee` 하나만 나와서, `want`가 같은 줄이 여럿이면 어느 줄이 실패했는지 찾기 어려워요. 그래서 `t.Run`을 안 쓴 테스트는 `t.Errorf`로 출력하는 메시지에 이름을 직접 넣어요.\n\n```go\nt.Errorf(\"%s: got %d, want %d\", tt.name, got, tt.want)\n```\n\n`t`가 줄마다 따로인 것도 쓸모가 있어요. 함수 안에서 `t.Errorf`를 호출하면 그 줄만 실패로 나오고, 나머지 줄은 저마다 결과가 나와요.\n\n이름을 붙여 두면 터미널에서 그 줄만 골라 실행할 수도 있어요. 표가 길 때 실패한 줄만 다시 볼 수 있어요.\n\n```\ngo test -v -run 'TestParkingFee/35_minutes'\n```"
+      },
+      "after": true
+    }
+  ],
+  "card": {
+    "intro": {
+      "ko": "주차 요금을 구하는 함수예요. 30분까지는 무료이고, 그 뒤로는 10분마다 1000원을 받아요. 10분을 다 못 채워도 1000원을 받아야 해요.\n\n`parking_test.go`를 열면 `tests`에 표가 들어 있어요. 확인할 게 여러 개면 이렇게 한 줄에 하나씩 적어요. [parking_test.go 6~10번 줄](#parking_test.go:L6-L10)은 표 한 줄에 무엇이 들어가는지 정하는 struct예요. 이 표에서만 쓸 거라 타입 이름은 안 지었어요. 그다음 줄부터는 값이에요. 한 줄이 struct 하나예요. `{\"50 minutes\", 50, 2000}`은 50분을 넣으면 2000이 나와야 한다는 뜻이에요.\n\n밑의 `for`는 표에서 한 줄씩 꺼내 `tt`에 넣어요. `t.Run`에는 이름과 함수를 넘기는데, 여기서는 이름 없는 함수를 그 자리에서 만들어 넘겼어요. [parking_test.go 18~21번 줄](#parking_test.go:L18-L21)이 그 함수가 하는 일이고, 앞에서처럼 `got`과 `want`를 비교해요. `t.Run`은 이 함수를 테스트 하나로 실행하고 `tt.name`을 그 테스트의 이름으로 써요. 괄호 안의 `t`는 그 테스트에서 쓰라고 `t.Run`이 새로 넘겨주는 거예요. 표가 네 줄이니까 테스트도 네 개예요.\n\n표는 테스트마다 달라도 `for`부터는 거의 똑같이 생겼어요. 표를 먼저 읽고, 밑에서는 `got`을 구하는 줄만 봐도 돼요."
+    },
+    "expectedOutput": "=== RUN   TestParkingFee\n=== RUN   TestParkingFee/20_minutes\n=== RUN   TestParkingFee/30_minutes\n=== RUN   TestParkingFee/35_minutes\n    parking_test.go:20: got 0, want 1000\n=== RUN   TestParkingFee/50_minutes\n--- FAIL: TestParkingFee (0.00s)\n    --- PASS: TestParkingFee/20_minutes (0.00s)\n    --- PASS: TestParkingFee/30_minutes (0.00s)\n    --- FAIL: TestParkingFee/35_minutes (0.00s)\n    --- PASS: TestParkingFee/50_minutes (0.00s)\nFAIL\n",
+    "question": {
+      "ko": "실행하면 표의 어느 줄이 실패하나요?"
+    },
+    "does": [
+      {
+        "ko": "`20 minutes`"
+      },
+      {
+        "ko": "`30 minutes`"
+      },
+      {
+        "ko": "`35 minutes`"
+      },
+      {
+        "ko": "`50 minutes`"
+      }
+    ],
+    "answer": 2
+  }
+}

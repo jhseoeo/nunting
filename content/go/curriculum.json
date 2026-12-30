@@ -161,14 +161,30 @@
           ]
         },
         {
+          "id": "read-tests",
+          "concepts": [
+            "read-tests"
+          ],
+          "card": "card.read-tests.001",
+          "moreCards": [
+            "card.read-tests.002",
+            "card.read-tests.003",
+            "card.read-tests.004"
+          ],
+          "practice": [
+            "quiz.read-tests.001",
+            "review.read-tests.001"
+          ],
+          "assessment": [
+            "review.read-tests.002"
+          ]
+        },
+        {
           "id": "read-file",
           "concepts": [
             "read-file"
           ],
           "card": "card.read-file.001",
-          "moreCards": [
-            "card.read-file.002"
-          ],
           "practice": [
             "review.read-file.001"
           ],
@@ -378,6 +394,9 @@
         },
         {
           "round": "stdlib"
+        },
+        {
+          "round": "read-tests"
         },
         {
           "round": "read-file"

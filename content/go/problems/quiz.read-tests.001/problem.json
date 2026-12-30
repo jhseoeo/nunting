@@ -1,0 +1,50 @@
+{
+  "id": "quiz.read-tests.001",
+  "type": "quiz",
+  "status": "candidate",
+  "concepts": [
+    "read-tests"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "read-tests"
+  ],
+  "prompt": {
+    "ko": "AI에게 \"책은 한 사람이 5권까지 빌릴 수 있게 해 줘. 연체한 책이 있으면 못 빌리게 해\"라고 시켰어요.\n\n`CanBorrow`는 한 권 더 빌릴 수 있는지 알려 줘요. `books`에는 지금 빌린 책이 몇 권인지, `overdue`에는 연체한 책이 있는지가 들어가요. 표의 여섯 줄은 다 통과해요."
+  },
+  "folds": [
+    {
+      "ask": {
+        "ko": "테스트는 몇 개나 있어야 하나요?"
+      },
+      "answer": {
+        "ko": "정해진 개수는 없어요. 이 표에서 4권과 5권은 꼭 있어야 해요. 0권부터 3권까지는 결과가 다 같아서 하나만 있어도 돼요. 표가 길 때도 시킨 말에 나온 숫자부터 찾아보면 빨라요.\n\n넣어 볼 값을 고르다 보면 시킬 때 말하지 않은 경우도 나와요. 그럴 때 무엇이 나와야 하는지는 AI가 알아서 정해요. 직접 정하고 싶으면 \"내가 말 안 한 경우가 있으면 어떻게 할지 먼저 물어봐 줘\"라고 시켜요.\n\n`go test -cover`를 실행하면 테스트하는 동안 코드의 몇 %가 실행됐는지 나와요. 처음 표로는 `return false`가 한 번도 실행되지 않아서 66.7%예요. 100%가 나와도 값이 맞는지 확인했다는 뜻은 아니에요. 앞 화면의 `return minutes + seconds`도 테스트에서 실행은 됐지만 나온 값은 확인하지 않았어요."
+      },
+      "after": true
+    }
+  ],
+  "quiz": {
+    "question": {
+      "ko": "시킨 것 가운데 이 테스트가 확인하지 않는 것은 무엇인가요?"
+    },
+    "does": [
+      {
+        "ko": "4권을 빌린 사람이 한 권 더 빌릴 수 있는지"
+      },
+      {
+        "ko": "5권을 빌린 사람은 더 못 빌리는지"
+      },
+      {
+        "ko": "연체한 책이 있으면 못 빌리는지"
+      },
+      {
+        "ko": "없어요. 다 확인해요."
+      }
+    ],
+    "expectedOutput": "=== RUN   TestCanBorrow\n=== RUN   TestCanBorrow/no_books\n=== RUN   TestCanBorrow/one_book\n=== RUN   TestCanBorrow/two_books\n=== RUN   TestCanBorrow/three_books\n=== RUN   TestCanBorrow/four_books\n=== RUN   TestCanBorrow/five_books\n--- PASS: TestCanBorrow (0.00s)\n    --- PASS: TestCanBorrow/no_books (0.00s)\n    --- PASS: TestCanBorrow/one_book (0.00s)\n    --- PASS: TestCanBorrow/two_books (0.00s)\n    --- PASS: TestCanBorrow/three_books (0.00s)\n    --- PASS: TestCanBorrow/four_books (0.00s)\n    --- PASS: TestCanBorrow/five_books (0.00s)\nPASS\n",
+    "answer": 2,
+    "explanation": {
+      "ko": "시킨 말을 하나씩 짚으면서 그 경우를 넣어 본 줄이 표에 있는지 찾아보면 돼요. \"5권까지\"는 `four books`와 `five books`가 확인해요. 4권이면 더 빌릴 수 있고 5권이면 못 빌리니까, 결과가 바뀌는 앞뒤 숫자를 다 넣어 봤어요.\n\n연체한 책이 있는 경우는 표에 없어요. `overdue` 칸이 여섯 줄 모두 `false`예요.\n\n[borrow.go 5~7번 줄](#borrow.go:L5-L7)을 지우고 실행해 보세요. 연체한 사람도 빌릴 수 있게 됐는데 여섯 줄이 다 통과해요.\n\n지운 채로 표 맨 밑에 이 줄을 넣고 실행하면 실패해요.\n\n```go\n{\"overdue book\", 1, true, false},\n```\n\n지운 세 줄을 되살리면 이 줄까지 통과해요."
+    }
+  }
+}

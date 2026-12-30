@@ -50,6 +50,7 @@ test('Go starts with Hello, World and the lessons people already solved keep the
     'start/structs',
     'start/errors',
     'start/stdlib',
+    'start/read-tests',
     'start/read-file',
     'start/read-files',
     'review/slice-window',

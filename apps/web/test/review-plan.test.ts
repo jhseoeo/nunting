@@ -88,7 +88,7 @@ test('clean reviews come up apart from each other and leave no trace in skills',
   const clean = Object.values(content.problems).filter((p) => isClean(p) && !inLessons.has(p.id)).map((p) => p.id)
   for (const answer of [(() => 'correct') as Answer, ((_p, _id, first) => (first ? 'wrong' : 'correct')) as Answer]) {
     const l = learner(answer)
-    l.review(30)
+    l.review(32) // 모두 틀린 사람은 변경 리뷰가 31일째에 나온다. 레슨이 늘면서 이틀 밀렸다
     const days = l.log.flatMap(({ day, ids }) => ids.filter((id) => clean.includes(id)).map((id) => ({ day, id })))
     expect(days.map((d) => d.id).sort()).toEqual([...clean].sort())
     expect(days[0]!.day).toBeGreaterThan(1)

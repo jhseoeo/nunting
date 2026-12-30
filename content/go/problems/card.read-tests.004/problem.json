@@ -1,0 +1,45 @@
+{
+  "id": "card.read-tests.004",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "read-tests"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "31이 나왔는데도 통과해요. [length_test.go 6번 줄](#length_test.go:L6)은 돌려받은 값 두 개 가운데 앞의 것을 `_`로 버려요. 에러가 없는지만 확인하고 90이 나왔는지는 안 봐요.\n\n값까지 보려면 6번 줄의 `_`를 `got`으로 바꾸고, 9번 줄 밑에 이걸 넣어요.\n\n```go\nif got != 90 {\n\tt.Errorf(\"got %d, want 90\", got)\n}\n```\n\n실행하면 이제 `got 31, want 90`이 나와요. [length.go 23번 줄](#length.go:L23)의 `minutes`를 `minutes*60`으로 고치면 통과해요."
+  },
+  "folds": [
+    {
+      "ask": {
+        "ko": "`t.Fatal`은 언제 쓰나요?"
+      },
+      "answer": {
+        "ko": "뒤를 더 확인해도 소용없을 때 써요. `ParseLength`가 에러를 돌려줬으면 같이 온 값은 쓸 수 없어요. 그 값을 90과 비교해 봤자 틀렸다는 줄만 하나 더 나와요. 포인터를 돌려주는 함수라면 에러가 났을 때 `nil`이 와서, 그 뒤에서 필드를 읽다가 panic이 날 수도 있어요.\n\n`t.Fatal(err)`처럼 에러를 넘기면 에러 메시지도 같이 나와요. `1:30`에서 `:`을 빼고 실행하면 `length_test.go:8: no colon in the length`가 나와요.\n\n`t.Errorf`는 실패했다고 알리기만 하고 그 아래 코드를 계속 실행해요. 값을 여러 개 확인할 때 쓰면 하나가 틀려도 나머지까지 한 번에 다 보여 줘요.\n\n`t.Fatal`이 끝내는 건 지금 실행하는 테스트 하나예요. 다른 `Test` 함수는 그대로 실행돼요. `t.Run`에 넘긴 함수 안에서 쓰면 표의 그 줄만 거기서 끝나고, 표의 다음 줄은 그대로 실행돼요.\n\n`t.Error`와 `t.Fatalf`도 있어요. 끝에 `f`가 붙은 쪽은 `Sprintf`처럼 `%d`에 값을 넣을 수 있어요."
+      },
+      "after": true
+    }
+  ],
+  "card": {
+    "intro": {
+      "ko": "영상 길이를 초로 바꾸는 함수예요. `1:30`은 1분 30초라서 90이 나와야 해요. 그런데 [length.go 23번 줄](#length.go:L23)은 분에 60을 안 곱하고 그냥 더해서 31을 돌려줘요.\n\n`length_test.go`에는 테스트가 두 개 있어요. 하나는 `1:30`을 넣어 봐요. 다른 하나는 `:`이 없는 `abc`를 넣으면 에러가 나는지 봐요. `t.Fatal`은 실패했다고 알리고 그 테스트를 바로 끝내요."
+    },
+    "expectedOutput": "=== RUN   TestParseLength\n--- PASS: TestParseLength (0.00s)\n=== RUN   TestParseLengthBad\n--- PASS: TestParseLengthBad (0.00s)\nPASS\n",
+    "question": {
+      "ko": "실행하면 두 테스트는 어떻게 되나요?"
+    },
+    "does": [
+      {
+        "ko": "`TestParseLength`만 실패해요."
+      },
+      {
+        "ko": "둘 다 실패해요."
+      },
+      {
+        "ko": "둘 다 통과해요."
+      }
+    ],
+    "answer": 2
+  }
+}

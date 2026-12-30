@@ -5160,6 +5160,135 @@
       ]
     },
     {
+      "name": "2+1 맞음",
+      "problem": "review.read-tests.001",
+      "marks": [
+        {
+          "file": "promo.go",
+          "line": 5,
+          "reason": "세 개마다 하나씩 빼 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "2+1 맞음, 원인만",
+      "problem": "review.read-tests.001",
+      "marks": [
+        {
+          "file": "promo.go",
+          "line": 5,
+          "reason": "세 개 이상이면 몇 개를 담든 하나만 빼고 있어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "2+1 맞음, 식으로",
+      "problem": "review.read-tests.001",
+      "marks": [
+        {
+          "file": "promo.go",
+          "line": 8,
+          "reason": "price * (count - count/3)으로 바꿔 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "2+1 옆줄 맞음, 테스트에",
+      "problem": "review.read-tests.001",
+      "marks": [
+        {
+          "file": "promo_test.go",
+          "line": 15,
+          "reason": "6개면 2개가 공짜라 want는 6000이어야 해. 코드도 세 개마다 하나씩 빼게 고쳐 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "2+1 맞음, 코드와 테스트 두 곳에",
+      "problem": "review.read-tests.001",
+      "marks": [
+        {
+          "file": "promo.go",
+          "line": 5,
+          "reason": "세 개마다 하나씩 빼 줘. 여섯 개면 두 개가 공짜야",
+          "expect": "correct"
+        },
+        {
+          "file": "promo_test.go",
+          "line": 15,
+          "reason": "want를 6000으로 고쳐 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "2+1 결과만",
+      "problem": "review.read-tests.001",
+      "marks": [
+        {
+          "file": "promo.go",
+          "line": 5,
+          "reason": "6개 담았는데 7500원을 받아",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "2+1 막연",
+      "problem": "review.read-tests.001",
+      "marks": [
+        {
+          "file": "promo.go",
+          "line": 5,
+          "reason": "행사 계산이 이상해 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "2+1 반쪽: want만",
+      "problem": "review.read-tests.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "promo_test.go",
+          "line": 15,
+          "reason": "want를 6000으로 고쳐 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "2+1 반쪽: 여섯 개만",
+      "problem": "review.read-tests.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "promo.go",
+          "line": 5,
+          "reason": "6개 이상이면 2개를 빼 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "2+1 반쪽: 테스트만 더",
+      "problem": "review.read-tests.001",
+      "half": true,
+      "marks": [
+        {
+          "file": "promo_test.go",
+          "line": 15,
+          "reason": "아홉 개 담은 경우도 테스트에 넣어 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
       "name": "구독 합계 맞음",
       "problem": "review.read-file.002",
       "marks": [
