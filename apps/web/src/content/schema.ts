@@ -26,7 +26,7 @@ export const OutlineSchema = z.array(z.strictObject({ title: TextSchema, lessons
 export const CurriculumSchema = z.strictObject({ units: z.array(UnitSchema), outline: OutlineSchema.optional() })
 
 // 답을 고르거나 연 뒤에 글을 줄여 주는 그림 (learn/Figure.tsx). 처음 코드의 값이라, 코드를 고치면 화면이 숨긴다.
-// map: map 하나에서 키 여럿을 읽는다. cases: 같은 키를 서로 다른 map에서 읽는다. slice: 배열 하나를 slice 둘이 본다.
+// map: map 하나에서 키 여럿을 읽는다. cases: 같은 키를 서로 다른 map에서 읽는다. slice: 배열 하나를 slice 둘이 본다. cut: slice의 칸마다 번호를 적고, 자르는 식마다 어느 칸이 나오는지 보인다.
 // vars: 선언한 변수마다 이름, 값, 타입. auto는 코드에 안 적어서 Go가 채운 칸이다. calls: name 함수의 at번째 줄(0부터)이 callee를 부른다. 줄마다 도는 순서가 붙는다. divide: 나눗셈마다 남은 것과 버린 것.
 // io: name 함수를 한 번 호출할 때 매개변수마다 들어간 값과 돌려준 값. loop: 반복마다 한 줄. 칸은 heads의 식이 그때 가진 값이고, 안 간 칸은 빈 문자열이다. stop은 조건이 안 맞아 반복이 끝난 마지막 줄이다.
 // heads와 out은 나온 값의 칸이고, focus는 눈여겨볼 칸(줄과 칸 번호, 0부터)이다. alt는 낭독기가 읽는 한 줄.
@@ -41,6 +41,7 @@ export const FigureSchema = z.discriminatedUnion('kind', [
     write: z.strictObject({ at: z.number().int().min(0), value: z.string() }),
     alt: TextSchema,
   }),
+  z.strictObject({ kind: z.literal('cut'), name: id, array: z.array(z.string().min(1)).min(1), cuts: z.array(z.strictObject({ expr: z.string().min(1), from: z.number().int().min(0), to: z.number().int().min(1) })).min(1), alt: TextSchema }),
   z.strictObject({ kind: z.literal('vars'), vars: z.array(z.strictObject({ name: id, type: id, value: z.string().min(1), auto: z.enum(['type', 'value']).optional() })).min(1).max(4), alt: TextSchema }),
   z.strictObject({ kind: z.literal('calls'), name: id, lines: z.array(z.string().min(1)).min(1), at: z.number().int().min(0), callee: z.strictObject({ name: id, lines: z.array(z.string().min(1)).min(1) }), alt: TextSchema }),
   z.strictObject({ kind: z.literal('divide'), rows: z.array(z.strictObject({ type: id, expr: z.string().min(1), kept: z.string().min(1), dropped: z.string().optional() })).min(1), alt: TextSchema }),
@@ -50,7 +51,8 @@ export const FigureSchema = z.discriminatedUnion('kind', [
 
 export const IssueSchema = z.strictObject({
   kind: z.enum(['mismatch', 'practice']),
-  pitfall: id,
+  pitfall: id.optional(), // 도감의 밑구조나 관례. 시킨 것과 평범하게 다른 곳이면 없고 대신 name을 적는다. 둘 중 하나만 있는지는 Go validate가 본다
+  name: TextSchema.optional(), // pitfall이 없는 곳의 이름. 답을 연 뒤 도감 이름 자리에 나온다. 도감 횟수에는 넣지 않는다
   file: z.string().min(1),
   lines: z.tuple([z.number().int().min(1), z.number().int().min(1)]),
   alsoLines: z.array(z.strictObject({ file: z.string().min(1).optional(), line: z.number().int().min(1), why: z.string().min(1) })).optional(), // lines 밖에서 받아 줄 줄. file이 없으면 issue의 파일이다. why는 문제를 쓰는 사람의 메모라 화면에 싣지 않는다

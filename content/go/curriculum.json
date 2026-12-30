@@ -79,6 +79,25 @@
           "assessment": [
             "quiz.control-flow.003"
           ]
+        },
+        {
+          "id": "slices",
+          "concepts": [
+            "slice-basics"
+          ],
+          "card": "card.slice-basics.001",
+          "moreCards": [
+            "card.slice-basics.002",
+            "card.slice-basics.003",
+            "card.slice-basics.004"
+          ],
+          "practice": [
+            "quiz.slice-basics.001",
+            "quiz.slice-basics.002"
+          ],
+          "assessment": [
+            "review.slice-basics.001"
+          ]
         }
       ]
     },
@@ -94,9 +113,14 @@
             "maps"
           ],
           "card": "card.maps.001",
+          "moreCards": [
+            "card.maps.002",
+            "card.maps.003"
+          ],
           "practice": [
             "quiz.maps.001",
-            "quiz.maps.002"
+            "quiz.maps.002",
+            "quiz.maps.003"
           ],
           "assessment": [
             "review.zero-value.001"
@@ -243,9 +267,7 @@
           "round": "if-for"
         },
         {
-          "soon": {
-            "ko": "slice"
-          }
+          "round": "slices"
         },
         {
           "round": "maps"

@@ -78,12 +78,12 @@ export function findReview(content: ContentBundle, problemId: unknown): Prepared
 
 export function reviewKey(content: ContentBundle, problem: PreparedReview['problem'], locale: Locale): ReviewKey {
   return problem.review.issues.map((i) => {
-    const pitfall = content.pitfalls.find((p) => p.id === i.pitfall)
+    const name = i.name ?? content.pitfalls.find((p) => p.id === i.pitfall)?.name
     return {
       file: i.file,
       lines: i.lines,
-      pitfallId: i.pitfall,
-      pitfallName: pitfall ? pickText(pitfall.name, locale) : i.pitfall,
+      ...(i.pitfall && { pitfallId: i.pitfall }),
+      pitfallName: name ? pickText(name, locale) : (i.pitfall ?? ''),
       explanation: pickText(i.shown ?? i.explanation, locale),
       instruction: pickText(i.instruction, locale),
       ...(i.figure && { figure: figureView(i.figure, locale) }),

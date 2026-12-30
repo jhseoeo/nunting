@@ -24,7 +24,7 @@ function learner(answer: Answer, bundle = content) {
   const last = new Map<string, Date>()
   const solve = (id: string, now: Date) => {
     const p = content.problems[id]!
-    const keys = p.type === 'review' ? p.review.issues.map((i) => i.pitfall) : p.type === 'brief' ? p.brief.conditions.map((c) => c.pitfall) : []
+    const keys = p.type === 'review' ? p.review.issues.map((i) => i.pitfall ?? '') : p.type === 'brief' ? p.brief.conditions.map((c) => c.pitfall) : []
     const results = keys.map((k) => answer(k, id, !last.has(id)))
     const all: AttemptResult = results.every((r) => r === 'correct') ? 'correct' : results.some((r) => r === 'correct') ? 'partial' : 'wrong'
     for (const o of outcomesFor(p, all, keys.length > 0 ? results : undefined)) {
@@ -140,7 +140,7 @@ test('missing one spot in a mixed review only holds back that card', () => {
   expect(counts(l)['slices-pkg']).toBeGreaterThanOrEqual(MASTERY.needed)
 })
 
-// 새 레슨의 복습이 앞 레슨에 남겨 둔 복습을 미루면 안 된다. 하루에 5개까지라 하루는 밀릴 수 있다.
+// 새 레슨의 복습이 앞 레슨에 남겨 둔 복습을 미루면 안 된다. 하루에 5개까지라 이틀까지는 밀릴 수 있다(레슨을 하루에 다 하고 모두 틀린 사람. 레슨이 열 개를 넘으면서 하루에서 이틀이 됐다).
 // 그 레슨을 더하기 전과 후를 비교하므로 뒤에 온 단원은 둘 다에서 뺀다. 고칠 것 없는 문제는 일주일에 하나만 나와서
 // 하나가 늘면 나머지가 그만큼 밀린다. 그 간격은 위의 clean 테스트가 본다.
 // zero-value는 레슨 밖의 문제가 넷인데 한 달에 차례가 네 번이고, 섞은 문제가 그 차례를 대신 채우기도 해서 003이 뒤로 간다.
@@ -161,7 +161,7 @@ test.each([
     }
     const before = firstDay(upTo(at))
     const after = firstDay(upTo(at + 1))
-    expect(kept.filter((id) => before(id) < Infinity && after(id) > before(id) + 1)).toEqual([])
+    expect(kept.filter((id) => before(id) < Infinity && after(id) > before(id) + 2)).toEqual([])
     expect(after(plain)).toBeLessThan(after(mixed))
     expect(after(mixed)).toBeLessThanOrEqual(14)
   }

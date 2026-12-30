@@ -8,6 +8,7 @@ export type FigureView =
   | (Omit<Extract<Figure, { kind: 'map' }>, 'alt'> & { alt: string })
   | (Omit<Extract<Figure, { kind: 'cases' }>, 'alt' | 'cases'> & { alt: string; cases: { label: string; value: string | null; out: string[] }[] })
   | (Omit<Extract<Figure, { kind: 'slice' }>, 'alt'> & { alt: string })
+  | (Omit<Extract<Figure, { kind: 'cut' }>, 'alt'> & { alt: string })
   | (Omit<Extract<Figure, { kind: 'vars' }>, 'alt'> & { alt: string })
   | (Omit<Extract<Figure, { kind: 'calls' }>, 'alt'> & { alt: string })
   | (Omit<Extract<Figure, { kind: 'divide' }>, 'alt'> & { alt: string })

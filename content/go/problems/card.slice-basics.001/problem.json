@@ -1,0 +1,50 @@
+{
+  "id": "card.slice-basics.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "slice-basics"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "값이 네 개라서 `len(sizes)`는 4이고 마지막 번호는 3이에요. Python에서는 `sizes[-1]`이라고 쓰는 자리인데 Go에서는 번호를 음수로 쓸 수 없어서 `len`으로 계산해요.\n\n[7번 줄](#L7)의 0을 4로 바꿔서 실행해 보세요. 그 번호에는 값이 없어서 프로그램이 거기서 멈춰요. 이렇게 실행하다가 멈추는 에러를 panic이라고 해요.\n\n`sizes[0] = \"XS\"`라고 쓰면 그 자리의 값이 바뀌어요."
+  },
+  "figure": {
+    "kind": "cut",
+    "name": "sizes",
+    "array": [
+      "S",
+      "M",
+      "L",
+      "XL"
+    ],
+    "cuts": [
+      {
+        "expr": "sizes[0]",
+        "from": 0,
+        "to": 1
+      },
+      {
+        "expr": "sizes[len(sizes)-1]",
+        "from": 3,
+        "to": 4
+      }
+    ],
+    "alt": {
+      "ko": "sizes의 값마다 번호를 적은 그림이에요. 0번이 S, 1번이 M, 2번이 L, 3번이 XL이에요. sizes[0]은 S이고 sizes[len(sizes)-1]은 XL이에요."
+    }
+  },
+  "card": {
+    "intro": {
+      "ko": "여러 값을 순서대로 담아 둘 때는 slice를 써요. 타입은 `[]string`처럼 담을 값의 타입 앞에 `[]`를 붙여요. 중괄호 안에는 처음 담을 값을 써요. 여기서는 옷 사이즈를 작은 것부터 담았어요.\n\n`sizes[0]`처럼 번호를 쓰면 그 자리의 값을 꺼내요. 번호는 0부터 시작해요. `len`은 값이 몇 개인지 알려 줘요."
+    },
+    "expectedOutput": "S\nXL\n",
+    "choices": [
+      "S\nL",
+      "M\nXL",
+      "S\nXL"
+    ],
+    "answer": 2
+  }
+}

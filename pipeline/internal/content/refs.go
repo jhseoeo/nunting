@@ -257,9 +257,14 @@ func checkReview(p *Problem, pitfalls map[string]bool, add func(where, code, for
 	mismatches := 0
 	issueSet := map[string]bool{}
 	for i, is := range r.Issues {
-		issueSet[is.Pitfall] = true
-		if !pitfalls[is.Pitfall] {
-			add(p.ID, "E_REF", "issue names unknown pitfall %q", is.Pitfall)
+		if (is.Pitfall == "") == (is.Name == nil) {
+			add(p.ID, "E_SCHEMA", "issues[%d]: needs either a pitfall or a name of its own", i)
+		}
+		if is.Pitfall != "" {
+			issueSet[is.Pitfall] = true
+			if !pitfalls[is.Pitfall] {
+				add(p.ID, "E_REF", "issue names unknown pitfall %q", is.Pitfall)
+			}
 		}
 		switch is.Kind {
 		case "mismatch":

@@ -8,7 +8,7 @@
   "pitfalls": [],
   "prereqs": [],
   "prompt": {
-    "ko": "0부터 여섯 번이라 마지막은 5예요. 3시에는 `Printf`만 건너뛰고 반복은 계속돼요.\n\n반복을 아예 끝낼 때는 `break`를 써요. [8번 줄](#L8)을 `break`로 바꾸면 몇 줄이 나올까요?\n\n`for` 안에 `switch`가 들어 있는 코드도 자주 나와요. 그 `switch` 안에 있는 `break`는 `switch`만 끝내고 반복은 계속해요.\n\n`range 6`은 Go 1.22부터 쓸 수 있어요. 같은 반복을 `for hour := 0; hour < 6; hour++`로 쓴 코드도 여전히 많아요. 목록이나 문자열에서 하나씩 꺼낼 때도 `range`를 쓰는데 그건 slice 레슨에서 볼게요."
+    "ko": "0부터 여섯 번이라 마지막은 5예요. 3시에는 `Printf`만 건너뛰고 반복은 계속돼요.\n\n반복을 아예 끝낼 때는 `break`를 써요. [8번 줄](#L8)을 `break`로 바꾸면 몇 줄이 나올까요?\n\n`for` 안에 `switch`가 있으면 그 안의 `break`는 `switch`만 끝내고 반복은 계속해요.\n\n`range 6`은 Go 1.22부터 쓸 수 있어요. 그 전에 짠 코드에는 같은 반복이 `for hour := 0; hour < 6; hour++`로 적혀 있어요. 목록에서 하나씩 꺼낼 때도 `range`를 쓰는데 그건 slice 레슨에서 볼게요."
   },
   "card": {
     "intro": {

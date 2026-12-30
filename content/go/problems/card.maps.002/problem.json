@@ -1,0 +1,49 @@
+{
+  "id": "card.maps.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "maps"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "첫 `latte`를 만났을 때는 `counts`에 `latte`가 없어요. 0으로 읽고 1을 더해서 넣으니까 그때 키가 생겨요. Python의 dict라면 처음 보는 키에서 `KeyError`가 났을 거예요.\n\n값이 slice인 map에서도 똑같아요. `groups[k] = append(groups[k], v)`는 처음 보는 키를 빈 slice로 읽어서 거기에 붙여요. 값을 종류별로 묶을 때 쓰는 코드예요.\n\n읽기만 한 `mocha`는 `counts`에 안 생겨요. `len(counts)`를 출력해 보면 2예요."
+  },
+  "figure": {
+    "kind": "loop",
+    "heads": [
+      "drink",
+      "counts[drink]++"
+    ],
+    "rows": [
+      [
+        "\"latte\"",
+        "1"
+      ],
+      [
+        "\"tea\"",
+        "1"
+      ],
+      [
+        "\"latte\"",
+        "2"
+      ]
+    ],
+    "alt": {
+      "ko": "반복마다 값이 어떻게 바뀌는지 적은 표예요. 처음 나온 latte와 tea는 1이 되고, latte가 또 나오면 2가 돼요."
+    }
+  },
+  "card": {
+    "intro": {
+      "ko": "들어온 주문을 하나씩 보면서 음료마다 몇 잔인지 세는 코드예요. map에 든 값에도 `++`를 쓸 수 있어요.\n\n`counts`는 처음에 비어 있어요. map에 없는 키를 읽어도 에러는 안 나요. 값을 안 넣은 변수처럼 zero value가 나와요."
+    },
+    "expectedOutput": "2 0\n",
+    "choices": [
+      "1 0",
+      "2 1",
+      "2 0"
+    ],
+    "answer": 2
+  }
+}

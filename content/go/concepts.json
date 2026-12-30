@@ -24,6 +24,12 @@
     }
   },
   {
+    "id": "slice-basics",
+    "name": {
+      "ko": "slice"
+    }
+  },
+  {
     "id": "maps",
     "name": {
       "ko": "map"

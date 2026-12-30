@@ -58,7 +58,7 @@
     "expectedOutput": "attempt 1\nwait 1\nattempt 2\nwait 2\nattempt 3\nwait 4\nattempt 4\nconnected\n",
     "answer": 0,
     "explanation": {
-      "ko": "세 번 실패하는 동안 `wait`는 1, 2, 4로 늘어요. 네 번째에는 `connect`가 `true`를 돌려줘서 `break`로 나와요. 시도해 본 다음에야 끝낼지 알 수 있어서 `for` 뒤에 조건을 쓰지 않고 중간에 `break`를 넣었어요.\n\n서버에 다시 접속하는 코드를 AI에게 시키면 이렇게 간격을 두 배씩 늘리는 코드가 자주 나와요. 여기서는 출력만 했지만 실제 코드라면 `wait`초를 기다렸다가 다시 시도해요."
+      "ko": "`wait`가 1, 2, 4로 두 배씩 늘었어요. 시도해 본 다음에야 끝낼지 알 수 있어서 `for` 뒤에 조건을 쓰지 않고 중간에 `break`를 넣었어요.\n\n여기서는 출력만 했지만 실제 코드라면 `wait`초를 기다렸다가 다시 시도해요. 서버가 바쁠 때 쉬지 않고 다시 접속하면 더 느려지니까 간격을 점점 늘리는 거예요."
     }
   }
 }

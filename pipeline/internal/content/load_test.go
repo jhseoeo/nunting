@@ -228,6 +228,28 @@ func TestReviewNeedsMismatch(t *testing.T) {
 	}
 }
 
+// An issue names a pitfall of the catalog, or says in its own words what differs.
+func TestIssueNeedsPitfallOrName(t *testing.T) {
+	plain := func(is *content.Issue) { is.Pitfall, is.Name = "", &content.Text{Ko: "x"} }
+	if got := mutated(t, func(c *content.Catalog) {
+		p := prob(c, reviewID)
+		for i := range p.Review.Issues {
+			plain(&p.Review.Issues[i])
+		}
+		p.Pitfalls = []string{}
+	}); len(got) != 0 {
+		t.Fatalf("named issues: %v", got)
+	}
+	for name, f := range map[string]func(*content.Issue){
+		"neither": func(is *content.Issue) { is.Pitfall = "" },
+		"both":    func(is *content.Issue) { is.Name = &content.Text{Ko: "x"} },
+	} {
+		if got := mutated(t, func(c *content.Catalog) { f(&prob(c, reviewID).Review.Issues[0]) }); !got[reviewID+" E_SCHEMA"] {
+			t.Fatalf("%s: %v", name, got)
+		}
+	}
+}
+
 func TestCleanReview(t *testing.T) {
 	note := []content.CleanNote{{File: "main.go", Lines: [2]int{1, 1}, Explanation: content.Text{Ko: "x"}}}
 	if got := mutated(t, func(c *content.Catalog) { prob(c, reviewID).Review.Clean = note }); !got[reviewID+" E_SCHEMA"] {

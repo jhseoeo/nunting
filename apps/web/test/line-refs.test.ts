@@ -45,9 +45,16 @@ test('figures of calls, loops, divisions and variables show what the program doe
       expect(params?.split(', ').map((p) => p.split(' ')[0]), id).toEqual(f.ins.map((v) => v.name))
       if (f.outs.length > 1) expect(code, id).toMatch(new RegExp(`func ${f.name}\\([^)]*\\) \\((\\w+, ){${f.outs.length - 1}}\\w+\\)`))
     }
+    else if (f?.kind === 'cut') {
+      const values = new RegExp(`\\b${f.name} := \\[\\]\\w+\\{([^}]*)\\}`).exec(code)![1]!.replaceAll('"', '').split(', ')
+      expect(f.array, id).toEqual(values)
+      const shown = f.cuts.map((c) => (c.expr.includes(':') ? `[${f.array.slice(c.from, c.to).join(' ')}]` : f.array.slice(c.from, c.to).join(' ')))
+      expect(shown.join('\n'), id).toBe(out)
+      for (const c of f.cuts) expect(code, `${id} ${c.expr}`).toContain(c.expr)
+    }
     else if (f?.kind === 'loop') for (const head of f.heads) expect(code, `${id} ${head}`).toContain(head)
     else continue
     kinds.add(f.kind)
   }
-  expect([...kinds].sort()).toEqual(['calls', 'divide', 'io', 'loop', 'vars'])
+  expect([...kinds].sort()).toEqual(['calls', 'cut', 'divide', 'io', 'loop', 'vars'])
 })

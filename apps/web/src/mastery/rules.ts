@@ -58,6 +58,7 @@ export function outcomesFor(problem: BundledProblem, result: AttemptResult, keyR
   }
   const best = new Map<string, AttemptResult>()
   keyPitfalls.forEach((pitfall, k) => {
+    if (pitfall === undefined) return // 시킨 것과 평범하게 다른 곳. 도감에 없다
     const r = keyResults[k] ?? 'wrong'
     const cur = best.get(pitfall)
     if (cur === undefined || RANK[r] > RANK[cur]) best.set(pitfall, r)
