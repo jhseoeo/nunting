@@ -59,3 +59,7 @@ test.each([
 test('the syntax colors are the ones the styles use', () => {
   expect([color('ink'), color('code-word'), color('code-text'), color('soft')]).toEqual([SYNTAX.ink, SYNTAX.word, SYNTAX.text, SYNTAX.quiet])
 })
+
+test('the icon uses the accent color', () => {
+  expect(readFileSync(new URL('../src/app/icon.svg', import.meta.url), 'utf8')).toContain(color('accent'))
+})

@@ -13,7 +13,7 @@
   --c-soft: #a6a5a2; /* 보조 글자, 줄 번호, 주석 */
   --c-ink: #efeeeb;
   /* 포인트 색: 누를 것, 지금 보는 줄, 지금 단계에만 */
-  --c-accent: #ff8fb8;
+  --c-accent: #ffb3cd;
   --c-point: color-mix(in srgb, var(--c-accent) 8%, var(--c-key));
   /* 판정: 맞음은 옅은 초록, 틀림은 회색, 실행 실패는 모래색 */
   --c-ok: #8fcfae;
@@ -223,7 +223,7 @@ html body {
   }
   .btn-primary:hover:enabled,
   a.btn-primary:hover {
-    background: color-mix(in srgb, var(--c-accent) 82%, #fff);
+    background: color-mix(in srgb, var(--c-accent) 68%, #fff);
   }
   .text-btn {
     text-decoration: underline;
@@ -624,7 +624,7 @@ html body {
     background: var(--c-accent);
   }
   .board .btn-primary:hover:enabled {
-    background: color-mix(in srgb, var(--c-accent) 82%, #fff);
+    background: color-mix(in srgb, var(--c-accent) 68%, #fff);
   }
   .board .btn:focus-visible {
     outline-offset: -5px;
