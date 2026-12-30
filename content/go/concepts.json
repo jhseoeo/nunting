@@ -48,6 +48,18 @@
     }
   },
   {
+    "id": "stdlib",
+    "name": {
+      "ko": "표준 라이브러리"
+    }
+  },
+  {
+    "id": "read-file",
+    "name": {
+      "ko": "파일 하나 읽기"
+    }
+  },
+  {
     "id": "goroutines",
     "name": {
       "ko": "고루틴과 채널"

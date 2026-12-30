@@ -1,0 +1,25 @@
+{
+  "id": "card.stdlib.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "stdlib"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`Fields`는 문자열을 빈칸에서 잘라서 단어만 slice에 담아 줘요. 빈칸이 몇 개 이어져도 상관없어요. `Join`은 slice에 든 문자열을 `+`로 이어서 하나로 만들어요.\n\n`Fields`라는 이름만으로는 빈칸에서 자른다는 걸 알기 어려워요. 그럴 때는 pkg.go.dev/strings에서 찾아봐요. 함수마다 이런 줄이 나오고, 그 밑에 무엇을 하는지 짧게 적혀 있어요.\n\n```go\nfunc Fields(s string) []string\nfunc Join(elems []string, sep string) string\nfunc Cut(s, sep string) (before, after string, found bool)\n```\n\n직접 만든 함수와 읽는 법이 같아요. `Fields`는 문자열을 받아 문자열 slice를 돌려줘요. 전에 쓴 `Cut`은 돌려주는 값에도 이름이 있어서 무엇이 몇 번째로 나오는지 바로 보여요."
+  },
+  "card": {
+    "intro": {
+      "ko": "누가 쇼핑몰 검색창에 빈칸을 잔뜩 섞어서 쳤어요. `strings.Fields`와 `strings.Join`은 처음 볼 텐데, 찾아보기 전에 먼저 짐작해 보세요.\n\n무엇을 넘기고 무엇을 돌려받는지 보면 짐작이 가요. `Fields`에는 문자열을 넘겼고, 돌려받은 값에는 `words`라는 이름을 붙였어요. `Join`에는 그 `words`와 `\"+\"`를 넘겼어요."
+    },
+    "expectedOutput": "2 red+mug\n",
+    "choices": [
+      "12 r+e+d+m+u+g",
+      "2 red+mug",
+      "1 red   mug+"
+    ],
+    "answer": 1
+  }
+}

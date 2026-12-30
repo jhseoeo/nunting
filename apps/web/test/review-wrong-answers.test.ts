@@ -29,6 +29,8 @@ const WRONG: [problem: string, line: number, reasons: string[], file?: string][]
   ['review.slice-basics.001', 13, ['big을 큰 순서로 정렬한 다음에 3개를 잘라 줘', 'amounts에서 뒤의 3개를 먼저 자르고 만 원 이상인 것만 골라 줘', 'big[len(big)-3:]는 쓰지 말고 그대로 둬', 'big[:3]']],
   ['review.struct-basics.001', 15, ['잔액이 부족하면 잔액을 0으로 만들어 줘', 'w.Balance < 0을 <= 0으로 바꿔 줘', 'w.Balance < amount는 쓰지 말고 그대로 둬', 'w.Balance']],
   ['review.error-basics.001', 24, ['에러를 출력하고 8080으로 계속 가 줘', 'port에 8080 말고 0을 넣어 줘', '에러는 돌려주지 말고 그대로 둬', 'err']],
+  ['review.stdlib.001', 23, ['p.Name에 붙은 strings.ToLower를 빼 줘', 'strings.EqualFold(p.Name, query)로 바꿔 줘', 'query에 strings.ToLower는 쓰지 말고 그대로 둬', 'strings.ToLower']],
+  ['review.read-file.002', 55, ['total에서 Canceled인 구독만 빼 줘', 'dueSubs가 돌려준 slice는 쓰지 말고 그대로 둬', 'dueSubs']],
   ['review.slice-window.002', 20, ['history를 slices.Clone으로 복사해서 돌려줘', 'slices.Clone(balances)는 쓰지 말아 줘', 'slices.Clone']],
   ['review.slice-window.003', 28, ['cmds를 복사해서 돌려줘', 'common은 복사하지 말아 줘', 'append']],
   ['review.slice-window.003', 14, ['slices.Contains(hosts, h)로 바꿔 줘', '명령을 넣은 다음에 slices.Contains(skip, h)로 확인해 줘', 'slices.Contains는 쓰지 말고 이 함수를 그대로 둬', 'slices.Contains']],

@@ -1,0 +1,25 @@
+{
+  "id": "card.stdlib.004",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "stdlib"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "JSON에 `rain_mm`이 없어서 `Rain`은 0 그대로예요. 거꾸로 `wind`는 담을 필드가 없어서 버려졌어요. 둘 다 에러는 아니에요.\n\n[10번 줄](#L10)의 `temp_c`를 `temp`로 바꿔서 실행해 보세요. 이름이 안 맞으니 온도도 0이 돼요.\n\n데이터가 파일에 있으면 `data`를 이렇게 받아요. 파일 이름을 넘기면 내용을 `[]byte`로 돌려줘요.\n\n```go\ndata, err := os.ReadFile(\"weather.json\")\n```\n\n반대로 struct를 JSON으로 바꿀 때는 `json.Marshal`을 써요. 이쪽은 만든 JSON과 `error`를 돌려줘요."
+  },
+  "card": {
+    "intro": {
+      "ko": "날씨 서버가 JSON을 보냈어요. 이걸 `Weather`에 담으려고 해요. 필드 뒤의 `json:\"city\"`는 JSON에 있는 `city`를 이 필드에 담으라는 표시예요.\n\n`data`가 받은 JSON이에요. `[]byte(...)`는 문자열을 바이트 slice로 바꿔요. 파일이나 네트워크에서 읽은 데이터는 보통 이 타입이에요. 안에 큰따옴표가 많아서 문자열은 백틱으로 감쌌어요.\n\n`json.Unmarshal`은 JSON을 읽는 함수인데 `error` 하나만 돌려줘요. 읽은 값은 두 번째로 넘긴 `&w`를 따라가서 `w`에 채워 넣어요. `&w`는 `w`의 포인터예요. 그냥 `w`를 넘기면 복사본이 가니까 채워 넣을 수가 없어요."
+    },
+    "expectedOutput": "Seoul 21.5 0\n",
+    "choices": [
+      "Seoul 21.5 0",
+      "Seoul 21.5 3",
+      "Seoul 0 0"
+    ],
+    "answer": 0
+  }
+}

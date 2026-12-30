@@ -137,6 +137,43 @@
           "assessment": [
             "review.error-basics.001"
           ]
+        },
+        {
+          "id": "stdlib",
+          "concepts": [
+            "stdlib"
+          ],
+          "card": "card.stdlib.001",
+          "moreCards": [
+            "card.stdlib.002",
+            "card.stdlib.003",
+            "card.stdlib.004",
+            "card.stdlib.005",
+            "card.stdlib.006"
+          ],
+          "practice": [
+            "quiz.stdlib.001",
+            "quiz.stdlib.002"
+          ],
+          "assessment": [
+            "review.stdlib.001"
+          ]
+        },
+        {
+          "id": "read-file",
+          "concepts": [
+            "read-file"
+          ],
+          "card": "card.read-file.001",
+          "moreCards": [
+            "card.read-file.002"
+          ],
+          "practice": [
+            "review.read-file.001"
+          ],
+          "assessment": [
+            "review.read-file.002"
+          ]
         }
       ]
     },
@@ -323,14 +360,10 @@
           "round": "errors"
         },
         {
-          "soon": {
-            "ko": "표준 라이브러리"
-          }
+          "round": "stdlib"
         },
         {
-          "soon": {
-            "ko": "파일 하나 읽기"
-          }
+          "round": "read-file"
         }
       ]
     },

@@ -1,0 +1,25 @@
+{
+  "id": "card.stdlib.006",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "stdlib"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "`empty.log`는 중간에 `return`했는데도 닫혔어요. `defer`를 지우고 `f.Close()`를 `show`의 맨 끝 줄로 옮겨서 실행하면 `empty.log`는 안 닫혀요. 그래서 Go에서는 여는 줄 바로 밑에 `defer`로 닫는 줄을 적어 둬요.\n\n진짜 파일은 이렇게 열어요.\n\n```go\nf, err := os.Open(\"app.log\")\nif err != nil {\n\treturn err\n}\ndefer f.Close()\n```\n\n앞 화면의 `countErrors`는 `io.Reader`를 받으니까 이렇게 연 `f`도 넘길 수 있어요."
+  },
+  "card": {
+    "intro": {
+      "ko": "연 파일은 다 쓰고 나면 닫아야 해요. 진짜 파일 대신 열고 닫을 때 출력만 하는 `File`을 만들었어요.\n\n`defer`가 붙은 호출은 바로 실행되지 않고, 그 줄이 있는 함수가 끝날 때 실행돼요. `show`에서 `f.Close()`가 언제 실행될지 생각해 보세요."
+    },
+    "expectedOutput": "open app.log\nread app.log\nclose app.log\nopen empty.log\nnothing to read\nclose empty.log\n",
+    "choices": [
+      "open app.log\nclose app.log\nread app.log\nopen empty.log\nclose empty.log\nnothing to read",
+      "open app.log\nread app.log\nclose app.log\nopen empty.log\nnothing to read\nclose empty.log",
+      "open app.log\nread app.log\nclose app.log\nopen empty.log\nnothing to read"
+    ],
+    "answer": 1
+  }
+}

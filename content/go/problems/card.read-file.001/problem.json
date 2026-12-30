@@ -1,0 +1,25 @@
+{
+  "id": "card.read-file.001",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "read-file"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "이름을 읽고, 집안일을 나누고, 출력하는 프로그램이에요. 여기까지는 `run`만 봐도 알 수 있어요.\n\n누가 `trash`를 맡는지는 `assign`을 열어야 나와요. 함수 위의 주석에 차례로 한 사람씩 맡긴다고 적혀 있고, `i%len(names)`가 0, 1, 0이 되니까 세 번째 집안일은 다시 `mina` 차례예요.\n\n`readNames`는 안 읽었어도 답을 고를 수 있었어요. 빈 이름이 들어오면 어떻게 되는지 궁금할 때 열어 보세요. [33번 줄](#L33)의 `\"mina, joon\"`을 `\"mina,,joon\"`으로 바꿔서 실행하면 `readNames`가 돌려준 에러를 `main`이 출력해요.\n\n`main`은 에러를 `os.Stderr`로 보내서 보통 출력과 섞이지 않게 해요. `os.Exit(1)`은 실패했다고 알리면서 프로그램을 바로 끝내요."
+  },
+  "card": {
+    "intro": {
+      "ko": "이제 파일 하나를 통째로 읽어요. 위에서부터 차례로 읽지 않아도 돼요.\n\n1. 맨 밑의 `main`부터 보세요. `run`을 호출하고, 에러가 오면 출력하고 끝내는 게 다예요.\n2. `run`으로 가서 어떤 함수를 호출하는지 봐요. 안은 아직 읽지 말고 이름, 넘긴 값, 돌려받은 값만 보세요.\n3. 궁금한 게 남은 함수만 열어서 안을 읽어요."
+    },
+    "expectedOutput": "dishes mina\nlaundry joon\ntrash mina\n",
+    "choices": [
+      "dishes mina\nlaundry joon\ntrash mina",
+      "dishes mina\nlaundry joon\ntrash joon",
+      "dishes mina\nlaundry mina\ntrash joon"
+    ],
+    "answer": 0
+  }
+}

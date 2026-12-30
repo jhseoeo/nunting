@@ -1,0 +1,75 @@
+{
+  "id": "review.read-file.002",
+  "type": "review",
+  "status": "candidate",
+  "concepts": [
+    "read-file"
+  ],
+  "pitfalls": [],
+  "prereqs": [
+    "read-file"
+  ],
+  "prompt": {
+    "ko": "두 번째 파일이에요. 이것도 그대로 써도 되는지 정해 보세요. AI에게 이렇게 시켰고 보이는 테스트는 통과해요."
+  },
+  "review": {
+    "request": {
+      "ko": "구독 목록 JSON을 읽어서 그 달에 낼 돈을 정리해 줘. `month`가 있는 구독은 1년에 한 번 그 달에만 내고, 없으면 매달 내는 거야. `canceled`가 `true`인 건 해지한 거니까 빼 줘. 돈 내는 날짜 순서로 한 줄씩 적고, 맨 밑에 그 달에 낼 돈의 합계를 적어 줘."
+    },
+    "summary": {
+      "choices": [
+        {
+          "ko": "이번 달에 낼 구독을 비싼 것부터 적고, 맨 밑에 합계를 적어요."
+        },
+        {
+          "ko": "이번 달에 낼 구독을 날짜순으로 적고, 맨 밑에 구독이 몇 개인지 적어요."
+        },
+        {
+          "ko": "이번 달에 낼 구독을 날짜순으로 적고, 맨 밑에 합계를 적어요."
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ko": "`report`가 `dueSubs`로 이번 달에 낼 구독을 골라 `Day`가 작은 것부터 적고, 마지막에 `total`이 돌려준 금액을 붙여요."
+      }
+    },
+    "issues": [
+      {
+        "kind": "mismatch",
+        "name": {
+          "ko": "합계에 이번 달에 안 내는 구독까지 들어감"
+        },
+        "file": "main.go",
+        "lines": [
+          55,
+          55
+        ],
+        "alsoLines": [
+          {
+            "line": 51,
+            "why": "여기서 `dueSubs`가 돌려준 slice를 변수에 담아 `total`에도 넘기면 고쳐진다."
+          },
+          {
+            "line": 41,
+            "why": "`total`이 `month`도 받아서 그 달에 낼 구독만 더해도 고쳐진다."
+          }
+        ],
+        "explanation": {
+          "ko": "`report`는 목록을 `dueSubs(subs, month)`에서 받아 적지만 합계는 `total(subs)`로 구한다. `subs`에는 해지한 구독과 다른 달에 내는 구독도 들어 있어서 합계가 목록보다 커진다. 요청은 그 달에 낼 돈의 합계다. 보이는 테스트의 `TestReport`에는 매달 내는 구독만 있어서 두 slice의 합이 같다. 목록에 적은 것과 같은 slice를 `total`에 넘겨야 한다.\n\n```go\ndue := dueSubs(subs, month)\nfor _, s := range due {\n\tline := fmt.Sprintf(\"%d: %s %d\", s.Day, s.Name, s.Price)\n\tlines = append(lines, line)\n}\nsum := total(due)\n```"
+        },
+        "shown": {
+          "ko": "[71번 줄](#L71)의 3을 4로 바꿔서 실행해 보세요. `domain`은 3월에만 내니까 목록에서 빠지는데 합계는 36200 그대로예요.\n\n목록은 `dueSubs`가 골라 준 구독으로 적었는데 합계는 고르기 전의 `subs`로 구했어요. 해지한 구독이 있으면 그 돈까지 들어가요.\n\n`dueSubs`도 `total`도 따로 보면 맞게 짰어요. 보이는 테스트도 둘을 따로 확인했고, `TestReport`에는 매달 내는 구독만 넣어서 차이가 안 났어요.\n\n```go\ndue := dueSubs(subs, month)\nfor _, s := range due {\n\tline := fmt.Sprintf(\"%d: %s %d\", s.Day, s.Name, s.Price)\n\tlines = append(lines, line)\n}\nsum := total(due)\n```"
+        },
+        "gradingNote": {
+          "ko": "합계에 해지한 구독도, 다른 달에만 내는 구독도 들어가지 않아야 고친 것이다. `total`에서 `Canceled`인 것만 빼면 다른 달에 내는 1년짜리 구독이 남아서 틀린다. `Month`가 다른 것만 빼면 해지한 구독이 남아서 틀린다. `dueSubs`가 돌려준 slice를 `total`에 넘기라거나, 목록에 적은 구독의 `Price`만 더하라거나, `total`에서도 `DueIn(month)`인 것만 더하라는 지시는 모두 맞다."
+        },
+        "instruction": {
+          "ko": "합계가 목록이랑 안 맞아. `total`에도 `subs` 말고 `dueSubs`가 돌려준 구독만 넘겨 줘."
+        },
+        "hiddenTests": [
+          "TestReportTotal"
+        ]
+      }
+    ]
+  }
+}

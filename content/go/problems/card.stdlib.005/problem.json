@@ -1,0 +1,25 @@
+{
+  "id": "card.stdlib.005",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "stdlib"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "로그에 `ERROR`라고 적힌 줄이 있어도 읽는 건 잘됐으니까 `err`는 `nil`이에요.\n\n`Scan`은 다 읽었을 때도, 읽다가 실패했을 때도 `false`예요. 그래서 `for`가 끝난 뒤에 `scanner.Err()`로 어느 쪽인지 확인해요. 끝까지 읽었으면 `nil`이 나와요. 이 확인을 빼먹은 코드는 파일을 읽다 말아도 거기까지 센 숫자를 그냥 돌려줘요."
+  },
+  "card": {
+    "intro": {
+      "ko": "로그에 에러가 몇 번 적혀 있는지 세는 코드예요. `bufio.NewScanner`는 받은 것을 한 줄씩 읽게 해 줘요. `Scan`이 다음 줄을 읽고, 읽은 줄은 `Text`로 꺼내요. 더 읽을 줄이 없으면 `Scan`이 `false`를 돌려줘서 `for`가 끝나요.\n\n`io.Reader`는 파일이든 네트워크든 읽을 수 있는 것이면 다 받는 타입이에요. 여기에는 파일이 없어서 문자열을 `strings.NewReader`로 감싸서 넘겼어요."
+    },
+    "expectedOutput": "2 <nil>\n",
+    "choices": [
+      "4 <nil>",
+      "2 disk full",
+      "2 <nil>"
+    ],
+    "answer": 2
+  }
+}

@@ -5078,6 +5078,165 @@
           "expect": "wrong"
         }
       ]
+    },
+    {
+      "name": "상품 검색 맞음",
+      "problem": "review.stdlib.001",
+      "marks": [
+        {
+          "line": 23,
+          "reason": "검색어도 소문자로 바꿔서 비교해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "상품 검색 맞음, 원인만",
+      "problem": "review.stdlib.001",
+      "marks": [
+        {
+          "line": 23,
+          "reason": "상품 이름만 소문자로 바꿔서 Mug로 치면 못 찾아",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "상품 검색 옆줄 맞음, 다듬을 때",
+      "problem": "review.stdlib.001",
+      "marks": [
+        {
+          "line": 20,
+          "reason": "빈칸을 떼면서 ToLower도 해 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "상품 검색 막연",
+      "problem": "review.stdlib.001",
+      "marks": [
+        {
+          "line": 23,
+          "reason": "검색이 이상해 고쳐 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "상품 검색 반쪽: 이름의 ToLower 빼기",
+      "problem": "review.stdlib.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 23,
+          "reason": "p.Name에 붙은 strings.ToLower를 빼고 그대로 비교해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "상품 검색 반쪽: EqualFold",
+      "problem": "review.stdlib.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 23,
+          "reason": "strings.Contains 말고 strings.EqualFold(p.Name, query)로 비교해 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "상품 검색 반쪽: 첫 글자만",
+      "problem": "review.stdlib.001",
+      "half": true,
+      "marks": [
+        {
+          "line": 23,
+          "reason": "query의 첫 글자만 소문자로 바꿔 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "구독 합계 맞음",
+      "problem": "review.read-file.002",
+      "marks": [
+        {
+          "line": 55,
+          "reason": "total에 subs 말고 dueSubs(subs, month)를 넘겨 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "구독 합계 맞음, 원인만",
+      "problem": "review.read-file.002",
+      "marks": [
+        {
+          "line": 55,
+          "reason": "합계는 고르기 전의 subs를 전부 더해서 구하고 있어",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "구독 합계 결과만",
+      "problem": "review.read-file.002",
+      "marks": [
+        {
+          "line": 55,
+          "reason": "이번 달에 안 내는 구독까지 합계에 들어가",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "구독 합계 옆줄 맞음, 변수로",
+      "problem": "review.read-file.002",
+      "marks": [
+        {
+          "line": 51,
+          "reason": "dueSubs가 돌려준 걸 due에 담아서 목록이랑 합계에 둘 다 써 줘",
+          "expect": "correct"
+        }
+      ]
+    },
+    {
+      "name": "구독 합계 막연",
+      "problem": "review.read-file.002",
+      "marks": [
+        {
+          "line": 55,
+          "reason": "합계 확인해 줘",
+          "expect": "partial"
+        }
+      ]
+    },
+    {
+      "name": "구독 합계 반쪽: 해지한 것만",
+      "problem": "review.read-file.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 55,
+          "reason": "합계에서 canceled가 true인 구독만 빼 줘",
+          "expect": "wrong"
+        }
+      ]
+    },
+    {
+      "name": "구독 합계 반쪽: 다른 달만",
+      "problem": "review.read-file.002",
+      "half": true,
+      "marks": [
+        {
+          "line": 55,
+          "reason": "month가 이번 달이 아닌 구독만 합계에서 빼 줘",
+          "expect": "wrong"
+        }
+      ]
     }
   ]
 }
