@@ -1,5 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import type { RunOptions, RunOutcome, TestOutcome } from '@prolang/runner'
+import { createHash } from 'node:crypto'
+import { statSync } from 'node:fs'
 // 전역 runner 타입은 demo/global.d.ts (demo/main.ts가 window.runner를 노출한다).
 
 const run = (page: Page, content: string, opts?: RunOptions): Promise<RunOutcome> =>
@@ -269,3 +271,74 @@ undefined
   expect(await hits()).toEqual([`${probe} session=secret`])
   expect(await page.evaluate(() => [document.cookie, localStorage.getItem('token')])).toEqual(['session=secret', 'secret'])
 })
+
+// WebKit은 도는 wasm을 terminate()로 끝내지 못해 Python이 스스로 시간을 보고 멈춘다 (@prolang/runner의 stop-checks.ts).
+// 페이지의 타이머를 없애도 "시간 초과"가 오면 안에서 멈춘 것이다. 코드가 예외를 모두 잡아도 같아야 한다.
+const SPINS = {
+  loop: LOOP,
+  'swallowed exceptions': 'while True:\n    try:\n        while True:\n            pass\n    except BaseException:\n        print("caught")\n    finally:\n        print("finally")\n',
+  'inside C': 'import itertools\n\nsum(itertools.repeat(1))\n',
+  'a huge number': 'n = 3 ** (10**9)\n',
+  asyncio: 'import asyncio\n\n\nasync def main() -> None:\n    while True:\n        await asyncio.sleep(0)\n\n\nasyncio.run(main())\n',
+}
+const TIMEOUT_MS = 700
+const noTimer = (page: Page) =>
+  page.evaluate((ms) => {
+    const original = window.setTimeout
+    window.setTimeout = ((f: () => void, wait?: number) => (wait === ms ? 0 : original(f, wait))) as typeof window.setTimeout
+  }, TIMEOUT_MS)
+
+test('in WebKit endless code ends by itself and the next run works', async ({ page, browserName }) => {
+  test.skip(browserName !== 'webkit', 'the other browsers end a running wasm from outside')
+  await page.evaluate(() => runner.prepare())
+  await noTimer(page)
+  for (const [name, code] of Object.entries(SPINS)) {
+    await test.step(name, async () => {
+      const r = executed(await run(page, `print("start")\n${code}`, { timeoutMs: TIMEOUT_MS }))
+      expect(r).toMatchObject({ exitCode: -1, timedOut: true, stdout: 'start\n', stderr: '' })
+      expect(r.durationMs).toBeLessThan(TIMEOUT_MS + 1000)
+      expect(executed(await run(page, 'print("next")\n')).stdout).toBe('next\n')
+    })
+  }
+  const graded = await grade(page, `def spin() -> None:\n    while True:\n        pass\n`, `import pytest\n\nfrom main import spin\n\n\ndef test_a() -> None:\n    assert True\n\n\ndef test_spins() -> None:\n    with pytest.raises(BaseException):\n        spin()\n\n\ndef test_later() -> None:\n    assert True\n`, { timeoutMs: TIMEOUT_MS })
+  expect(graded).toMatchObject({ allPassed: false, exec: { timedOut: true, exitCode: -1 }, tests: [{ passed: true }, { passed: false }, { name: 'test_later', passed: false }] })
+  expect(await grade(page, '', 'def test_a() -> None:\n    assert True\n')).toMatchObject({ allPassed: true })
+})
+
+test('the other browsers run Python as it is', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit')
+  const spun = await page.evaluate(async ([code, ms]) => {
+    await runner.prepare()
+    const original = window.setTimeout
+    window.setTimeout = ((f: () => void, wait?: number) => (wait === ms ? 0 : original(f, wait))) as typeof window.setTimeout
+    const result = runner.run([{ name: 'main.py', content: code }], { timeoutMs: ms })
+    const first = await Promise.race([result, new Promise((r) => original(() => r('still running'), ms * 2))])
+    runner.cancel()
+    return first
+  }, [LOOP, TIMEOUT_MS] as const)
+  expect(spun).toBe('still running')
+})
+
+// 검사를 넣은 것이 컴파일되지 않거나 뜨지 않아도 실행은 된다. python.js의 맨 앞에 그것만 거절하는 코드를 넣어 본다.
+const PLAIN_BYTES = statSync(new URL(import.meta.resolve('pyodide/pyodide.asm.wasm'))).size
+for (const [name, broken] of [
+  ['will not compile', `const compile = WebAssembly.compile; WebAssembly.compile = (b) => (b.byteLength > ${PLAIN_BYTES} ? Promise.reject(new Error("broken")) : compile(b));`],
+  ['will not start', 'const start = WebAssembly.instantiate; WebAssembly.instantiate = (m, i) => (m instanceof WebAssembly.Module && WebAssembly.Module.exports(m).some((e) => e.name === "__stop_table") ? Promise.reject(new Error("broken")) : start(m, i));'],
+] as const) {
+  test(`in WebKit Python with stop checks that ${name} falls back to plain Python`, async ({ page, browserName }) => {
+    test.skip(browserName !== 'webkit')
+    await page.route('**/artifacts/**', async (route) => {
+      const url = route.request().url()
+      if (!/manifest\.json|python\.js/.test(url)) return route.fallback()
+      const get = (file: string) => page.request.get(`/artifacts/py314.0.8/${file}`)
+      const js = `${broken}\n${await (await get('python.js')).text()}`
+      if (url.includes('python.js')) return route.fulfill({ body: js, contentType: 'text/javascript' })
+      const manifest = (await (await get('manifest.json')).json()) as { files: Record<string, { bytes: number; sha256: string }> }
+      manifest.files['python.js'] = { bytes: Buffer.byteLength(js), sha256: createHash('sha256').update(js).digest('hex') }
+      return route.fulfill({ json: manifest })
+    })
+    expect(executed(await run(page, 'print("hi")\n')).stdout).toBe('hi\n')
+    expect(executed(await run(page, LOOP, { timeoutMs: 300 }))).toMatchObject({ timedOut: true, exitCode: -1 })
+    expect(executed(await run(page, 'print("next")\n')).stdout).toBe('next\n')
+  })
+}

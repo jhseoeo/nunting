@@ -15,7 +15,7 @@ export type WorkerRequest = { type: 'prepare'; wasm: Uint8Array; files: PythonFi
 export type WorkerResponse = ({ type: 'prepared' } & Omit<Prepared, 'files'>) | { type: 'failed'; detail: string }
 
 // 페이지 → 실행하는 워커
-export type ExecRequest = { files: SourceFile[]; testFiles?: SourceFile[]; maxOutputBytes: number }
+export type ExecRequest = { files: SourceFile[]; testFiles?: SourceFile[]; maxOutputBytes: number; timeoutMs: number }
 export type ExecResponse =
   | { type: 'syntax-error'; diagnostics: Diagnostic[] }
   | { type: 'rejected'; error: string }
@@ -23,5 +23,6 @@ export type ExecResponse =
   | { type: 'output'; stream: Stream; chunk: string }
   | { type: 'test'; name: string; passed: boolean; skipped?: boolean; output: string }
   | { type: 'truncated' }
+  | { type: 'timeout' } // 워커가 스스로 시간을 보고 멈췄다 (WebKit). 다른 브라우저는 페이지가 끊는다
   | { type: 'done'; exitCode: number }
   | { type: 'error'; detail: string }

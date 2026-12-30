@@ -6,6 +6,7 @@ import {
   WASI,
   type Inode,
 } from '@bjorn3/browser_wasi_shim'
+import { onStopCheck } from '@prolang/runner/stop-checks'
 import type { ExecResult } from './types'
 
 export type WasiRunInput = {
@@ -14,6 +15,7 @@ export type WasiRunInput = {
   env?: string[] // "K=V"
   dirs?: Record<string, Map<string, Inode>> // 마운트 경로 → 트리
   maxOutputBytes?: number // 기본 65536
+  timeoutMs?: number // 멈춤 검사를 넣은 모듈(compileStoppable)만 스스로 멈춘다. 나머지는 밖에서 끊는다
   onOutput?: (stream: 'stdout' | 'stderr', chunk: string) => void
 }
 
@@ -22,6 +24,12 @@ const DEFAULT_MAX_OUTPUT_BYTES = 65536
 class OutputLimitExceeded extends Error {
   constructor() {
     super('output limit exceeded')
+  }
+}
+
+class TimeLimitExceeded extends Error {
+  constructor() {
+    super('time limit exceeded')
   }
 }
 
@@ -69,22 +77,28 @@ export async function runWasi(input: WasiRunInput): Promise<ExecResult> {
   const wasi = new WASI(['prog', ...input.args], input.env ?? [], fds)
 
   let exitCode = -1
+  let timedOut = false
   let trap: string | null = null
   const t0 = performance.now()
   try {
     const instance = await WebAssembly.instantiate(input.module, {
       wasi_snapshot_preview1: wasi.wasiImport,
     })
+    const deadline = t0 + (input.timeoutMs ?? Infinity)
+    onStopCheck(instance, () => {
+      if (performance.now() > deadline) throw new TimeLimitExceeded()
+    })
     exitCode = wasi.start(instance as { exports: { memory: WebAssembly.Memory; _start: () => unknown } })
   } catch (e) {
-    if (!(e instanceof OutputLimitExceeded)) {
+    timedOut = e instanceof TimeLimitExceeded
+    if (!timedOut && !(e instanceof OutputLimitExceeded)) {
       trap = e instanceof Error ? e.message : String(e)
     }
     exitCode = -1
   }
   const durationMs = performance.now() - t0
 
-  if (!truncated) {
+  if (!truncated && !timedOut) {
     emit('stdout', decoders.stdout.decode())
     emit('stderr', decoders.stderr.decode())
   }
@@ -92,5 +106,5 @@ export async function runWasi(input: WasiRunInput): Promise<ExecResult> {
     emit('stderr', (out.stderr === '' || out.stderr.endsWith('\n') ? '' : '\n') + trap + '\n')
   }
 
-  return { exitCode, stdout: out.stdout, stderr: out.stderr, truncated, timedOut: false, durationMs }
+  return { exitCode, stdout: out.stdout, stderr: out.stderr, truncated, timedOut, durationMs }
 }

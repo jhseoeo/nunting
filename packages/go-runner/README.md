@@ -7,6 +7,9 @@
   빌드가 20000ms를 넘으면 그 워커를 버리고 다음 `prepare()`가 새로 만든다 (`E_BUILD_TIMEOUT`으로 reject).
 - 실행 워커는 실행마다 새로 만든다. 시간 제한(기본 5000ms, 모듈 컴파일이 끝난 뒤부터 잰다)을 넘기거나 취소하면 `terminate()`한다.
   시간 초과 결과는 `exitCode: -1, timedOut: true`이고, 그때까지 받은 출력을 그대로 담는다.
+- WebKit(Safari, iPhone과 iPad의 모든 브라우저)은 도는 wasm을 `terminate()`로 끝내지 못한다. 거기서는 실행 워커가 프로그램의 wasm에
+  멈춤 검사를 넣어(`@prolang/runner/stop-checks`, 실행마다 25ms쯤) 프로그램이 스스로 시간을 보고 끝난다. 결과는 같다.
+  취소한 프로그램은 바로가 아니라 시간 제한이 됐을 때 끝난다. 넣지 못하면 원래 wasm을 돌린다.
 - 표준출력+표준에러 합산 상한 기본 65536바이트. 넘으면 `truncated: true, exitCode: -1`.
 - `run`/`test` 중에 다시 `run`/`test`를 부르면 앞의 호출은 `{ kind: 'cancelled' }`로 끝난다 (reject하지 않는다).
 - 라이브러리는 사람이 읽을 문장을 만들지 않는다. 결과는 `kind`·`code`와 원본 컴파일러 출력이고, 내부 오류는 `E_...` 코드로 reject한다.

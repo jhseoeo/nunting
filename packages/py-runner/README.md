@@ -33,6 +33,9 @@ PyRunner (페이지)      파일을 받고 sha256을 확인한다
   `e2e/runner.spec.ts`의 "the code cannot reach the site it runs on"이 세 브라우저에서 확인한다.
 - `prepare()`가 Python을 한 번 띄우고 pytest까지 읽은 다음 메모리를 떠 둔다. 실행마다 그 메모리로 새 worker를 만들어서 앞 실행이 남긴 것이 없다.
 - 시간 제한(기본 5초)과 취소는 worker를 없애서 한다. 모든 예외를 삼키는 끝없는 반복문도 멈춘다. 그때까지의 출력과 테스트 결과는 남는다.
+- WebKit(Safari, iPhone과 iPad의 모든 브라우저)은 도는 wasm을 `terminate()`로 끝내지 못한다. 거기서는 `prepare()`가 `pyodide.asm.wasm`에
+  멈춤 검사를 넣어(`@prolang/runner/stop-checks`) Python이 스스로 시간을 보고 끝난다. 받는 파일은 다른 브라우저와 같고, 준비가 0.8초쯤,
+  테스트가 0.1초쯤 길어진다. 취소한 코드는 시간 제한이 됐을 때 끝난다. 넣은 것이 뜨지 않으면 원래 Python으로 돌린다.
 - 출력은 표준 출력과 표준 오류를 합쳐 64 KiB에서 자른다.
 - 테스트는 진짜 pytest가 돌린다. 이름은 돌리기 전에 글에서 센다. 결과가 오지 않은 테스트는 실패다.
 - `asyncio.run`은 `src/harness.py`의 작은 이벤트 루프에서 돈다. 스레드와 소켓은 없다. 기다릴 것이 없는데 끝나지 않으면 에러로 끝난다.
