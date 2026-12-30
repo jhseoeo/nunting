@@ -40,6 +40,45 @@
           "assessment": [
             "review.int-division.001"
           ]
+        },
+        {
+          "id": "functions",
+          "concepts": [
+            "functions"
+          ],
+          "card": "card.functions.001",
+          "moreCards": [
+            "card.functions.002",
+            "card.functions.003"
+          ],
+          "practice": [
+            "quiz.functions.001",
+            "quiz.functions.002"
+          ],
+          "assessment": [
+            "quiz.functions.003"
+          ]
+        },
+        {
+          "id": "if-for",
+          "concepts": [
+            "control-flow"
+          ],
+          "card": "card.control-flow.001",
+          "moreCards": [
+            "card.control-flow.002",
+            "card.control-flow.003",
+            "card.control-flow.004",
+            "card.control-flow.005",
+            "card.control-flow.006"
+          ],
+          "practice": [
+            "quiz.control-flow.001",
+            "quiz.control-flow.002"
+          ],
+          "assessment": [
+            "quiz.control-flow.003"
+          ]
         }
       ]
     },
@@ -60,8 +99,7 @@
             "quiz.maps.002"
           ],
           "assessment": [
-            "review.zero-value.001",
-            "review.zero-value.002"
+            "review.zero-value.001"
           ],
           "optional": [
             "write.maps.001"
@@ -189,7 +227,7 @@
   "outline": [
     {
       "title": {
-        "ko": "시작"
+        "ko": "대충 읽기"
       },
       "lessons": [
         {
@@ -199,75 +237,65 @@
           "round": "variables"
         },
         {
-          "soon": {
-            "ko": "함수"
-          }
+          "round": "functions"
+        },
+        {
+          "round": "if-for"
         },
         {
           "soon": {
-            "ko": "if와 for"
+            "ko": "slice"
           }
-        }
-      ]
-    },
-    {
-      "title": {
-        "ko": "여러 값 담기"
-      },
-      "lessons": [
-        {
-          "round": "slice-window"
         },
         {
           "round": "maps"
-        }
-      ]
-    },
-    {
-      "title": {
-        "ko": "타입과 포인터"
-      },
-      "lessons": [
+        },
         {
           "soon": {
             "ko": "struct와 메서드"
           }
         },
         {
-          "round": "value-copy"
+          "soon": {
+            "ko": "에러"
+          }
+        },
+        {
+          "soon": {
+            "ko": "표준 라이브러리"
+          }
+        },
+        {
+          "soon": {
+            "ko": "파일 하나 읽기"
+          }
         }
       ]
     },
     {
       "title": {
-        "ko": "에러와 인터페이스"
+        "ko": "자세히 읽기"
       },
       "lessons": [
         {
+          "round": "slice-window"
+        },
+        {
+          "round": "value-copy"
+        },
+        {
           "round": "error-wrap"
+        },
+        {
+          "round": "defer"
         },
         {
           "soon": {
             "ko": "인터페이스"
           }
-        }
-      ]
-    },
-    {
-      "title": {
-        "ko": "실행 순서"
-      },
-      "lessons": [
-        {
-          "round": "defer"
         },
         {
           "round": "goroutines"
-        },
-        {
-          "soon": {
-            "ko": "채널"
-          }
         }
       ]
     }

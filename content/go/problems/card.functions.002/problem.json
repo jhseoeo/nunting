@@ -1,0 +1,29 @@
+{
+  "id": "card.functions.002",
+  "type": "card",
+  "status": "candidate",
+  "concepts": [
+    "functions"
+  ],
+  "pitfalls": [],
+  "prereqs": [],
+  "prompt": {
+    "ko": "값이 두 개 돌아오는데 받는 변수는 하나라서 `assignment mismatch` 에러가 났어요. 밑에 있는 `undefined: left`는 `left`가 없어져서 따라 나온 에러예요.\n\n하나만 필요하면 필요 없는 값 자리에 `_`를 넣어요. \"처음 코드로\"를 누르고 `each, left`를 `each, _`로 바꾼 다음, `left`를 출력하는 [12번 줄](#L12)을 지우고 실행해 보세요.\n\n변수로 받아만 놓고 안 쓰면 `declared and not used` 에러가 나요. 그래서 Go 코드에서는 버릴 값을 `_`로 받아요."
+  },
+  "card": {
+    "intro": {
+      "ko": "Go 함수는 값을 두 개 이상 돌려줄 수 있어요. 돌려주는 타입을 괄호로 묶고 `return` 뒤에도 쉼표로 이어서 써요. 받을 때도 변수를 그 수만큼 써요.\n\n`splitBill`은 50000원을 셋이 나눠 낼 때 한 사람이 낼 돈과 남는 돈을 구해요. `%`는 나눗셈의 나머지예요."
+    },
+    "expectedOutput": "each: 16666\nleft: 2\n",
+    "tries": [
+      {
+        "do": "run"
+      },
+      {
+        "do": "replace",
+        "line": 10,
+        "with": "\teach := splitBill(50000, 3)"
+      }
+    ]
+  }
+}

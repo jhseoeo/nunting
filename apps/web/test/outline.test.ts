@@ -43,17 +43,20 @@ test('Go starts with Hello, World and the lessons people already solved keep the
   expect(outline(curriculum).flatMap((s) => s.lessons.map((l) => ('soon' in l ? l.soon.ko : `${l.unitId}/${l.round.id}`)))).toEqual([
     'start/hello-world',
     'start/variables',
-    '함수',
-    'if와 for',
-    'review/slice-window',
+    'start/functions',
+    'start/if-for',
+    'slice',
     'basics/maps',
     'struct와 메서드',
+    '에러',
+    '표준 라이브러리',
+    '파일 하나 읽기',
+    'review/slice-window',
     'review/value-copy',
     'errors/error-wrap',
-    '인터페이스',
     'order/defer',
+    '인터페이스',
     'together/goroutines',
-    '채널',
   ])
   expect(lessonOrder(curriculum)).toHaveLength(curriculum.units.flatMap((u) => u.rounds).length)
 })
