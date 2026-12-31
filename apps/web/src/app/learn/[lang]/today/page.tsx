@@ -8,6 +8,7 @@ import type { Locale } from '@/i18n/locale'
 import { requireOpenLanguage } from '@/language-param'
 import { languageName } from '@/languages'
 import { RoundSession } from '@/learn/RoundSession'
+import { urlIndex } from '@/learn/stepNumber'
 import { problemSteps } from '@/learn/steps'
 import { getReviewAttempts, openReview, outcomesOf } from '@/mastery/repo'
 import { learnPath, reviewPath } from '@/paths'
@@ -45,8 +46,9 @@ export default async function ReviewPage({
       round={null}
       steps={await problemSteps(language, ids, (await getLocale()) as Locale, { review: true, attempts })}
       next={null}
-      initialStep={resuming ? Number(step) : 1}
+      initialIndex={urlIndex(resuming ? step : null, null, 1, ids.length)}
       before={outcomesOf(getContent(language), attempts)}
+      renderId={crypto.randomUUID()}
     />
   )
 }

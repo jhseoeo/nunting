@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { requirePageUser } from '@/auth/server'
 import { LanguageLinks, otherOpenLanguages } from '@/components/LanguageLinks'
 import { PageFrame } from '@/components/PageFrame'
+import { RefreshPlaces } from '@/components/RefreshPlaces'
 import { Check } from '@/components/Check'
 import { Steps } from '@/components/Steps'
 import { lessonOrder, outline } from '@/content/outline'
@@ -14,11 +15,11 @@ import { requireOpenLanguage } from '@/language-param'
 import { LANGUAGES, languageName, type LanguageId } from '@/languages'
 import { NextReview } from '@/learn/NextReview'
 import { roundLabel } from '@/learn/roundLabel'
-import { getReviewStatus, getRoundOutcomes, storedRoundExtras } from '@/mastery/repo'
+import { getReviewStatus } from '@/mastery/repo'
 import { learnPath, reviewPath, roundPath } from '@/paths'
-import { continueTarget } from '@/progress/continue'
+import { continueTarget, type LessonRef } from '@/progress/continue'
+import { getPlaces } from '@/progress/place'
 import { getHomeProgress } from '@/progress/repo'
-import { resumeStep } from '@/progress/results'
 
 // 한 언어의 단원 목록. 권장 순서대로 번호를 붙이지만 어느 회차든 바로 열 수 있다 (설계 3.6 자유 이동).
 export default async function UnitList({ params }: { params: Promise<{ lang: string }> }) {
@@ -30,21 +31,21 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
   const { curriculum, concepts } = content
   const now = new Date()
   const reviewOf = (l: LanguageId) => getReviewStatus(getDb(), user.id, l, getContent(l), now)
-  const [progress, review, otherDue] = await Promise.all([
+  const [progress, places, review, otherDue] = await Promise.all([
     getHomeProgress(getDb(), user.id, language),
+    getPlaces(getDb(), user.id, language, content),
     reviewOf(language),
     Promise.all(otherOpenLanguages(language).map(async (l) => [l, (await reviewOf(l)).due] as const)),
   ])
   const done = new Set(progress.completed)
   const { last } = progress
-  const open = last && !last.completed ? findRound(language, last.unitId, last.roundId)?.round : undefined
-  if (last && open) {
-    const at = [getDb(), user.id, language, content, last.unitId, last.roundId] as const
-    const [extras, outcomes] = await Promise.all([storedRoundExtras(...at), getRoundOutcomes(...at)])
-    last.step = resumeStep([open.card, ...open.practice, ...open.assessment, ...extras], last.step, (id) => Object.hasOwn(outcomes, id))
-  }
-  const target = continueTarget(language, curriculum, progress)
-  const targetRound = target && findRound(language, target.unitId, target.roundId)
+  const lastKey = last && `${last.unitId}/${last.roundId}`
+  const place = lastKey ? places.get(lastKey) : undefined // 마지막으로 보던 화면
+  const atEnd = place !== undefined && place.index === place.total
+  const { here, next } = continueTarget(curriculum, progress, atEnd && place.completed)
+  const nameOf = (r: LessonRef) => roundLabel(findRound(language, r.unitId, r.roundId)!.round, concepts, locale)
+  const hrefOf = (r: LessonRef) => roundPath(language, r.unitId, r.roundId)
+  const target = here ?? next
   const sections = outline(curriculum)
   const lessons = lessonOrder(curriculum)
   const total = lessons.length
@@ -52,13 +53,20 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
   let n = 0
   const soon = LANGUAGES.filter((l) => l.status !== 'open')
   const first = lessons[0]
-  const lesson = targetRound
-    ? { href: target.href, label: t('continue', { round: roundLabel(targetRound.round, concepts, locale) }) }
+  const lesson = target
+    ? { href: hrefOf(target), label: t('continue', { round: nameOf(target) }) }
     : first && !progress.last
       ? { href: roundPath(language, first.unitId, first.roundId), label: t('begin', { round: roundLabel(first.round, concepts, locale) }) }
       : null
   const allDone = progress.last !== null && !lesson
   const targetKey = target ? `${target.unitId}/${target.roundId}` : null
+  // 버튼 위의 한 줄. 어느 레슨의 몇 번째 화면을 보다 나갔는지 말한다. 다 끝냈으면 갈 곳이 없으니 적지 않는다.
+  const lastLine =
+    place && last && target && findRound(language, last.unitId, last.roundId)
+      ? atEnd
+        ? t(place.completed ? 'seenDone' : 'seenUnsolved', { round: nameOf(last) })
+        : t('seen', { round: nameOf(last), n: place.index + 1, total: place.total })
+      : null
   const head = (
     <div className="space-y-7">
       <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
@@ -78,10 +86,17 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
       </header>
       {/* 할 일: 레슨이 남았으면 레슨이, 다 끝냈으면 복습이 주 버튼이다. 할 복습이 없으면 다음 복습 시각을 알린다. */}
       <div data-todo className="space-y-3">
+        {lastLine && <p data-last-place>{lastLine}</p>}
         <div className="flex flex-wrap gap-3">
           {lesson && (
             <Link href={lesson.href} className="btn btn-primary">
               {lesson.label}
+            </Link>
+          )}
+          {/* 끝낸 레슨을 다시 보던 중이거나 안 풀고 끝까지 봤으면 다음 레슨도 함께 둔다 */}
+          {here && next && (atEnd || place?.completed) && (
+            <Link href={hrefOf(next)} className="btn">
+              {t('nextLesson', { round: nameOf(next) })}
             </Link>
           )}
           {review.due > 0 && (
@@ -97,6 +112,7 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
   )
   return (
     <PageFrame head={head}>
+      <RefreshPlaces renderId={crypto.randomUUID()} />
       <div className="space-y-12">
         {sections.length === 0 && <p>{t('empty')}</p>}
         {sections.map((s) => (
@@ -115,11 +131,30 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
                 const { unitId, round: r } = l
                 const key = `${unitId}/${r.id}`
                 const isDone = done.has(key)
+                const isLast = key === lastKey
+                const at = places.get(key)
+                // 보던 자리. 끝낸 레슨은 마지막으로 보던 것일 때만 적는다.
+                const seen = at && (at.index < at.total ? !isDone || isLast : !isDone) ? at : undefined
                 return (
                   <li key={r.id} className="border-b border-rule">
                     <Link href={roundPath(language, unitId, r.id)} data-next={key === targetKey || undefined} className="round-row">
                       <span className="w-9 shrink-0 text-right font-mono text-[14px] text-soft tabular-nums">{++n}</span>
                       <span className="min-w-0 flex-1 text-[18px] font-bold">{roundLabel(r, concepts, locale)}</span>
+                      {seen && (
+                        <span data-place className="shrink-0 text-right text-label-md text-soft tabular-nums">
+                          {isLast && <span className="text-ink">{t('rowLast')} </span>}
+                          {seen.index === seen.total ? (
+                            t('rowUnsolved')
+                          ) : (
+                            <>
+                              <span aria-hidden>
+                                {seen.index + 1} / {seen.total}
+                              </span>
+                              <span className="sr-only">{t('rowSeen', { n: seen.index + 1, total: seen.total })}</span>
+                            </>
+                          )}
+                        </span>
+                      )}
                       {isDone ? (
                         <span role="img" aria-label={t('completed')} className="flex items-center gap-2.5 text-label-md text-ok">
                           {t('completed')}

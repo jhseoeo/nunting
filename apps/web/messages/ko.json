@@ -52,7 +52,7 @@
         "max": "가격끼리 비교하는 줄이 없어요. total이 어떻게 바뀌는지 다시 보세요."
       }
     },
-    "checkTitle": "읽을 줄 알면 시킨\u00a0대로 짰는지도 보여요.",
+    "checkTitle": "읽을 줄 알면 시킨 대로 짰는지도 보여요.",
     "path": {
       "title": "레슨 열두 개를 지나면 파일 여러 개를 읽어요.",
       "text": "Go를 처음 읽는 순서예요. 지금은 {open}개가 열려 있어요.{more, plural, =0 {} other { 이 밖에 조금 더 어려운 Go 레슨도 #개 있어요.}}",
@@ -109,7 +109,7 @@
       }
     },
     "closing": {
-      "title": "오늘은 일곱\u00a0줄부터 눈팅해\u00a0봐요.",
+      "title": "오늘은 일곱 줄부터 눈팅해 봐요.",
       "codeLabel": "첫 레슨의 코드"
     }
   },
@@ -128,7 +128,14 @@
     "nextReview": "지금 할 복습은 없어요. 다음 복습은 {time}에 열려요.",
     "noReviewYet": "레슨에서 문제를 풀면 하루 뒤부터 복습이 열려요.",
     "soonLesson": "준비 중",
-    "progressOpen": "지금 풀 수 있는 레슨 {total}개 중 {done}개 끝냄"
+    "progressOpen": "지금 풀 수 있는 레슨 {total}개 중 {done}개 끝냄",
+    "seen": "{round} 레슨의 {total}화면 중 {n}번째를 보고 있었어요.",
+    "seenUnsolved": "{round} 레슨을 끝까지 봤어요. 아직 푼 문제는 없어요.",
+    "seenDone": "{round} 레슨까지 끝냈어요.",
+    "nextLesson": "다음 레슨 {round} 열기",
+    "rowSeen": "{total}화면 중 {n}번째",
+    "rowUnsolved": "푼 문제 없음",
+    "rowLast": "보던 레슨"
   },
   "round": {
     "done": "레슨 끝",
@@ -168,7 +175,9 @@
       "open": "써 보기",
       "note": "선택 문제예요. 안 풀어도 레슨은 끝났어요.",
       "back": "끝 화면으로"
-    }
+    },
+    "fromStart": "처음부터 보기",
+    "unsolved": "아직 푼 문제가 없어요. 하나라도 풀면 완료로 표시돼요."
   },
   "card": {
     "output": "실행 결과",

@@ -17,7 +17,7 @@ anonTest('login page shows error message', async ({ page }) => {
 anonTest('dev login enters the app and returns to next', async ({ page }) => {
   await page.goto('/learn/go/basics/maps')
   await page.getByRole('button', { name: '개발용 계정으로 로그인' }).click()
-  await expect(page).toHaveURL(/\/learn\/go\/basics\/maps$/)
+  await expect(page).toHaveURL(/\/learn\/go\/basics\/maps\?step=1$/)
 })
 
 test('logged-in user sees name and can log out', async ({ page }) => {

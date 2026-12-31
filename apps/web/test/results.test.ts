@@ -4,7 +4,7 @@ import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
 import { getReviewAttempts, getRoundOutcomes, openReview, openRoundExtras, outcomesOf, recordAndLearn } from '@/mastery/repo'
-import { mergeOutcome, resumeStep, stepOutcome, type AnswerDetail, type AttemptRow } from '@/progress/results'
+import { mergeOutcome, stepOutcome, type AnswerDetail, type AttemptRow } from '@/progress/results'
 import { testDb } from './helpers/db.ts'
 
 const row = (type: string, result: AttemptRow['result'], detail: AnswerDetail | null = null): AttemptRow => ({ problemId: 'p', type, result, detail })
@@ -53,17 +53,6 @@ test('a clean review keeps its first answer: the notes were already shown', () =
   const marked = { result: 'partial' as const, fixed: false, settled: true, clean: true as const }
   expect(mergeOutcome(undefined, { result: 'partial', clean: true }, 'review')).toEqual({ result: 'partial', fixed: false, clean: true })
   expect(mergeOutcome(marked, { result: 'correct', clean: true }, 'review')).toEqual(marked)
-})
-
-test('resumeStep skips answered steps, so a problem added in the middle does not send people back', () => {
-  const ids = ['card', 'newquiz', 'r1', 'r2', 'brief'] // newquiz가 생기기 전에는 r1이 2, r2가 3, brief가 4였다
-  const at = (step: number, ...done: string[]) => resumeStep(ids, step, (id) => done.includes(id))
-  expect(at(1)).toBe(1)
-  expect(at(2)).toBe(2) // r1을 열어 둔 채였으면 새 문제부터
-  expect(at(3, 'r1')).toBe(4)
-  expect(at(4, 'r1', 'r2')).toBe(5)
-  expect(at(5, 'r1', 'r2', 'brief')).toBe(5)
-  expect(at(9)).toBe(5)
 })
 
 describe('getRoundOutcomes', () => {

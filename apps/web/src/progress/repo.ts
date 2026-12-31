@@ -32,7 +32,7 @@ export async function completeRound(db: Db, userId: string, language: LanguageId
     .values({ userId, language, unitId, roundId, step: 1, completedAt: now, updatedAt: now })
     .onConflictDoUpdate({
       target: KEY,
-      set: { completedAt: sql`coalesce(${roundProgress.completedAt}, ${now.toISOString()}::timestamptz)`, updatedAt: now },
+      set: { completedAt: sql`coalesce(${roundProgress.completedAt}, excluded.completed_at)`, updatedAt: sql`greatest(${roundProgress.updatedAt}, excluded.updated_at)` },
     })
 }
 

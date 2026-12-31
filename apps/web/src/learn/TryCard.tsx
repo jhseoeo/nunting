@@ -10,24 +10,28 @@ import { Mats } from './Choice'
 import { useCombo } from './combo'
 import { Folds } from './Folds'
 import { PointLines, useFileNav } from './lines'
+import { useKeepCard } from './recall'
 import { triesBeforeText, triesDone, type TryRun } from './tries'
 import { Workspace } from './Workspace'
 
 // 직접 돌리고 고쳐 보는 설명 카드. 여는 글(intro)과 할 일은 처음부터 다 보이고, 카드의 글은 해 본 뒤에 나온다(triesBeforeText).
 // 다 하기 전에는 실행이, 다 하면 다음이 주 버튼이다. 안 하고 넘어가도 된다.
-export function TryCard({ view }: { view: Extract<ProblemView, { type: 'card' }> }) {
+// kept: 나갔다 오기 전에 해 본 개수.
+export function TryCard({ view, kept = 0 }: { view: Extract<ProblemView, { type: 'card' }>; kept?: number }) {
   const t = useTranslations('try')
   const live = useTranslations('live')
   const { report } = useCombo()
+  const keep = useKeepCard()
   const file = view.example[0]!
   const tries = view.tries!
-  const [done, setDone] = useState(0)
+  const [done, setDone] = useState(Math.min(kept, tries.length))
   const [stuck, setStuck] = useState(false) // 돌렸는데 컴파일되지 않았고, 그게 시킨 일도 아니다
   const nav = useFileNav(view.example)
   function onRun(run: TryRun) {
     const n = triesDone(tries, done, sourceOf(file), view.expectedOutput, run)
     setStuck(run.outcome.kind === 'compile-error' && n === done)
     setDone(n)
+    if (n > done) keep(view.id, n)
     if (n === tries.length && done < n) report('correct', 'step')
   }
   return (

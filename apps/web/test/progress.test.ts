@@ -82,12 +82,14 @@ const round = (id: string) => ({ id, concepts: [], card: `card.${id}`, practice:
 const curriculum: Curriculum = { units: [{ id: 'basics', title: { ko: '기초' }, rounds: [round('maps'), round('slices')] }] }
 
 test.each([
-  ['no last', null, [], null],
-  ['unfinished round resumes at step', { unitId: 'basics', roundId: 'maps', step: 2, completed: false }, [], '/learn/go/basics/maps?step=2'],
-  ['completed round goes to next round', { unitId: 'basics', roundId: 'maps', step: 4, completed: true }, ['basics/maps'], '/learn/go/basics/slices'],
-  ['next round already done has no target', { unitId: 'basics', roundId: 'maps', step: 1, completed: true }, ['basics/maps', 'basics/slices'], null],
-  ['last round done goes back to a skipped one', { unitId: 'basics', roundId: 'slices', step: 1, completed: true }, ['basics/slices'], '/learn/go/basics/maps'],
-  ['round removed from curriculum', { unitId: 'gone', roundId: 'x', step: 1, completed: false }, ['basics/maps'], '/learn/go/basics/slices'],
-] as const)('continueTarget: %s', (_, last, completed, href) => {
-  expect(continueTarget('go', curriculum, { last, completed: [...completed] })?.href ?? null).toBe(href)
+  ['no last', null, [], false, null, null],
+  ['unfinished round stays', { unitId: 'basics', roundId: 'maps', step: 2, completed: false }, [], false, 'maps', 'slices'],
+  ['finished round goes to next round', { unitId: 'basics', roundId: 'maps', step: 4, completed: true }, ['basics/maps'], true, null, 'slices'],
+  ['reading a completed round again offers both', { unitId: 'basics', roundId: 'maps', step: 2, completed: true }, ['basics/maps'], false, 'maps', 'slices'],
+  ['next round already done has no target', { unitId: 'basics', roundId: 'maps', step: 1, completed: true }, ['basics/maps', 'basics/slices'], true, null, null],
+  ['last round done goes back to a skipped one', { unitId: 'basics', roundId: 'slices', step: 1, completed: true }, ['basics/slices'], true, null, 'maps'],
+  ['round removed from curriculum', { unitId: 'gone', roundId: 'x', step: 1, completed: false }, ['basics/maps'], false, null, 'slices'],
+] as const)('continueTarget: %s', (_, last, completed, finished, here, next) => {
+  const target = continueTarget(curriculum, { last, completed: [...completed] }, finished)
+  expect([target.here?.roundId ?? null, target.next?.roundId ?? null]).toEqual([here, next])
 })

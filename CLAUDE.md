@@ -9,7 +9,7 @@
 - 타입체크: `pnpm --filter @prolang/web content && pnpm --filter @prolang/web exec tsc --noEmit` (스크립트 없음. `src/generated/` 번들이 있어야 통과한다)
 - 린트: 설정이 없다. 타입체크와 테스트로 본다.
 - e2e: `pnpm --filter @prolang/web e2e`, 파일 하나는 `pnpm --filter @prolang/web e2e e2e/auth.spec.ts`
-  - Chromium 말고도 WebKit과 Firefox를 쓴다(`e2e/editor.spec.ts`, 여러 파일은 `e2e/files.spec.ts`). 없으면 `pnpm --filter @prolang/web exec playwright install webkit firefox`. 편집기 안쪽(`.cm-*`)의 모양은 `globals.css`가 아니라 `src/code/editorTheme.ts`에 적는다.
+  - Chromium 말고도 WebKit과 Firefox를 쓴다(`e2e/editor.spec.ts`, 여러 파일은 `e2e/files.spec.ts`, 보던 화면은 `e2e/resume.spec.ts`). 없으면 `pnpm --filter @prolang/web exec playwright install webkit firefox`. 편집기 안쪽(`.cm-*`)의 모양은 `globals.css`가 아니라 `src/code/editorTheme.ts`에 적는다.
   - 돌 때마다 `next build`를 새로 한다. 내용은 `test/fixtures/content`, DB는 메모리라 `content/go`와 다르다.
   - `toolchain/go/dist/`가 있어야 뜬다. 새 워크트리에는 없으니 `pnpm toolchain:build`를 하거나 다른 체크아웃의 `toolchain/go/dist/`를 복사한다.
   - 복습처럼 하루 뒤에 열리는 화면은 `e2e/today-review.spec.ts`의 `passDays`로 연다. 서버에 붙인 `e2e/time-server.ts`가 그 사용자의 기록을 며칠 앞으로 옮긴다. 앱 코드와 배포에는 없다.
@@ -69,6 +69,8 @@ Playwright에서는 `browser.newContext({ storageState: 'playwright/.auth/dev.js
 ## 헷갈리기 쉬운 것
 
 - Next.js 16이라 학습 데이터와 API가 다르다. `apps/web/AGENTS.md`대로 `node_modules/next/dist/docs/`를 먼저 읽는다.
+- 보던 화면(`round_place`, `src/progress/place.ts`)과 끝낸 것(`round_progress.completed_at`)은 다른 값이다. 화면은 문제 id로 기억한다. 레슨에서 화면을 빼면 있던 번호에서 가장 가까운 화면이 열린다. 저장은 `src/progress/placeQueue.ts`가 뒤에서 보내고 화면은 기다리지 않는다.
+- DB 구조는 `src/db/schema.ts`를 고치고 `pnpm --filter @prolang/web db:generate`로 `drizzle/`에 파일을 만든다. 운영 DB에는 배포의 `prebuild`가, PGlite에는 서버가 뜰 때 적용한다.
 - 코드의 `pitfall`(파일·타입·필드·`data-pitfall`)은 지금 기획의 "밑구조·관례"를 가리키는 옛 이름이다. 바꾸는 일은 `TODO.md`에 남아 있다.
 - 랜딩·소개 문구는 핵심 메시지로 시작한다: 쓰기보다 읽기, 새 언어를 100% 배울 필요 없음, 처음 보는 언어도 대충 읽고 시킨 대로 짰는지 판단할 수 있는 데까지. 어긋난 줄 찾기는 그 안의 연습 하나다. 언어의 특성, 문법 설탕, 최적화는 뒤 단계다.
 - 예시와 문제에 컴파일러·`go vet`·테스트가 잡는 버그(무시한 에러, nil map 등)를 쓰지 않는다. 오너가 "함정 찾기" 방향을 2026-12-15에 버렸다.

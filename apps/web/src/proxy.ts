@@ -13,6 +13,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // 로그인 없이 열리는 경로: 로그인 화면, 인증 API, Next 정적 파일, 파비콘, 실행기 산출물, 개발용 실행기 확인 페이지.
-  matcher: ['/((?!login|api/auth|_next|artifacts|favicon\\.ico|icon\\.svg|apple-icon\\.png|runner-check).*)'],
+  // 로그인 없이 열리는 경로: 로그인 화면, 인증 API, 보던 화면 저장(로그인이 풀렸으면 스스로 401을 준다), Next 정적 파일, 파비콘, 실행기 산출물, 개발용 실행기 확인 페이지.
+  matcher: ['/((?!login|api/auth|api/place|_next|artifacts|favicon\\.ico|icon\\.svg|apple-icon\\.png|runner-check).*)'],
 }

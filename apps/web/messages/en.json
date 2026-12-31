@@ -128,7 +128,14 @@
     "nextReview": "Nothing to review right now. The next review opens {time}.",
     "noReviewYet": "Solve problems in a lesson and reviews start a day later.",
     "soonLesson": "Coming soon",
-    "progressOpen": "{done} of {total} open lessons done"
+    "progressOpen": "{done} of {total} open lessons done",
+    "seen": "You were on screen {n} of {total} in {round}.",
+    "seenUnsolved": "You reached the end of {round} without answering any problems.",
+    "seenDone": "You finished {round}.",
+    "nextLesson": "Open the next lesson, {round}",
+    "rowSeen": "Screen {n} of {total}",
+    "rowUnsolved": "No problems answered",
+    "rowLast": "Last viewed"
   },
   "round": {
     "done": "Lesson done",
@@ -168,7 +175,9 @@
       "open": "Try it",
       "note": "This one is optional. The lesson is already done.",
       "back": "Back to the end screen"
-    }
+    },
+    "fromStart": "Start over",
+    "unsolved": "You haven't answered any problems yet. Answer at least one to mark this lesson complete."
   },
   "card": {
     "output": "Output",

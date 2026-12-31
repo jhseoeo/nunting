@@ -1,20 +1,19 @@
-// "이어서 하기" 목적지. 마지막으로 연 회차를 안 끝냈으면 그 단계, 끝냈으면 그 뒤로 아직 안 끝낸 회차(없으면 앞에서 건너뛴 회차).
-// 아직 아무것도 안 열었거나 레슨을 다 끝냈으면 null.
+// 첫 화면의 "이어서 하기"가 여는 레슨.
+// here: 마지막으로 보던 레슨. 끝까지 보고 끝냈으면(finished) 볼 것이 없으니 null이다.
+// next: 그 뒤로 아직 안 끝낸 레슨(없으면 앞에서 건너뛴 레슨). 아직 아무것도 안 열었거나 다 끝냈으면 null.
 import { lessonOrder } from '../content/outline.ts'
 import type { Curriculum } from '../content/schema.ts'
-import type { LanguageId } from '../languages.ts'
-import { roundPath } from '../paths.ts'
 import type { HomeProgress } from './repo.ts'
 
-export function continueTarget(
-  language: LanguageId,
-  c: Curriculum,
-  { last, completed }: HomeProgress,
-): { href: string; unitId: string; roundId: string } | null {
-  if (!last) return null
+export type LessonRef = { unitId: string; roundId: string }
+
+export function continueTarget(c: Curriculum, { last, completed }: HomeProgress, finished: boolean): { here: LessonRef | null; next: LessonRef | null } {
+  if (!last) return { here: null, next: null }
   const rounds = lessonOrder(c).map(({ unitId, roundId }) => ({ unitId, roundId }))
   const at = rounds.findIndex((r) => r.unitId === last.unitId && r.roundId === last.roundId)
-  if (at >= 0 && !last.completed) return { href: roundPath(language, last.unitId, last.roundId, last.step), ...rounds[at]! }
-  const next = [...rounds.slice(at + 1), ...rounds.slice(0, at + 1)].find((r) => !completed.includes(`${r.unitId}/${r.roundId}`))
-  return next ? { href: roundPath(language, next.unitId, next.roundId), ...next } : null
+  const others = at < 0 ? rounds : [...rounds.slice(at + 1), ...rounds.slice(0, at)]
+  return {
+    here: at >= 0 && !finished ? rounds[at]! : null,
+    next: others.find((r) => !completed.includes(`${r.unitId}/${r.roundId}`)) ?? null,
+  }
 }

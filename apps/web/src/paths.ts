@@ -16,6 +16,9 @@ export function reviewPath(lang: LanguageId, step?: string): string {
   return step === undefined ? base : `${base}?step=${encodeURIComponent(step)}`
 }
 
+// 보던 화면을 알리는 곳 (app/api/place/route.ts)
+export const placePath = '/api/place'
+
 export function dexPath(lang: LanguageId): string {
   return `/dex/${lang}`
 }

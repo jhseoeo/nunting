@@ -1,6 +1,7 @@
 // 선택 쓰기 문제: 레슨을 끝낸 화면에서만 열고, 안 풀어도 레슨은 끝난다. 회차 maps는 5단계, 6은 끝 화면, 7이 선택 문제다.
 import { readFileSync } from 'node:fs'
 import { expect, test, type Page } from './fixtures'
+import { finishMaps } from './lesson-helpers'
 
 test.use({ locale: 'ko-KR' })
 
@@ -15,13 +16,11 @@ async function finish(page: Page) {
 }
 
 test('skipping the optional problem still finishes the lesson', async ({ page }) => {
-  await finish(page)
+  await finishMaps(page)
+  await page.goto('/learn/go/basics/maps?step=6')
+  await expect(page.locator('[data-unsolved]')).toHaveCount(0)
   await expect(offer(page)).toContainText('함수 직접 써 보기 (선택)')
   await expect(offer(page).getByRole('button', { name: '써 보기' })).not.toHaveClass(/btn-primary/)
-  await expect(async () => {
-    await page.goto('/learn/go')
-    await expect(page.getByRole('img', { name: '완료' })).toHaveCount(1, { timeout: 1000 })
-  }).toPass()
 })
 
 test('opening, reloading and leaving the optional problem', async ({ page }) => {

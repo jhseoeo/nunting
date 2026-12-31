@@ -2,6 +2,7 @@
 // 문제는 test/fixtures/content/typescript의 review.change.001: 고칠 곳은 바뀌지 않은 load.ts 4번 줄이고 sum.ts 4번 줄도 받아 준다.
 // review.change.002는 코드가 같고 계산대가 금액을 숫자로 보내서 고칠 것이 없다. 001을 풀고 이레 뒤에 나온다.
 import { expect, test, type Page } from './fixtures'
+import { finishUnsolved } from './lesson-helpers'
 import { TIME_PORT } from './time-port'
 
 test.use({ locale: 'ko-KR', viewport: { width: 1024, height: 768 } })
@@ -18,14 +19,10 @@ const answerSummary = (page: Page) => press(page, '주문 수와 합계를 한 �
 
 test.beforeEach(async ({ page, user }) => {
   // 문제는 풀지 않고 레슨만 끝낸다. 이튿날 할 복습은 변경 리뷰 하나다.
-  await page.goto('/learn/typescript/types/erased-types?step=5')
-  await page.getByRole('button', { name: '다음', exact: true }).click()
-  await expect(page.getByText('레슨 끝', { exact: true })).toBeVisible()
-  await expect(async () => {
-    await page.goto('/learn/typescript')
-    await expect(page.locator('ol').getByRole('img', { name: '완료' })).toHaveCount(1, { timeout: 1000 })
-    await expect(page.locator('[data-todo]').getByRole('link', { name: /복습/ })).toHaveCount(0)
-  }).toPass()
+  await finishUnsolved(page, 'typescript', 'types', 'erased-types')
+  await page.goto('/learn/typescript')
+  await expect(page.locator('ol').getByRole('img', { name: '완료' })).toHaveCount(1)
+  await expect(page.locator('[data-todo]').getByRole('link', { name: /복습/ })).toHaveCount(0)
   expect((await page.request.post(`http://127.0.0.1:${TIME_PORT}/?email=${encodeURIComponent(user.email)}&days=1`)).ok()).toBe(true)
   await page.goto('/learn/typescript')
   await page.locator('[data-todo]').getByRole('link', { name: '오늘 복습 1개 풀기' }).click()

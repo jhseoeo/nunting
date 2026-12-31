@@ -12,10 +12,12 @@ import { requireOpenLanguage } from '@/language-param'
 import { RoundSession } from '@/learn/RoundSession'
 import { roundLabel } from '@/learn/roundLabel'
 import { problemSteps } from '@/learn/steps'
+import { urlIndex } from '@/learn/stepNumber'
 import { getLearnedConcepts, getRoundAttempts, openRoundExtras, outcomesOf } from '@/mastery/repo'
 import { missingPrereqs } from '@/mastery/schedule'
 import { languageName } from '@/languages'
 import { learnPath, roundPath } from '@/paths'
+import { cardCount, getPlace, lessonScreens, placeIndex } from '@/progress/place'
 
 export default async function RoundPage({
   params,
@@ -27,8 +29,8 @@ export default async function RoundPage({
   const { lang, unitId, roundId } = await params
   const language = requireOpenLanguage(lang)
   const { step, card } = await searchParams
-  const resuming = typeof step === 'string'
-  const user = await requirePageUser(roundPath(language, unitId, roundId, resuming ? step : undefined))
+  const asked = typeof step === 'string'
+  const user = await requirePageUser(roundPath(language, unitId, roundId, asked ? step : undefined))
   const found = findRound(language, unitId, roundId)
   if (!found) notFound()
   const { unit, round } = found
@@ -37,7 +39,10 @@ export default async function RoundPage({
   const content = getContent(language)
   const db = getDb()
 
-  // 복습 문제 (설계 3.6). 새로 열 때(?step 없음) 고르고 저장해 두고, 이어서 할 때는 저장한 것을 그대로 쓴다.
+  // 주소에 자리가 없으면 보던 화면에서 연다. 끝까지 보고 끝낸 레슨은 처음부터 새로 연다.
+  const place = await getPlace(db, user.id, language, unit.id, round)
+  const resuming = asked || (place !== null && !(place.completed && place.screen === null))
+  // 복습 문제 (설계 3.6). 새로 열 때 고르고 저장해 두고, 이어서 할 때는 저장한 것을 그대로 쓴다.
   const learned = await getLearnedConcepts(db, user.id, language, content, round)
   const extras = await openRoundExtras(db, user.id, language, content, unit.id, round, { resuming, learned, now: new Date() })
   const attempts = await getRoundAttempts(db, user.id, language, unit.id, round.id)
@@ -45,13 +50,18 @@ export default async function RoundPage({
   const missing = missingPrereqs(language, content, round, learned)
   const conceptName = new Map(content.concepts.map((c) => [c.id, pickText(c.name, locale)]))
 
-  const cards = [round.card, ...(round.moreCards ?? [])]
-  const base = [...cards, ...round.practice, ...round.assessment]
+  const cards = cardCount(round)
+  const base = lessonScreens(round)
   const steps = [
-    ...(await problemSteps(language, base, locale, { lessonCard: round.card, attempts })),
+    ...(await problemSteps(language, base, locale, { lessonCard: round.card, attempts, ...(resuming && place && { cards: place.cards }) })),
     ...(await problemSteps(language, extras, locale, { review: true, attempts })).map((step) => ({ ...step, extra: true })),
   ]
   const optional = await problemSteps(language, round.optional ?? [], locale)
+  const initialIndex = asked
+    ? urlIndex(step, typeof card === 'string' ? card : null, cards, steps.length + optional.length)
+    : resuming && place
+      ? placeIndex([...base, ...extras], place)
+      : 0
   const nr = nextRound(content.curriculum, unit.id, round.id)
 
   const heading = (
@@ -93,10 +103,11 @@ export default async function RoundPage({
       steps={steps}
       optional={optional}
       next={nr ? roundPath(language, nr.unitId, nr.roundId) : null}
-      initialStep={Number(typeof step === 'string' ? step : 1)}
-      cards={cards.length}
-      initialCard={Number(typeof card === 'string' ? card : 1)}
+      initialIndex={initialIndex}
+      cards={cards}
+      fresh={!resuming}
       before={before}
+      renderId={crypto.randomUUID()}
     />
   )
 }

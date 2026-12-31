@@ -2,7 +2,7 @@
 // 가입과 레슨을 한 번만 하려고 하나로 묶었다. 문제는 test/fixtures/content/go의 review.slice-window.001(두 곳),
 // review.zero-value.001(한 곳), review.zero-value.002(고칠 것 없음)이고 레슨에는 나오지 않는다.
 import { expect, test, type Page } from './fixtures'
-import { line as lessonLine, mark as lessonMark, submit as lessonSubmit } from './review-helpers'
+import { finishMaps } from './lesson-helpers'
 import { TIME_PORT } from './time-port'
 
 test.use({ locale: 'ko-KR' })
@@ -44,32 +44,8 @@ async function finish(page: Page) {
   await expect(done).toBeVisible()
 }
 
-// 하나뿐인 maps 레슨을 쓰기만 빼고 다 맞힌다.
-async function finishLesson(page: Page) {
-  await page.goto('/learn/go/basics/maps?step=2')
-  await step(page, 'quiz.maps.001').getByRole('button', { name: '3 0 true 0 false' }).click()
-  await next(page)
-  await next(page)
-  await lessonMark(page, 18, '안쪽 map이 nil이라 panic')
-  await lessonSubmit(page)
-  await expect(lessonLine(page, 18)).toHaveAttribute('data-state', 'correct')
-  await next(page)
-  const brief = step(page, 'brief.nil-map-write.001')
-  await brief.getByLabel('조건 1', { exact: true }).fill('[ok] 안쪽 map을 만들어 줘')
-  await brief.getByLabel('조건 2', { exact: true }).fill('[ok] 자른 slice는 복사해 줘')
-  await brief.getByRole('button', { name: '제출', exact: true }).click()
-  await expect(brief.locator('[data-condition][data-verdict="covered"]')).toHaveCount(2)
-  await next(page)
-  await expect(page.getByText('레슨 끝', { exact: true })).toBeVisible()
-  // 끝낸 것은 기다리지 않고 저장한다. 저장되기 전에 날을 넘기지 않는다.
-  await expect(async () => {
-    await page.goto('/learn/go')
-    await expect(page.locator('ol').getByRole('img', { name: '완료' })).toHaveCount(1, { timeout: 1000 })
-  }).toPass()
-}
-
 test("today's review from opening it to the last screen, over several days", async ({ page, user }) => {
-  await finishLesson(page)
+  await finishMaps(page)
   await passDays(page, user.email, 1)
 
   await test.step('레슨을 다 끝낸 트랙에서 복습이 주 버튼이고, 누르면 열린다', async () => {

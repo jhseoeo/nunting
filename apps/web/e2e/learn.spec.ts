@@ -8,7 +8,7 @@ test('unit list lists rounds in order and opens a round', async ({ page }) => {
   const rounds = page.locator('main ol').getByRole('link', { name: /map/ })
   await expect(rounds).toHaveCount(1) // candidate 회차(maps-draft)는 없다
   await rounds.click()
-  await expect(page).toHaveURL(/\/learn\/go\/basics\/maps$/)
+  await expect(page).toHaveURL(/\/learn\/go\/basics\/maps\?step=1$/)
   await expect(page.getByText('1 / 5')).toBeVisible()
 })
 

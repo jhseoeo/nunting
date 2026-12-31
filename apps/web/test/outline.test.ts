@@ -30,11 +30,11 @@ test('next lesson and continue follow the outline and skip what is not written y
   expect(nextRound(c, 'new', 'c')).toEqual({ unitId: 'old', roundId: 'b' })
   expect(nextRound(c, 'old', 'a')).toBeNull()
   const at = (roundId: string, completed: boolean, done: string[]) =>
-    continueTarget('go', c, { last: { unitId: 'old', roundId, step: 3, completed }, completed: done })
-  expect(at('b', false, [])).toMatchObject({ href: '/learn/go/old/b?step=3' }) // 풀던 자리는 순서가 바뀌어도 그대로
-  expect(at('b', true, ['old/b'])).toMatchObject({ unitId: 'old', roundId: 'a' })
-  expect(at('a', true, ['old/a', 'old/b'])).toMatchObject({ unitId: 'new', roundId: 'c' })
-  expect(at('a', true, ['old/a', 'old/b', 'new/c'])).toBeNull()
+    continueTarget(c, { last: { unitId: 'old', roundId, step: 3, completed }, completed: done }, completed)
+  expect(at('b', false, []).here).toEqual({ unitId: 'old', roundId: 'b' }) // 보던 레슨는 순서가 바뀌어도 그대로
+  expect(at('b', true, ['old/b']).next).toEqual({ unitId: 'old', roundId: 'a' })
+  expect(at('a', true, ['old/a', 'old/b']).next).toEqual({ unitId: 'new', roundId: 'c' })
+  expect(at('a', true, ['old/a', 'old/b', 'new/c'])).toEqual({ here: null, next: null })
 })
 
 // 진도는 단원 id와 회차 id로 저장돼 있다. 여기 적힌 짝이 바뀌면 이미 푼 사람의 완료 표시와 주소가 사라진다.

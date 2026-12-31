@@ -77,12 +77,3 @@ export function mergeOutcome(
   if (type === 'quiz' || before.clean) return before
   return { result: before.result, fixed: before.fixed || (before.result !== 'correct' && (now.fixed || now.result === 'correct')) }
 }
-
-// "이어서 하기"가 열 단계(1부터). 저장한 단계의 문제에 이미 답했으면 그 뒤로 아직 안 푼 첫 단계로 간다.
-// 진도는 번호로 저장하므로 레슨 가운데에 문제가 생기면 한 칸씩 밀리는데, 그때도 푼 문제로 되돌아가지 않는다.
-export function resumeStep(ids: string[], step: number, answered: (id: string) => boolean): number {
-  const at = Math.min(Math.max(step, 1), ids.length)
-  if (!answered(ids[at - 1]!)) return at
-  const next = ids.findIndex((id, i) => i >= at && !answered(id))
-  return next < 0 ? ids.length : next + 1
-}

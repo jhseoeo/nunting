@@ -363,9 +363,23 @@ export function LiveCode({
   useRunKey(panel, go)
 
   // 답을 고르면 처음 코드를 돌려 보여 준다. 이미 돌렸거나 고쳐 놓은 코드가 있으면 그대로 둔다.
+  const showAnswer = useRef(() => {})
   useEffect(() => {
-    if (answered && !last && !edited && !busy) void run()
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 답을 고른 순간 한 번
+    showAnswer.current = () => {
+      if (!last && !edited && !busy) void run()
+    }
+  })
+  // 레슨을 이어서 열면 앞 화면들의 답도 되살아난다. 숨어 있는 화면은 볼 때 돌려서 지금 화면이 기다리지 않게 한다.
+  useEffect(() => {
+    if (!answered) return
+    if (panel.current!.offsetParent) return showAnswer.current()
+    const seen = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return
+      seen.disconnect()
+      showAnswer.current()
+    })
+    seen.observe(panel.current!)
+    return () => seen.disconnect()
   }, [answered])
 
   // 고친 파일을 모두 처음 코드로. 닫힌 파일도 되돌리기로 다시 살릴 수 있다.

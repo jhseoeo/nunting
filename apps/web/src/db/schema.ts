@@ -3,7 +3,8 @@
 import { bigserial, date, index, integer, jsonb, pgTable, primaryKey, text, timestamp } from 'drizzle-orm/pg-core'
 import { user } from './auth-schema.ts'
 
-// 회차별 진행. 마지막으로 연 회차(updatedAt 최신)가 "이어서 하기" 위치다.
+// 회차별 진행. 마지막으로 본 회차(updatedAt 최신)와 끝낸 때. 어느 화면을 보고 있었는지는 round_place에 있다.
+// step은 설명 카드를 몇 장이든 1로 세는 단계 번호다. round_place가 없던 때의 기록과 되돌린 옛 코드가 읽는다.
 export const roundProgress = pgTable(
   'round_progress',
   {
@@ -89,6 +90,29 @@ export const roundExtras = pgTable(
     roundId: text('round_id').notNull(),
     problems: jsonb('problems').$type<string[]>().notNull(),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.language, t.unitId, t.roundId] })],
+)
+
+// 회차마다 마지막으로 보던 화면. 끝낸 것(round_progress.completed_at)과는 다른 값이라 표를 나눴다.
+// screen은 화면(문제)의 id이고 끝 화면이면 null이다. 그 화면이 레슨에서 없어졌을 때만 position(1부터)으로 가까운 화면을 찾는다.
+// tab과 seq는 한 탭에서 보낸 저장이 순서가 바뀌어 도착해도 나중 것이 남게 한다. 탭이 다르면 본 때(seen_at)로 정한다.
+// cards는 설명 카드에서 고른 보기나 해 본 개수. 시도 기록이 아니라서 숙련도와 복습에는 쓰지 않는다.
+export const roundPlace = pgTable(
+  'round_place',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    language: text('language').notNull(),
+    unitId: text('unit_id').notNull(),
+    roundId: text('round_id').notNull(),
+    screen: text('screen'),
+    position: integer('position').notNull(),
+    seenAt: timestamp('seen_at', { withTimezone: true }).notNull(),
+    tab: text('tab').notNull(),
+    seq: integer('seq').notNull(),
+    cards: jsonb('cards').$type<Record<string, number>>().notNull().default({}),
   },
   (t) => [primaryKey({ columns: [t.userId, t.language, t.unitId, t.roundId] })],
 )

@@ -15,6 +15,7 @@ const ROUNDS = 3
 
 async function runVisibleTest(page: Page) {
   const run = page.locator('[data-step]:visible').getByRole('button', { name: '보이는 테스트 실행', exact: true })
+  await expect(page.locator('[data-step]:visible')).toHaveCount(1) // 두 번째부터는 보던 화면에서 열린다. 다 뜨기 전에 다음을 누르면 지나친다
   await expect(async () => {
     if ((await run.count()) === 0) await page.getByRole('button', { name: '다음', exact: true }).click({ timeout: 1000 })
     await expect(run).toBeVisible({ timeout: 500 })

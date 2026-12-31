@@ -17,12 +17,12 @@ import { WriteStep } from './WriteStep'
 
 // 문제 id 목록을 학습 화면의 단계로. 회차와 복습이 같이 쓴다. review: 복습으로 내는 문제인지.
 // lessonCard: 레슨에 든 문제면 그 레슨의 설명 카드. 앞 단계에 있어서 틀려도 답 밑에 다시 넣지 않는다.
-// attempts: 이번에 연 뒤에 낸 답. 답이 열린 문제는 열린 채로 되살린다.
+// attempts: 이번에 연 뒤에 낸 답. 답이 열린 문제는 열린 채로 되살린다. cards: 설명 카드에서 고른 보기나 해 본 개수 (카드 id → 번호).
 export function problemSteps(
   language: LanguageId,
   ids: string[],
   locale: Locale,
-  opts: { review?: boolean; lessonCard?: string; attempts?: Map<string, AttemptRow[]> } = {},
+  opts: { review?: boolean; lessonCard?: string; attempts?: Map<string, AttemptRow[]>; cards?: Record<string, number> } = {},
 ): Promise<RoundStep[]> {
   const content = getContent(language)
   // 고칠 것 없는 리뷰가 든 레슨은 리뷰마다 개수를 숨긴다. 하나만 숨기면 숨긴 것이 힌트가 된다.
@@ -38,6 +38,7 @@ export function problemSteps(
       const card = v.type === 'quiz' ? await conceptCard(content, p.concepts, locale) : undefined
       const saved = await savedAnswer(content, p, opts.attempts?.get(id) ?? [], locale)
       const names = openedNames(saved)
+      const kept = v.type === 'card' && opts.cards && Object.hasOwn(opts.cards, id) ? opts.cards[id] : undefined
       const concepts = p.concepts.flatMap((c) => content.concepts.find((x) => x.id === c) ?? []).map((c) => pickText(c.name, locale))
       return {
         id: v.id,
@@ -46,18 +47,18 @@ export function problemSteps(
         label: problemLabel(p, locale),
         // 리뷰와 조건 쓰기의 이름은 답을 연 뒤에만 보낸다. 그 전에는 페이지 데이터에도 없다.
         names: names ?? (v.type === 'quiz' || v.type === 'write' ? concepts : []),
-        opened: names !== null || saved?.type === 'quiz',
+        opened: names !== null || saved?.type === 'quiz' || (v.type === 'card' && kept !== undefined && (!v.tries || kept >= v.tries.length)),
         ...(v.type === 'card' && (v.predict || v.tries) && { waits: true }),
-        node: renderStep(v, { hideCounts, lessonCard: opts.lessonCard }, card?.id === opts.lessonCard ? undefined : card, saved),
+        node: renderStep(v, { hideCounts, lessonCard: opts.lessonCard }, card?.id === opts.lessonCard ? undefined : card, saved, kept),
       }
     }),
   )
 }
 
-function renderStep(v: ProblemView, { hideCounts, lessonCard }: { hideCounts: boolean; lessonCard?: string }, card?: LessonCard, saved?: SavedAnswer) {
+function renderStep(v: ProblemView, { hideCounts, lessonCard }: { hideCounts: boolean; lessonCard?: string }, card?: LessonCard, saved?: SavedAnswer, kept?: number) {
   switch (v.type) {
     case 'card':
-      return <CardStep view={v} />
+      return <CardStep view={v} kept={kept} />
     case 'quiz':
       return <QuizStep view={v} card={card} saved={saved?.type === 'quiz' ? saved : undefined} />
     case 'write':

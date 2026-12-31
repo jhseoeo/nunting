@@ -31,13 +31,12 @@ test('two cards count as one step in the address and in the saved progress', asy
   await page.goto(`${ROUND}?step=2`)
   await expect(step(page, 'quiz.erased-types.001')).toBeVisible()
   await expect(page.getByText('3 / 6')).toBeVisible()
-  const resume = page.getByRole('link', { name: /이어서 하기/ })
   await expect(async () => {
     await page.goto('/learn/typescript')
-    await expect(resume).toHaveAttribute('href', `${ROUND}?step=2`, { timeout: 1000 })
+    await expect(page.locator('[data-last-place]')).toContainText('6화면 중 3번째', { timeout: 1000 })
   }).toPass()
 
-  await page.goto(ROUND)
+  await page.goto(`${ROUND}?step=1`)
   await next(page)
   await expect(page).toHaveURL(/\?step=1&card=2$/)
   await expect(page.getByText('2 / 6')).toBeVisible()
