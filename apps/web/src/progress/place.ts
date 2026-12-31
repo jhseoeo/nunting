@@ -71,13 +71,24 @@ export async function getPlace(db: Db, userId: string, language: LanguageId, uni
   return { screen, position, completed: !!progress?.completedAt, cards: place?.cards ?? {} }
 }
 
-// 한 언어의 레슨마다 보던 화면 (단원 id/회차 id → 자리). 목록과 첫 화면이 쓴다.
-export async function getPlaces(db: Db, userId: string, language: LanguageId, content: ContentBundle): Promise<Map<string, LessonPlace>> {
-  const mine = (t: typeof roundPlace | typeof roundProgress) => and(eq(t.userId, userId), eq(t.language, language))
+type PlaceRows = { progress: (typeof roundProgress.$inferSelect)[]; places: (typeof roundPlace.$inferSelect)[] }
+
+// 한 사람의 기록. language를 안 주면 모든 언어의 것을 한 번에 읽는다.
+export async function getPlaceRows(db: Db, userId: string, language?: LanguageId): Promise<PlaceRows> {
+  const mine = (t: typeof roundPlace | typeof roundProgress) => and(eq(t.userId, userId), language && eq(t.language, language))
   const [progress, places] = await Promise.all([
     db.select().from(roundProgress).where(mine(roundProgress)),
     withoutTable(db.select().from(roundPlace).where(mine(roundPlace)), []),
   ])
+  return { progress, places }
+}
+
+// 한 언어의 레슨마다 보던 화면 (단원 id/회차 id → 자리). 목록과 메인이 쓴다.
+export async function getPlaces(db: Db, userId: string, language: LanguageId, content: ContentBundle): Promise<Map<string, LessonPlace>> {
+  return placesOf(content, await getPlaceRows(db, userId, language))
+}
+
+export function placesOf(content: ContentBundle, { progress, places }: PlaceRows): Map<string, LessonPlace> {
   const of = <T extends { unitId: string; roundId: string }>(rows: T[]) => new Map(rows.map((r) => [`${r.unitId}/${r.roundId}`, r]))
   const [byProgress, byPlace] = [of(progress), of(places)]
   const out = new Map<string, LessonPlace>()

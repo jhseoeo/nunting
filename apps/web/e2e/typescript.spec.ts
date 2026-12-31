@@ -53,9 +53,7 @@ test('two cards count as one step in the address and in the saved progress', asy
 
 test('a new learner picks TypeScript, finishes the lesson and the next day’s review', async ({ page, user }) => {
   await page.goto('/')
-  await expect(page).toHaveURL(/\/learn\/go$/)
-  await expect(others(page)).toHaveText(['Python', 'TypeScript'])
-  await others(page).last().click()
+  await page.getByRole('main').getByRole('link', { name: /^TypeScript/ }).click()
   await expect(page).toHaveURL(/\/learn\/typescript$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('TypeScript')
   await expect(page.locator('[data-only-lesson]')).toHaveText('TypeScript 레슨은 지금 이 하나가 전부예요.')
@@ -103,13 +101,13 @@ test('a new learner picks TypeScript, finishes the lesson and the next day’s r
   await expect(page.getByRole('heading', { name: 'TypeScript 도감', exact: true })).toBeVisible()
   await expect(others(page)).toHaveText(['Go', 'Python'])
 
-  // 진도와 복습은 언어마다 따로다. 첫 화면은 마지막으로 공부한 언어를 연다.
+  // 진도와 복습은 언어마다 따로다. 메인은 어느 언어를 끝냈는지 말한다.
   await others(page).first().click()
   await expect(page).toHaveURL(/\/dex\/go$/)
   await page.goto('/learn/go')
   await expect(page.locator('ol').getByRole('img', { name: '완료' })).toHaveCount(0)
   await page.goto('/')
-  await expect(page).toHaveURL(/\/learn\/typescript$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('TypeScript 레슨 1개를 모두 끝냈어요.')
 
   // 다음 날. Go 화면은 TypeScript에 복습이 있다고 알리지만 자기 할 일에는 넣지 않는다.
   const moved = await page.request.post(`http://127.0.0.1:${TIME_PORT}/?email=${encodeURIComponent(user.email)}&days=1`)

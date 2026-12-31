@@ -4,9 +4,8 @@ import { anonTest, expect, test } from './fixtures'
 anonTest.use({ locale: 'ko-KR' })
 test.use({ locale: 'ko-KR' })
 
-test('home goes to the Go lessons; coming-soon languages are listed but cannot be entered', async ({ page }) => {
-  await page.goto('/')
-  await expect(page).toHaveURL(/\/learn\/go$/)
+test('coming-soon languages are listed under the lessons but cannot be entered', async ({ page }) => {
+  await page.goto('/learn/go')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Go')
   const soon = page.locator('[data-soon]')
   await expect(soon).toHaveText('Rust는 준비 중이에요.')

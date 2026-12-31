@@ -27,6 +27,7 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
   const user = await requirePageUser(learnPath(language))
   const locale = (await getLocale()) as Locale
   const t = await getTranslations('home')
+  const tm = await getTranslations('main')
   const content = getContent(language)
   const { curriculum, concepts } = content
   const now = new Date()
@@ -74,6 +75,9 @@ export default async function UnitList({ params }: { params: Promise<{ lang: str
           <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
             <h1 className="text-headline-lg">{languageName(language)}</h1>
             <LanguageLinks current={language} path={learnPath} due={Object.fromEntries(otherDue)} />
+            <Link href="/" className="font-semibold text-soft underline underline-offset-4 hover:text-ink">
+              {tm('back')}
+            </Link>
           </div>
           <p className="text-soft tabular-nums">{t(unwritten ? 'progressOpen' : 'progress', { done: done.size, total })}</p>
         </div>

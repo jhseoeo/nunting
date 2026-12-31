@@ -14,6 +14,7 @@ const count = (page: Page) => page.locator('[data-lesson-belt]').getByText(/^\d+
 const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
 const place = (page: Page) => page.locator('[data-last-place]')
 const row = (page: Page, href: string) => page.locator(`ol a[href="${href}"]`)
+const lead = (page: Page) => page.locator('[data-lead]') // 메인의 카드
 const resume = (page: Page) => page.locator('[data-todo]').getByRole('link', { name: /이어서 하기/ })
 
 // 화면 하나를 넘기고 그 화면이 저장될 때까지 기다린다.
@@ -31,7 +32,7 @@ async function open(page: Page, href: string, n: string) {
 }
 
 test('a newcomer sees the first lesson and nothing to resume', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/learn/go')
   await expect(page.locator('[data-todo]').getByRole('link')).toHaveText(['map부터 시작'])
   await expect(place(page)).toHaveCount(0)
   await expect(page.locator('[data-place]')).toHaveCount(0)
@@ -44,9 +45,12 @@ test('a card that was only read is where the lesson opens again, from home, the 
   await open(page, TS, '1 / 6')
   await turn(page, '다음', 'card.erased-types.002')
 
-  await test.step('첫 화면이 어디까지 봤는지 말하고, 한 번 누르면 그 화면이다', async () => {
+  await test.step('메인과 목록이 어디까지 봤는지 말하고, 한 번 누르면 그 화면이다', async () => {
     await page.goto('/')
-    await expect(page).toHaveURL(/\/learn\/typescript$/)
+    await expect(lead(page)).toContainText('6화면 중 2번째')
+    await lead(page).getByRole('link').click()
+    await expect(count(page)).toHaveText('2 / 6')
+    await page.goto('/learn/typescript')
     await expect(place(page)).toHaveText(/ 레슨의 6화면 중 2번째를 보고 있었어요\.$/)
     await expect(row(page, TS).locator('[data-place]')).toContainText('보던 레슨 2 / 6')
     await resume(page).click()
@@ -63,6 +67,8 @@ test('a card that was only read is where the lesson opens again, from home, the 
     await open(page, MAPS, '1 / 5')
     await turn(page, '다음', 'quiz.maps.001')
     await page.goto('/')
+    await expect(lead(page)).toContainText('5화면 중 2번째')
+    await page.goto('/learn/go')
     await expect(place(page)).toHaveText('map 레슨의 5화면 중 2번째를 보고 있었어요.')
     await page.goto('/learn/typescript')
     await row(page, TS).click()
@@ -107,7 +113,7 @@ test('the same account picks up in a new browser', async ({ page, user, browser,
   expect(r.ok(), await r.text()).toBe(true)
   const there = await other.newPage()
   await there.goto(`${baseURL}/`)
-  await resume(there).click()
+  await lead(there).getByRole('link').click()
   await expect(count(there)).toHaveText('2 / 6')
 
   // 두 화면을 같이 열어 두면 나중에 본 쪽이 남는다. 새로고침한 탭은 보던 자리 그대로다.
@@ -116,7 +122,7 @@ test('the same account picks up in a new browser', async ({ page, user, browser,
   await expect(count(page)).toHaveText('2 / 6')
   await turn(there, '다음', 'review.erased-types.002')
   await page.goto('/')
-  await expect(place(page)).toContainText('6화면 중 4번째')
+  await expect(lead(page)).toContainText('6화면 중 4번째')
   await other.close()
 })
 
@@ -152,7 +158,7 @@ test('going back in a finished lesson keeps it finished', async ({ page }) => {
   })
 
   await test.step('다시 보던 자리와 완료가 함께 보이고 복습 날짜는 그대로다', async () => {
-    await page.goto('/')
+    await page.goto('/learn/go')
     await expect(row(page, MAPS).getByRole('img', { name: '완료' })).toBeVisible()
     await expect(row(page, MAPS).locator('[data-place]')).toContainText('2 / 5')
     await expect(page.locator('[data-next-review]')).toHaveText(review!)
@@ -191,7 +197,7 @@ test('the lesson can be read again from the start', async ({ page }) => {
   await expect(count(page)).toHaveText('1 / 5')
   await expect(page.getByRole('button', { name: '처음부터 보기' })).toHaveCount(0)
   await page.goto('/')
-  await expect(place(page)).toContainText('5화면 중 1번째')
+  await expect(lead(page)).toContainText('5화면 중 1번째')
 })
 
 test('browser back and forward land on what was last seen', async ({ page }) => {
@@ -231,5 +237,5 @@ test('pages turn while saving fails, and the place is saved once it works', asyn
   broken = false
   await page.waitForResponse((r) => r.url().endsWith('/api/place') && r.status() === 204)
   await page.goto('/')
-  await expect(place(page)).toContainText('5화면 중 3번째')
+  await expect(lead(page)).toContainText('5화면 중 3번째')
 })

@@ -55,6 +55,9 @@
       "lessons": [
         {
           "round": "falsy-values"
+        },
+        {
+          "round": "tests"
         }
       ]
     }

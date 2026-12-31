@@ -37,7 +37,7 @@ TypeScript 실행기 파일은 `pnpm --filter @prolang/web artifacts:ts`로, Pyt
 
 ## 로그인 뒤 화면 보기
 
-앱은 로그인 필수다(`apps/web/src/proxy.ts`). 로그인 없이 열리는 화면은 `/login`뿐이다.
+앱은 로그인 필수다(`apps/web/src/proxy.ts`). 로그인 없이 열리는 화면은 `/login`뿐이다. 로그인하면 메인(`/`)이 나온다. 상태(처음, 보던 중, 방금 끝냄, 다 끝냄 등)마다 다르게 그리니 고칠 때는 `test/home-view.test.ts`와 `e2e/home.spec.ts`를 함께 본다.
 dev 서버를 띄운 뒤 개발용 계정(`dev@prolang.local`) 로그인 상태를 저장한다:
 
 ```sh

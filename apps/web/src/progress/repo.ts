@@ -1,5 +1,5 @@
 // 진도와 시도 기록 저장. db를 받아서 테스트가 메모리 DB로 돌린다. 진도는 언어마다 따로다.
-import { and, desc, eq, isNotNull, sql } from 'drizzle-orm'
+import { and, desc, eq, sql } from 'drizzle-orm'
 import type { Db } from '../db/client.ts'
 import { roundProgress } from '../db/schema.ts'
 import { isLanguageId, type LanguageId } from '../languages.ts'
@@ -36,18 +36,16 @@ export async function completeRound(db: Db, userId: string, language: LanguageId
     })
 }
 
+type ProgressRow = typeof roundProgress.$inferSelect
+
 // 한 언어의 단원 목록이 쓰는 진도: 그 언어에서 마지막으로 연 회차와 끝낸 회차들.
+export function progressOf(rows: ProgressRow[]): HomeProgress {
+  const last = rows.reduce<ProgressRow | null>((a, r) => (a && a.updatedAt >= r.updatedAt ? a : r), null)
+  return { last: last && toPosition(last), completed: rows.filter((r) => r.completedAt).map((r) => `${r.unitId}/${r.roundId}`) }
+}
+
 export async function getHomeProgress(db: Db, userId: string, language: LanguageId): Promise<HomeProgress> {
-  const mine = and(eq(roundProgress.userId, userId), eq(roundProgress.language, language))
-  const [last] = await db.select().from(roundProgress).where(mine).orderBy(desc(roundProgress.updatedAt)).limit(1)
-  const done = await db
-    .select({ unitId: roundProgress.unitId, roundId: roundProgress.roundId })
-    .from(roundProgress)
-    .where(and(mine, isNotNull(roundProgress.completedAt)))
-  return {
-    last: last ? toPosition(last) : null,
-    completed: done.map((d) => `${d.unitId}/${d.roundId}`),
-  }
+  return progressOf(await db.select().from(roundProgress).where(and(eq(roundProgress.userId, userId), eq(roundProgress.language, language))))
 }
 
 // 언어와 상관없이 마지막으로 연 회차. 언어 고르는 화면의 "이어서 하기"가 쓴다.
@@ -62,6 +60,6 @@ export async function getLastPosition(db: Db, userId: string): Promise<(LastPosi
   return last && isLanguageId(last.language) ? { language: last.language, ...toPosition(last) } : null
 }
 
-function toPosition(r: typeof roundProgress.$inferSelect): LastPosition {
+function toPosition(r: ProgressRow): LastPosition {
   return { unitId: r.unitId, roundId: r.roundId, step: r.step, completed: r.completedAt !== null }
 }

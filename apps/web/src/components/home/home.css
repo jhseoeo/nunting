@@ -1,0 +1,432 @@
+/* 로그인한 사람의 메인 (/). 토큰과 버튼은 globals.css 것을 그대로 쓴다. */
+@layer components {
+  .home-page {
+    max-width: 1200px;
+    margin-inline: auto;
+    padding: 28px 20px 140px;
+  }
+  .home-page .steps {
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+  .screen-at {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    color: var(--c-soft);
+    font-size: 15px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .home-ask h1 {
+    font-size: 30px;
+    font-weight: 850;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+  .home-ask > p {
+    margin-top: 10px;
+    max-width: 34em;
+    color: var(--c-soft);
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  /* 읽기만 하는 코드 */
+  .lead-code,
+  .same-row {
+    container-type: inline-size;
+  }
+  .peek {
+    --size: 13px;
+    --least: 11px;
+    font-family: var(--font-mono);
+    font-size: clamp(var(--least), calc(100cqw / var(--len) / 0.655), var(--size)); /* 되도록 가장 긴 줄이 칸에 들어가게 줄인다 */
+    line-height: 1.8;
+    tab-size: 4;
+    white-space: pre;
+  }
+  /* 가장 작은 글자로도 안 들어가는 줄은 끝을 흐려서 더 있다고 알린다 */
+  .peek[data-wide] {
+    overflow: hidden;
+    mask-image: linear-gradient(to left, transparent, #000 36px);
+  }
+  .peek-line {
+    min-height: 1.8em;
+  }
+  .peek-line > span {
+    display: none;
+    width: 1.6em;
+    margin-right: 1.2em;
+    color: var(--c-soft);
+    text-align: right;
+  }
+
+  /* 배우던 사람: 보던 코드가 카드의 절반을 넘게 차지한다 */
+  .desk {
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--c-mat);
+  }
+  .lead {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    transition: transform 100ms ease-out;
+  }
+  .lead-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 24px 20px;
+  }
+  .lead h1 {
+    font-size: 38px;
+    font-weight: 850;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+  }
+  .lead h1 > span {
+    display: block;
+    color: var(--c-soft);
+  }
+  .lead-foot {
+    display: grid;
+    gap: 10px;
+    color: var(--c-soft);
+  }
+  .lead-go {
+    min-height: 52px;
+    padding-inline: 26px;
+    font-size: 17px;
+  }
+  /* 카드 어디를 눌러도 이어진다 */
+  .lead-go::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  a.lead-go:active {
+    transform: none; /* 버튼만 줄면 카드 전체를 누른 느낌이 없다. 카드가 함께 움직인다 */
+  }
+  .lead:has(.lead-go:active) {
+    transform: scale(0.992);
+  }
+  .lead-code {
+    overflow: hidden;
+    background: var(--c-floor);
+    padding: 20px;
+    transition: background-color 120ms ease-out;
+  }
+  .lead:hover .lead-code {
+    background: #191919;
+  }
+  .lead:hover .lead-go {
+    background: color-mix(in srgb, var(--c-accent) 68%, #fff);
+  }
+  /* 파일이 여럿이면 이름을 모두 적고 보이는 첫 파일만 밝다 */
+  .lead-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 18px;
+    margin-bottom: 14px;
+    color: var(--c-soft);
+    font-family: var(--font-mono);
+    font-size: 13px;
+  }
+  .lead-files > :first-child {
+    color: var(--c-ink);
+  }
+  /* 코드가 없는 조건 쓰기는 AI에게 시킬 말이 보인다 */
+  .lead-request {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.7;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 8;
+  }
+  .lead-request::before {
+    content: "“";
+  }
+  .lead-request::after {
+    content: "”";
+  }
+  .lead-request code {
+    font-size: 0.86em;
+  }
+  .desk-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 28px;
+    border-top: 1px solid var(--c-rule);
+    padding: 18px 20px;
+  }
+  a.desk-row:hover {
+    background: var(--c-key);
+  }
+  a.desk-row:active {
+    background: var(--c-rule);
+  }
+  .desk-row:focus-visible {
+    outline-offset: -3px;
+  }
+  .desk-name {
+    font-size: 18px;
+    font-weight: 750;
+  }
+  .desk-name > span {
+    color: var(--c-soft);
+  }
+  .desk-go {
+    margin-left: auto;
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-color: var(--c-edge);
+    text-underline-offset: 5px;
+  }
+  a:hover > .desk-go {
+    text-decoration-color: var(--c-ink);
+  }
+  .shelf {
+    margin-top: 56px;
+  }
+  .shelf h2 {
+    font-size: 20px;
+    font-weight: 800;
+  }
+  .shelf-rows {
+    margin-top: 16px;
+    border-top: 1px solid var(--c-edge);
+  }
+  .shelf-row {
+    display: grid;
+    gap: 4px;
+    border-bottom: 1px solid var(--c-rule);
+    padding: 18px 0;
+  }
+  /* 가리킨 줄의 바탕은 글자보다 넓게 깐다. 줄은 다른 것과 왼쪽을 맞춘다 */
+  .shelf-row,
+  .same-row {
+    position: relative;
+    isolation: isolate;
+  }
+  a.shelf-row::before,
+  a.same-row::before {
+    content: "";
+    position: absolute;
+    inset: 0 -14px;
+    z-index: -1;
+    border-radius: 8px;
+  }
+  a.shelf-row:hover::before,
+  a.same-row:hover::before {
+    background: var(--c-floor);
+  }
+  a.shelf-row:active::before,
+  a.same-row:active::before {
+    background: var(--c-mat);
+  }
+  .shelf-name {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .shelf-row[data-soon] {
+    color: var(--c-soft);
+  }
+  /* 꺾쇠: 누르면 그 언어의 레슨 목록이 열린다 (접는 질문의 꺾쇠와 같은 모양) */
+  a.shelf-row::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 4px;
+    width: 10px;
+    height: 10px;
+    margin-top: -5px;
+    border: solid var(--c-soft);
+    border-width: 2px 2px 0 0;
+    transform: rotate(45deg);
+    transition: transform 120ms ease-out;
+  }
+  a.shelf-row:hover::after {
+    border-color: var(--c-ink);
+    transform: translateX(4px) rotate(45deg);
+  }
+
+  /* 처음 온 사람: 언어 이름과 코드가 화면을 채운다 */
+  .same-rows {
+    margin-top: 28px;
+  }
+  .same-row {
+    display: grid;
+    gap: 22px;
+    border-top: 1px solid var(--c-rule);
+    padding: 28px 0 30px;
+    transition: background-color 120ms ease-out;
+  }
+  .same-row:first-child {
+    border-color: var(--c-edge);
+  }
+  .same-side {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+  }
+  .same-name {
+    font-size: 56px;
+    font-weight: 850;
+    letter-spacing: -0.035em;
+    line-height: 1;
+  }
+  .same-open {
+    justify-self: start;
+    font-weight: 650;
+    text-decoration: underline;
+    text-decoration-color: var(--c-edge);
+    text-underline-offset: 5px;
+  }
+  a.same-row:hover .same-open {
+    text-decoration-color: var(--c-ink);
+  }
+  .same-row[data-soon] {
+    color: var(--c-soft);
+  }
+  .same-row[data-soon] .same-name {
+    font-size: 30px;
+  }
+  .same-row[data-soon] .same-side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 16px;
+  }
+
+  @media (min-width: 1024px) {
+    .home-page {
+      padding: 40px 40px 140px;
+    }
+    .home-ask h1 {
+      font-size: 38px;
+    }
+    .peek {
+      --size: 15px;
+      --least: 13px;
+    }
+    .peek-line > span {
+      display: inline-block;
+    }
+    .lead {
+      display: grid;
+      min-height: 430px;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    }
+    .lead-text {
+      padding: 36px 40px 40px;
+    }
+    .lead h1 {
+      font-size: 64px;
+      line-height: 1.08;
+    }
+    .lead-code {
+      display: grid;
+      align-items: center;
+      padding: 32px 28px;
+    }
+    .lead-request {
+      font-size: 21px;
+    }
+    .desk-row {
+      padding: 18px 40px;
+    }
+    .shelf {
+      display: grid;
+      grid-template-columns: clamp(130px, 18vw, 220px) minmax(0, 1fr);
+      column-gap: 40px;
+    }
+    .shelf h2 {
+      padding-top: 22px;
+    }
+    .shelf-rows {
+      margin-top: 0;
+    }
+    .shelf-row {
+      min-height: 84px;
+      grid-template-columns: 190px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 24px;
+      padding: 12px 36px 12px 0;
+    }
+    .shelf-row[data-soon] {
+      padding-right: 0;
+    }
+    .shelf-row .screen-at {
+      display: grid;
+      justify-items: end;
+      gap: 8px;
+    }
+
+    .same-row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      gap: 40px;
+      padding: 36px 0;
+    }
+    .same-name {
+      font-size: 92px;
+    }
+    .same-row[data-soon] {
+      padding-block: 26px;
+    }
+    .same-side {
+      gap: 20px;
+    }
+  }
+
+  /* 화면 아래에서 들어올 때: 언어 목록은 줄이 매달린 듯 내려오고, 처음 온 사람의 코드는 위에서 쏟아진다 */
+  .shelf-rows > [data-scene="wait"],
+  .same-rows > [data-scene="wait"] .same-name,
+  .same-rows > [data-scene="wait"] .peek-line,
+  .same-rows > [data-scene="wait"] .screen-at {
+    opacity: 0;
+  }
+  .shelf-rows > [data-scene="play"] {
+    transform-origin: 50% 0;
+    animation: row-hang 520ms var(--spring) both;
+    animation-delay: calc(var(--turn) * 70ms);
+  }
+  @keyframes row-hang {
+    from {
+      opacity: 0;
+      transform: perspective(700px) rotateX(-50deg);
+    }
+  }
+  .same-rows > [data-scene="play"] .same-name {
+    transform-origin: 0 100%;
+    animation: word-pop 560ms var(--spring) both;
+  }
+  .same-rows > [data-scene="play"] .screen-at {
+    animation: line-drop 300ms 200ms var(--ease-out-expo) both;
+  }
+  .same-rows > [data-scene="play"] .peek-line {
+    animation: line-drop 340ms var(--ease-out-expo) both;
+    animation-delay: calc(120ms + var(--i) * 45ms);
+  }
+  @keyframes line-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-18px);
+    }
+  }
+}
+
+/* 1024 언저리에서는 칸을 줄여서 옆의 레슨 이름이 접히지 않게 한다 */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .shelf-row .steps > span {
+    width: 12px;
+  }
+}

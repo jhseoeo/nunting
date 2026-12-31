@@ -141,16 +141,23 @@ export async function getLearnedConcepts(db: Db, userId: string, language: Langu
   return learned
 }
 
+type DoneRound = { unitId: string; roundId: string; at: Date | null }
+
 // 끝낸 레슨의 개념과 처음 끝낸 때. 변경 리뷰는 레슨을 끝낸 구조만 섞는다(schedule.ts).
 export async function getFinishedConcepts(db: Db, userId: string, language: LanguageId, content: ContentBundle): Promise<Map<string, Date>> {
   const done = await db
     .select({ unitId: roundProgress.unitId, roundId: roundProgress.roundId, at: roundProgress.completedAt })
     .from(roundProgress)
     .where(and(eq(roundProgress.userId, userId), eq(roundProgress.language, language), isNotNull(roundProgress.completedAt)))
+  return finishedConcepts(content, done)
+}
+
+function finishedConcepts(content: ContentBundle, done: DoneRound[]): Map<string, Date> {
   const finished = new Map<string, Date>()
   for (const d of done) {
+    if (!d.at) continue
     const r = content.curriculum.units.find((u) => u.id === d.unitId)?.rounds.find((r) => r.id === d.roundId)
-    for (const c of r?.concepts ?? []) if (!finished.has(c) || d.at! < finished.get(c)!) finished.set(c, d.at!)
+    for (const c of r?.concepts ?? []) if (!finished.has(c) || d.at < finished.get(c)!) finished.set(c, d.at)
   }
   return finished
 }
@@ -218,19 +225,49 @@ export const getReviewAttempts = (db: Db, userId: string, language: LanguageId) 
 // 트랙 화면이 보여 주는 복습 상태: 지금 풀 문제 수와 다음 복습 시각.
 export type ReviewStatus = { due: number; nextAt: Date | null }
 
+type ReviewRows = { skills: SkillState[]; lastAttempt: Map<string, Date>; finished: Map<string, Date> }
+
+// 배운 개념은 getLearnedConcepts와 같다: 끝낸 회차의 개념과 한 번이라도 센 개념.
+const toReviewInput = (content: ContentBundle, r: ReviewRows, now: Date) => ({
+  content,
+  ...r,
+  learned: new Set([...r.finished.keys(), ...r.skills.filter((s) => s.kind === 'concept' && s.count > 0).map((s) => s.tagId)]),
+  now,
+})
+
 async function reviewInput(db: Db, userId: string, language: LanguageId, content: ContentBundle, now: Date) {
-  const [skills, lastAttempt, learned, finished] = await Promise.all([
+  const [skills, lastAttempt, finished] = await Promise.all([
     getSkills(db, userId, language),
     getLastAttempts(db, userId, language),
-    getLearnedConcepts(db, userId, language, content, null),
     getFinishedConcepts(db, userId, language, content),
   ])
-  return { content, skills, lastAttempt, learned, finished, now }
+  return toReviewInput(content, { skills, lastAttempt, finished }, now)
 }
 
 export async function getReviewStatus(db: Db, userId: string, language: LanguageId, content: ContentBundle, now: Date): Promise<ReviewStatus> {
   const input = await reviewInput(db, userId, language, content, now)
   return { due: pickReview(input).length, nextAt: nextReviewAt(input) }
+}
+
+// 모든 언어의 복습 기록을 한 번에 읽어 언어마다 지금 풀 문제를 고른다. 고르기만 하고 저장하지 않는다(저장은 openReview).
+export type ReviewPlan = { ids: string[]; nextAt: Date | null }
+export async function getReviewPlans(db: Db, userId: string): Promise<(language: LanguageId, content: ContentBundle, done: DoneRound[], now: Date) => ReviewPlan> {
+  const [skills, attempts] = await Promise.all([
+    db.select().from(skill).where(eq(skill.userId, userId)).orderBy(skill.kind, skill.tagId),
+    db.select({ language: attempt.language, problemId: attempt.problemId, at: max(attempt.createdAt) }).from(attempt).where(eq(attempt.userId, userId)).groupBy(attempt.language, attempt.problemId),
+  ])
+  return (language, content, done, now) => {
+    const input = toReviewInput(
+      content,
+      {
+        skills: skills.filter((s) => s.language === language).map(toState),
+        lastAttempt: new Map(attempts.flatMap((a) => (a.language === language && a.at ? [[a.problemId, new Date(a.at)] as const] : []))),
+        finished: finishedConcepts(content, done),
+      },
+      now,
+    )
+    return { ids: pickReview(input), nextAt: nextReviewAt(input) }
+  }
 }
 
 // 오늘 복습의 문제. round_extras에 저장해 새로고침해도 같은 문제가 나온다. 어느 회차도 아니라서 id는 빈 문자열이다.

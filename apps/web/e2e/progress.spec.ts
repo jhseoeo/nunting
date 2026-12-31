@@ -3,17 +3,16 @@ import { line, mark, openReview, submit } from './review-helpers'
 
 test.use({ locale: 'ko-KR' })
 
-test('picker and unit list offer to continue where the learner left off', async ({ page }) => {
+test('the main page offers to continue where the learner left off', async ({ page }) => {
   await page.goto('/learn/go/basics/maps')
   await page.getByRole('button', { name: '다음' }).click()
   await expect(page.getByText('2 / 5')).toBeVisible()
   // 저장은 기다리지 않고 보내므로 홈이 반영할 때까지 다시 연다.
   await expect(async () => {
     await page.goto('/')
-    await expect(page.locator('[data-last-place]')).toHaveText('map 레슨의 5화면 중 2번째를 보고 있었어요.', { timeout: 1000 })
+    await expect(page.getByText('5화면 중 2번째')).toBeVisible({ timeout: 1000 })
   }).toPass()
-  await expect(page).toHaveURL(/\/learn\/go$/)
-  await page.getByRole('link', { name: /이어서 하기/ }).click()
+  await page.getByRole('link', { name: 'Go map 이어서 하기' }).click()
   await expect(page).toHaveURL(/\/learn\/go\/basics\/maps\?step=2$/)
   await expect(page.getByText('2 / 5')).toBeVisible()
 })

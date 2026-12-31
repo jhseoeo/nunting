@@ -36,12 +36,9 @@ async function setCode(page: Page, code: string) {
 
 test('a new learner picks Python, finishes the lesson and the next day’s review', async ({ page, user }) => {
   await page.goto('/')
-  await expect(page).toHaveURL(/\/learn\/go$/)
-  await expect(others(page)).toHaveText(['Python', 'TypeScript'])
-  await others(page).first().click()
+  await page.getByRole('main').getByRole('link', { name: /^Python/ }).click()
   await expect(page).toHaveURL(/\/learn\/python$/)
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Python')
-  await expect(page.locator('[data-only-lesson]')).toHaveText('Python 레슨은 지금 이 하나가 전부예요.')
   await expect(page.locator('[data-soon]')).toHaveText('Rust는 준비 중이에요.')
   await expect(others(page)).toHaveText(['Go', 'TypeScript'])
   await page.locator('[data-todo]').getByRole('link').click()
@@ -81,13 +78,14 @@ test('a new learner picks Python, finishes the lesson and the next day’s revie
   await expect(page).toHaveURL(/\/dex\/python$/)
   await expect(page.getByRole('heading', { name: 'Python 도감', exact: true })).toBeVisible()
 
-  // 진도와 복습은 언어마다 따로다. 첫 화면은 마지막으로 공부한 언어를 연다.
+  // 진도와 복습은 언어마다 따로다. 메인은 끝낸 레슨의 다음 레슨을 권한다.
   for (const other of ['go', 'typescript']) {
     await page.goto(`/learn/${other}`)
     await expect(page.locator('ol').getByRole('img', { name: '완료' })).toHaveCount(0)
   }
   await page.goto('/')
-  await expect(page).toHaveURL(/\/learn\/python$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Python /)
+  await expect(page.getByRole('link', { name: /다음 레슨 열기$/ })).toHaveAttribute('href', '/learn/python/reading/tests')
 
   // 다음 날. 넘긴 문제가 Python 복습에만 나온다.
   const moved = await page.request.post(`http://127.0.0.1:${TIME_PORT}/?email=${encodeURIComponent(user.email)}&days=1`)
