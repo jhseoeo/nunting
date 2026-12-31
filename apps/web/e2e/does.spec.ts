@@ -15,13 +15,15 @@ test('a does quiz shows the output only after an answer', async ({ page }) => {
   const quiz = page.locator('[data-step="quiz.functions.001"]')
   await expect(quiz.getByText('이 코드는 무엇을 하나요?')).toBeVisible()
   await expect(quiz.getByTestId('expected-output')).toHaveCount(0)
+  const recorded = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/reading/functions'))
   await quiz.getByRole('button', { name: '1부터 3까지 곱해요.' }).click()
   await expect(quiz.getByText('틀림', { exact: true })).toBeVisible()
   await expect(quiz.getByRole('button', { name: '1부터 3까지 더해요.' })).toHaveAttribute('data-result', 'answer')
   await expect(quiz.getByRole('img', { name: /sum은 1, 3, 6/ })).toBeVisible()
   await expect(quiz.getByText('6', { exact: true }).first()).toBeVisible()
 
-  // 새로고침해도 고른 답이 남는다
+  // 새로고침해도 고른 답이 남는다. 답은 뒤에서 저장되니 저장된 뒤에 새로고침한다.
+  await recorded
   await page.reload()
   await expect(quiz.getByRole('button', { name: '1부터 3까지 곱해요.' })).toHaveAttribute('data-result', 'wrong')
   await page.getByRole('button', { name: '다음', exact: true }).click()
