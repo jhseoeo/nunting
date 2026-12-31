@@ -9,11 +9,13 @@ import { attempt, roundExtras, roundProgress, skill } from '../db/schema.ts'
 import type { AttemptResult } from '../progress/repo.ts'
 import { answersNow, isFirstAnswer, stepOutcome, type AnswerDetail, type AttemptRow, type StepOutcome } from '../progress/results.ts'
 import { applyOutcome, MASTERY, outcomesFor, type SkillEvent, type SkillKind, type SkillState } from './rules.ts'
-import { nextReviewAt, pickExtras, pickReview } from './schedule.ts'
+import { nextReviewAt, pickReview } from './schedule.ts'
 
 export { isFirstAnswer }
 
 type SkillRow = typeof skill.$inferSelect
+
+const ROUND_KEY = [roundExtras.userId, roundExtras.language, roundExtras.unitId, roundExtras.roundId]
 
 function toState(r: SkillRow): SkillState {
   return {
@@ -162,68 +164,21 @@ export async function getLastAttempts(db: Db, userId: string, language: Language
   return new Map(rows.flatMap((r) => (r.at ? [[r.problemId, new Date(r.at)] as const] : [])))
 }
 
-export async function getRoundExtras(db: Db, userId: string, language: LanguageId, unitId: string, roundId: string): Promise<string[] | null> {
-  const [row] = await db
-    .select({ problems: roundExtras.problems })
-    .from(roundExtras)
-    .where(
-      and(eq(roundExtras.userId, userId), eq(roundExtras.language, language), eq(roundExtras.unitId, unitId), eq(roundExtras.roundId, roundId)),
-    )
-  return row ? row.problems : null
-}
-
-export async function setRoundExtras(
+// 레슨을 새로 연 때를 적는다. 이어서 할 때는 처음 적은 때를 그대로 둔다 (getRoundAttempts가 이 뒤에 낸 답만 본다).
+// problems는 전에 레슨 끝에 덧붙이던 복습 문제다. 이제 읽지 않고, 저장된 것은 건드리지 않는다.
+export async function openRound(
   db: Db,
   userId: string,
   language: LanguageId,
   unitId: string,
   roundId: string,
-  problems: string[],
-  now = new Date(),
+  opts: { resuming: boolean; now: Date },
 ): Promise<void> {
-  await db
-    .insert(roundExtras)
-    .values({ userId, language, unitId, roundId, problems, createdAt: now })
-    .onConflictDoUpdate({
-      target: [roundExtras.userId, roundExtras.language, roundExtras.unitId, roundExtras.roundId],
-      set: { problems, createdAt: now },
-    })
+  const row = db.insert(roundExtras).values({ userId, language, unitId, roundId, problems: [], createdAt: opts.now })
+  await (opts.resuming ? row.onConflictDoNothing() : row.onConflictDoUpdate({ target: ROUND_KEY, set: { createdAt: opts.now } }))
 }
 
-// 저장된 덧붙인 문제 중 지금 콘텐츠에 있는 것. 회차 화면과 단계 저장 검증이 같은 목록을 본다.
-export async function storedRoundExtras(
-  db: Db,
-  userId: string,
-  language: LanguageId,
-  content: ContentBundle,
-  unitId: string,
-  roundId: string,
-): Promise<string[]> {
-  const ids = (await getRoundExtras(db, userId, language, unitId, roundId)) ?? []
-  return ids.filter((id) => Object.hasOwn(content.problems, id))
-}
-
-// 회차를 열 때의 덧붙인 문제 (설계 3.6). 새로 열면(resuming=false) 고르고 저장한다. 이어서 할 때는 저장한 것을 쓰고,
-// 저장한 게 없을 때만 고른다.
-export async function openRoundExtras(
-  db: Db,
-  userId: string,
-  language: LanguageId,
-  content: ContentBundle,
-  unitId: string,
-  round: Round,
-  opts: { resuming: boolean; learned: Set<string>; now: Date },
-): Promise<string[]> {
-  if (opts.resuming && (await getRoundExtras(db, userId, language, unitId, round.id)) !== null) {
-    return storedRoundExtras(db, userId, language, content, unitId, round.id)
-  }
-  const [skills, lastAttempt] = await Promise.all([getSkills(db, userId, language), getLastAttempts(db, userId, language)])
-  const extras = pickExtras({ content, round, skills, lastAttempt, learned: opts.learned, now: opts.now })
-  await setRoundExtras(db, userId, language, unitId, round.id, extras, opts.now)
-  return extras
-}
-
-// 이번에 연 회차에서 낸 답 (문제 id → 오래된 것부터). 덧붙인 문제를 저장한 때가 회차를 새로 연 때라,
+// 이번에 연 회차나 오늘 복습에서 낸 답 (문제 id → 오래된 것부터). round_extras의 createdAt이 새로 연 때라
 // 그 뒤의 시도만 본다. 새로고침과 이어서 하기는 그때를 바꾸지 않는다.
 export async function getRoundAttempts(db: Db, userId: string, language: LanguageId, unitId: string, roundId: string): Promise<Map<string, AttemptRow[]>> {
   const [opened] = await db
@@ -278,7 +233,7 @@ export async function getReviewStatus(db: Db, userId: string, language: Language
   return { due: pickReview(input).length, nextAt: nextReviewAt(input) }
 }
 
-// 복습만 푸는 화면의 문제. 회차에 덧붙인 문제와 같은 표에 두어 새로고침해도 같은 문제가 나온다. 어느 회차도 아니라서 id는 빈 문자열이다.
+// 오늘 복습의 문제. round_extras에 저장해 새로고침해도 같은 문제가 나온다. 어느 회차도 아니라서 id는 빈 문자열이다.
 const REVIEW_SLOT = ['', ''] as const
 
 export async function openReview(
@@ -289,10 +244,19 @@ export async function openReview(
   opts: { resuming: boolean; now: Date },
 ): Promise<string[]> {
   if (opts.resuming) {
-    const stored = await storedRoundExtras(db, userId, language, content, ...REVIEW_SLOT)
+    const [unitId, roundId] = REVIEW_SLOT
+    const [row] = await db
+      .select({ problems: roundExtras.problems })
+      .from(roundExtras)
+      .where(and(eq(roundExtras.userId, userId), eq(roundExtras.language, language), eq(roundExtras.unitId, unitId), eq(roundExtras.roundId, roundId)))
+    const stored = (row?.problems ?? []).filter((id) => Object.hasOwn(content.problems, id)) // 그 뒤에 콘텐츠에서 빠진 문제는 버린다
     if (stored.length > 0) return stored
   }
   const picked = pickReview(await reviewInput(db, userId, language, content, opts.now))
-  await setRoundExtras(db, userId, language, ...REVIEW_SLOT, picked, opts.now)
+  const saved = { problems: picked, createdAt: opts.now }
+  await db
+    .insert(roundExtras)
+    .values({ userId, language, unitId: REVIEW_SLOT[0], roundId: REVIEW_SLOT[1], ...saved })
+    .onConflictDoUpdate({ target: ROUND_KEY, set: saved })
   return picked
 }

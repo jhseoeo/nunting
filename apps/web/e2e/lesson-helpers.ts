@@ -1,5 +1,6 @@
 import { expect, type Page } from './fixtures'
 import { line, mark, submit } from './review-helpers'
+import { TIME_PORT } from './time-port'
 
 const at = (page: Page, id: string) => page.locator(`[data-step="${id}"]`)
 const next = (page: Page) => page.getByRole('button', { name: '다음', exact: true }).click()
@@ -34,4 +35,10 @@ export async function finishUnsolved(page: Page, language: string, unitId: strin
     data: { language, unitId, roundId, screen: null, done: true, fresh: false, cards: {}, tab: 'e2e', seq: 1, age: 0 },
   })
   expect(r.status()).toBe(204)
+}
+
+// 이 사용자의 기록을 며칠 앞으로 옮긴다 (time-server.ts). playwright.config.ts가 띄운 서버에서만 된다.
+export async function passDays(page: Page, email: string, days: number) {
+  const r = await page.request.post(`http://127.0.0.1:${TIME_PORT}/?email=${encodeURIComponent(email)}&days=${days}`)
+  expect(r.ok(), await r.text()).toBe(true)
 }

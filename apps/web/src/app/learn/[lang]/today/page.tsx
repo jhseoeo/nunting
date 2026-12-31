@@ -13,7 +13,7 @@ import { problemSteps } from '@/learn/steps'
 import { getReviewAttempts, openReview, outcomesOf } from '@/mastery/repo'
 import { learnPath, reviewPath } from '@/paths'
 
-// 복습만 푸는 화면. 문제는 회차 뒤에 덧붙이는 복습과 같은 스케줄러가 고른다 (설계 3.6). 할 복습이 없으면 트랙 화면으로 돌아간다.
+// 복습만 푸는 화면. 복습은 여기에만 나온다. 문제는 스케줄러가 고른다 (mastery/schedule.ts). 할 복습이 없으면 트랙 화면으로 돌아간다.
 export default async function ReviewPage({
   params,
   searchParams,

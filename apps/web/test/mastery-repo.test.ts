@@ -3,18 +3,16 @@ import { beforeAll, beforeEach, expect, test } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
+import { roundExtras } from '@/db/schema'
 import {
   getFinishedConcepts,
   getLastAttempts,
   getLearnedConcepts,
   getReviewStatus,
-  getRoundExtras,
   getSkills,
   openReview,
-  openRoundExtras,
+  openRound,
   recordAndLearn,
-  setRoundExtras,
-  storedRoundExtras,
 } from '@/mastery/repo'
 import { completeRound, getHomeProgress, saveStep } from '@/progress/repo'
 import { fakeGrader } from '@/review/fake'
@@ -84,14 +82,20 @@ test('review service reports learned', async () => {
   expect(again.learned).toEqual([])
 })
 
-test('round extras round-trip and stay per round', async () => {
-  expect(await getRoundExtras(db, uid, 'go', 'basics', 'maps')).toBeNull()
-  await setRoundExtras(db, uid, 'go', 'basics', 'maps', ['quiz.maps.002'])
-  await setRoundExtras(db, uid, 'go', 'basics', 'maps', ['review.nil-map-write.001', 'quiz.maps.002'])
-  expect(await getRoundExtras(db, uid, 'go', 'basics', 'maps')).toEqual(['review.nil-map-write.001', 'quiz.maps.002'])
-  expect(await getRoundExtras(db, uid, 'go', 'basics', 'maps-draft')).toBeNull()
-  // 덧붙인 문제를 고르는 것만으로는 "이어서 하기" 위치가 생기지 않는다
-  expect((await getHomeProgress(db, uid, 'go')).last).toBeNull()
+test('opening a lesson keeps when it was opened and what was once added to it', async () => {
+  const rows = async () => (await db.select().from(roundExtras)).map(({ unitId, roundId, problems, createdAt }) => [`${unitId}/${roundId}`, problems, createdAt])
+  const open = (resuming: boolean, now: Date) => openRound(db, uid, 'go', 'basics', 'maps', { resuming, now })
+  const [t1, t2, t3] = [1, 2, 3].map((h) => new Date(T0.getTime() + h * 3600_000)) as [Date, Date, Date]
+  await open(true, T0) // 처음 연 레슨인데 주소에 단계가 있다
+  expect(await rows()).toEqual([['basics/maps', [], T0]])
+  await db.update(roundExtras).set({ problems: ['quiz.maps.002'] }) // 전에 덧붙여 저장된 것
+  await open(true, t1)
+  expect(await rows()).toEqual([['basics/maps', ['quiz.maps.002'], T0]])
+  await open(false, t2)
+  expect(await rows()).toEqual([['basics/maps', ['quiz.maps.002'], t2]])
+  await openReview(db, uid, 'go', content, { resuming: false, now: t3 }) // 오늘 복습은 따로 있다
+  expect(await rows()).toEqual(expect.arrayContaining([['basics/maps', ['quiz.maps.002'], t2], ['/', [], t3]]))
+  expect((await getHomeProgress(db, uid, 'go')).last).toBeNull() // 열기만 해서는 "이어서 하기" 자리가 생기지 않는다
 })
 
 test('learned concepts include completed rounds, the current round and counted concepts', async () => {
@@ -128,27 +132,6 @@ test('last attempts keep the latest time per problem', async () => {
   await recordAndLearn(db, uid, 'go', content.problems['quiz.maps.001']!, { result: 'wrong' }, T0)
   await recordAndLearn(db, uid, 'go', content.problems['quiz.maps.001']!, { result: 'correct' }, later)
   expect(await getLastAttempts(db, uid, 'go')).toEqual(new Map([['quiz.maps.001', later]]))
-})
-
-test('openRoundExtras picks and stores on a fresh open and reuses on resume', async () => {
-  const round = content.curriculum.units[0]!.rounds[0]!
-  const learned = new Set(['maps'])
-  // 회차에 없는 승인된 문제가 없으므로 새로 고르면 빈 목록이다. 저장된 목록을 심어 재사용을 본다.
-  expect(await openRoundExtras(db, uid, 'go', content, 'basics', round, { resuming: false, learned, now: T0 })).toEqual([])
-  expect(await getRoundExtras(db, uid, 'go', 'basics', round.id)).toEqual([])
-  await setRoundExtras(db, uid, 'go', 'basics', round.id, ['quiz.maps.001', 'quiz.gone.001'])
-  // 이어서 하기: 저장한 것을 그대로 (콘텐츠에서 빠진 문제는 버림)
-  expect(await openRoundExtras(db, uid, 'go', content, 'basics', round, { resuming: true, learned, now: T0 })).toEqual(['quiz.maps.001'])
-  expect(await storedRoundExtras(db, uid, 'go', content, 'basics', round.id)).toEqual(['quiz.maps.001'])
-  // 새로 열기: 다시 고르고 덮어쓴다
-  expect(await openRoundExtras(db, uid, 'go', content, 'basics', round, { resuming: false, learned, now: T0 })).toEqual([])
-  expect(await storedRoundExtras(db, uid, 'go', content, 'basics', round.id)).toEqual([])
-})
-
-test('resuming without stored extras picks new ones', async () => {
-  const round = content.curriculum.units[0]!.rounds[0]!
-  expect(await openRoundExtras(db, uid, 'go', content, 'basics', round, { resuming: true, learned: new Set(), now: T0 })).toEqual([])
-  expect(await getRoundExtras(db, uid, 'go', 'basics', round.id)).toEqual([])
 })
 
 test('review opens a day after solving, survives reload and is done once solved', async () => {

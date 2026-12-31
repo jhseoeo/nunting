@@ -2,8 +2,7 @@
 // 가입과 레슨을 한 번만 하려고 하나로 묶었다. 문제는 test/fixtures/content/go의 review.slice-window.001(두 곳),
 // review.zero-value.001(한 곳), review.zero-value.002(고칠 것 없음)이고 레슨에는 나오지 않는다.
 import { expect, test, type Page } from './fixtures'
-import { finishMaps } from './lesson-helpers'
-import { TIME_PORT } from './time-port'
+import { finishMaps, passDays } from './lesson-helpers'
 
 test.use({ locale: 'ko-KR' })
 test.setTimeout(30_000) // 실행기를 쓰지 않아서 기본값(3분)까지 기다릴 일이 없다
@@ -20,11 +19,6 @@ const todo = (page: Page) => page.locator('[data-todo]')
 const TWO = 'review.slice-window.001'
 const ONE = 'review.zero-value.001'
 const CLEAN = 'review.zero-value.002'
-
-async function passDays(page: Page, email: string, days: number) {
-  const r = await page.request.post(`http://127.0.0.1:${TIME_PORT}/?email=${encodeURIComponent(email)}&days=${days}`)
-  expect(r.ok(), await r.text()).toBe(true)
-}
 
 async function mark(page: Page, id: string, n: number, instruction: string) {
   await line(page, id, n).click()

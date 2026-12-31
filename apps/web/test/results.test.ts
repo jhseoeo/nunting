@@ -3,7 +3,7 @@ import { beforeAll, beforeEach, describe, expect, test } from 'vitest'
 import { buildContentBundle, type ContentBundle } from '@/content/build'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
-import { getReviewAttempts, getRoundOutcomes, openReview, openRoundExtras, outcomesOf, recordAndLearn } from '@/mastery/repo'
+import { getReviewAttempts, getRoundOutcomes, openReview, openRound, outcomesOf, recordAndLearn } from '@/mastery/repo'
 import { mergeOutcome, stepOutcome, type AnswerDetail, type AttemptRow } from '@/progress/results'
 import { testDb } from './helpers/db.ts'
 
@@ -69,7 +69,7 @@ describe('getRoundOutcomes', () => {
 
   test('counts answers since the lesson was opened anew, across reloads', async () => {
     const round = content.curriculum.units.flatMap((u) => u.rounds).find((r) => r.id === 'slice-window')!
-    const open = (resuming: boolean, m: number) => openRoundExtras(db, 'u1', 'go', content, 'review', round, { resuming, learned: new Set(), now: at(m) })
+    const open = (resuming: boolean, m: number) => openRound(db, 'u1', 'go', 'review', round.id, { resuming, now: at(m) })
     const outcomes = () => getRoundOutcomes(db, 'u1', 'go', content, 'review', round.id)
     expect(await outcomes()).toEqual({})
     await open(false, 0)

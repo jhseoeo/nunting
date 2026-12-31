@@ -11,8 +11,7 @@ export const MASTERY = {
   intervalsDays: [1, 3, 7, 14, 30], // count번째로 센 뒤 다음 복습까지
   wrongRetryDays: 1, // 틀리면 이 날짜 뒤 복습 (같은 밑구조의 다른 문제로)
   restDays: 3, // 한 번 푼 문제를 복습에 다시 내기까지
-  maxExtras: 2, // 회차 평가에 덧붙이는 복습 문제 수
-  maxReview: 5, // 복습만 풀 때 한 번에 내는 문제 수
+  maxReview: 5, // 오늘 복습에 한 번에 내는 문제 수
   cleanGapDays: 7, // 고칠 것 없는 문제 사이의 간격
   cleanRepeatDays: 30, // 푼 것을 다시 내기까지
   changeGapDays: 7, // 변경 리뷰 사이의 간격

@@ -1,7 +1,7 @@
 // 보던 화면을 기억하고 이어서 여는 것. 뒤로 가기와 탭을 닫을 때의 저장은 엔진마다 달라서 세 브라우저로 돌린다.
 // TypeScript의 erased-types는 카드 둘에 문제 넷(6화면)이고, Go의 functions는 고르는 카드 하나에 출력 예측 하나다.
 import { expect, test, type Page } from './fixtures'
-import { finishMaps } from './lesson-helpers'
+import { finishMaps, passDays } from './lesson-helpers'
 
 test.use({ locale: 'ko-KR' })
 test.setTimeout(40_000) // 실행기를 기다리지 않는다
@@ -159,6 +159,30 @@ test('going back in a finished lesson keeps it finished', async ({ page }) => {
     await resume(page).click()
     await expect(count(page)).toHaveText('2 / 5')
   })
+})
+
+// 복습은 오늘 복습에서만 한다. 며칠 전에 푼 map 문제가 다른 레슨 끝에 붙으면 그 언어를 처음 보는 사람이 모르는 문제를 만난다.
+test('a lesson shows only its own screens when problems of another lesson are due', async ({ page, user }) => {
+  test.skip(!!process.env.PROLANG_E2E_BASE_URL, 'needs the server that playwright.config.ts starts')
+  await finishMaps(page)
+  await passDays(page, user.email, 4)
+  const steps = () => page.locator('[data-step]').evaluateAll((all) => all.map((s) => (s as HTMLElement).dataset.step))
+
+  await open(page, FUNCTIONS, '1 / 2')
+  expect(await steps()).toEqual(['card.functions.001', 'quiz.functions.001'])
+  await turn(page, '다음', 'quiz.functions.001')
+  await screen(page).locator('button[data-result]').first().click()
+  await turn(page, '다음', null)
+  await expect(page.getByText('레슨 끝', { exact: true })).toBeVisible()
+  await expect(page.locator('[data-recap] li')).toHaveCount(1)
+
+  await open(page, MAPS, '1 / 5') // 끝낸 레슨을 다시 열어도 같다
+  await open(page, TS, '1 / 6')
+
+  await page.goto('/learn/go')
+  await page.getByRole('link', { name: /오늘 복습 \d개 풀기/ }).click()
+  await expect(page).toHaveURL(/\/today\?step=1$/)
+  expect((await steps()).sort()).toEqual(['review.slice-window.001', 'review.zero-value.001']) // 앞 레슨에서 배운 것의 다른 문제
 })
 
 test('the lesson can be read again from the start', async ({ page }) => {

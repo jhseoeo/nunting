@@ -21,8 +21,7 @@ import { stepNumber, urlIndex } from './stepNumber'
 
 // label: 어느 문제인지 떠올릴 한 줄. opened: 새로고침하기 전에 답을 열었다. names: 답이 열렸을 때 적을 밑구조나 개념 이름.
 // waits: 출력을 고르거나 직접 돌려 보는 설명 카드. 하기 전에는 다음이 주 버튼이 아니다.
-// extra: 스케줄러가 덧붙인 복습 문제 (설계 3.6)
-export type RoundStep = { id: string; type: ProblemView['type']; does?: true; label: string; names: string[]; opened: boolean; node: ReactNode; waits?: boolean; extra?: boolean }
+export type RoundStep = { id: string; type: ProblemView['type']; does?: true; label: string; names: string[]; opened: boolean; node: ReactNode; waits?: boolean }
 
 type Props = {
   heading: ReactNode
@@ -87,7 +86,7 @@ export function RoundSession(props: Props) {
 // 기록은 바꿔 쓴다(replaceState). 그래서 브라우저의 뒤로 가기는 앞 화면이 아니라 레슨을 열기 전 화면으로 간다.
 // 선택 문제(optional)는 마친 화면에서 열고 단계 수 + 2부터의 번호를 쓴다. 단계 수에도 진도에도 들어가지 않는다.
 // 번호는 설명 카드가 몇 장이든 카드를 한 단계로 센다(stepNumber). 둘째 카드부터는 ?card=를 덧붙인다.
-// 마친 화면에서도 ?step을 남겨 두어야 새로고침 때 서버가 덧붙인 복습 문제를 다시 고르지 않는다.
+// 마친 화면에서도 ?step을 남겨 두어야 새로고침 때 끝낸 레슨이 처음부터 열리거나 오늘 복습의 문제가 다시 골라지지 않는다.
 function Session({
   heading,
   hint,
@@ -121,8 +120,8 @@ function Session({
 
   const shownResult = (s: RoundStep) => mergeOutcome(before[s.id], results[s.id], s.type)
   // 문제가 있는 레슨인데 하나도 안 풀었다. 화면을 넘겨 보기만 했으면 끝까지 가도 끝낸 것이 아니다.
-  // 몇 문제를 건너뛰는 것은 괜찮고 맞았는지도 보지 않는다. 덧붙인 복습은 이 레슨의 문제가 아니라 세지 않는다.
-  const problems = steps.filter((s) => s.type !== 'card' && !s.extra)
+  // 몇 문제를 건너뛰는 것은 괜찮고 맞았는지도 보지 않는다.
+  const problems = steps.filter((s) => s.type !== 'card')
   const untouched = problems.length > 0 && !problems.some((s) => shownResult(s) || isOpened(s))
 
   // 보던 화면을 남긴다. 기다리지 않고, 실패해도 학습은 막지 않는다 (progress/placeQueue.ts).
@@ -248,7 +247,7 @@ function Session({
         {all.map(
           (s, i) =>
             s && (
-              <div key={s.id} hidden={i !== index} tabIndex={-1} data-step={s.id} data-step-index={i} data-extra={s.extra || undefined} className="outline-none lg:h-full">
+              <div key={s.id} hidden={i !== index} tabIndex={-1} data-step={s.id} data-step-index={i} className="outline-none lg:h-full">
                 <RecallContext value={visit?.recall === true && visit.id === s.id}>
                   <StepNode id={s.id} record={record}>
                     {s.node}
@@ -324,9 +323,6 @@ function Session({
           )}
           {extraStep && <p className="text-[15px]">{t('round.optional.note')}</p>}
           {visit && <p className="text-[15px]">{visit.recall && t('round.recap.note')}</p>}
-          {current?.extra && (
-            <span className="rounded-[4px] bg-key px-2 py-0.5 text-label-md">{t('round.review')}</span>
-          )}
           <button type="button" onClick={() => (visit ? back() : go(extraStep ? steps.length : index + 1))} className={`btn shrink-0 whitespace-nowrap ${nextIsPrimary ? 'btn-primary' : ''}`}>
             {extraStep || visit ? t('round.optional.back') : t('common.next')}
           </button>

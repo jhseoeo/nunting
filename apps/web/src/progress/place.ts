@@ -4,14 +4,14 @@ import { and, eq, sql } from 'drizzle-orm'
 import type { ContentBundle } from '../content/build.ts'
 import type { Round } from '../content/schema.ts'
 import type { Db } from '../db/client.ts'
-import { roundExtras, roundPlace, roundProgress } from '../db/schema.ts'
+import { roundPlace, roundProgress } from '../db/schema.ts'
 import type { LanguageId } from '../languages.ts'
-import { stepIndex, stepNumber } from '../learn/stepNumber.ts'
+import { stepIndex, stepNumber, urlIndex } from '../learn/stepNumber.ts'
 import { completeRound, saveStep } from './repo.ts'
 
-// 레슨의 화면을 나오는 순서대로. extras는 뒤에 덧붙인 복습 문제.
-export function lessonScreens(round: Round, extras: string[] = []): string[] {
-  return [round.card, ...(round.moreCards ?? []), ...round.practice, ...round.assessment, ...extras]
+// 레슨의 화면을 나오는 순서대로. 그 레슨의 것만 있다. 복습은 오늘 복습에서만 한다.
+export function lessonScreens(round: Round): string[] {
+  return [round.card, ...(round.moreCards ?? []), ...round.practice, ...round.assessment]
 }
 
 export const cardCount = (round: Round) => 1 + (round.moreCards?.length ?? 0)
@@ -23,6 +23,18 @@ export function placeIndex(ids: string[], saved: Saved): number {
   if (saved.screen === null) return ids.length
   const at = ids.indexOf(saved.screen)
   return at >= 0 ? at : Math.min(Math.max(saved.position, 1), ids.length) - 1
+}
+
+// 레슨을 열 자리. 주소에 단계(?step=)가 있으면 그것, 없으면 보던 화면, 그것도 없으면 처음이다. 끝 화면 뒤로는 선택 문제다.
+// 전에는 다른 레슨의 복습이 끝에 붙어 단계 번호에도 들어갔다. 그 화면이나 그 뒤의 끝 화면을 가리키던 주소를 새로고침하면
+// 엉뚱한 선택 문제나 첫 화면이 열리니 저장된 자리로 연다.
+export function openIndex(ids: string[], place: Saved | null, url: { step?: string; card?: string }, n: { cards: number; optional: number }): number {
+  if (url.step === undefined) return place ? placeIndex(ids, place) : 0
+  const step = Number(url.step)
+  const past = (index: number) => step > stepNumber(index, n.cards)
+  const gone = !!place?.screen && !ids.includes(place.screen)
+  if (place && ((gone && past(ids.length - 1)) || (place.screen === null && past(ids.length + n.optional)))) return placeIndex(ids, place)
+  return urlIndex(url.step, url.card ?? null, n.cards, ids.length + n.optional)
 }
 
 // index: 보던 화면의 자리(0부터). total과 같으면 끝 화면이다.
@@ -61,21 +73,20 @@ export async function getPlace(db: Db, userId: string, language: LanguageId, uni
 
 // 한 언어의 레슨마다 보던 화면 (단원 id/회차 id → 자리). 목록과 첫 화면이 쓴다.
 export async function getPlaces(db: Db, userId: string, language: LanguageId, content: ContentBundle): Promise<Map<string, LessonPlace>> {
-  const mine = (t: typeof roundPlace | typeof roundProgress | typeof roundExtras) => and(eq(t.userId, userId), eq(t.language, language))
-  const [progress, places, extras] = await Promise.all([
+  const mine = (t: typeof roundPlace | typeof roundProgress) => and(eq(t.userId, userId), eq(t.language, language))
+  const [progress, places] = await Promise.all([
     db.select().from(roundProgress).where(mine(roundProgress)),
     withoutTable(db.select().from(roundPlace).where(mine(roundPlace)), []),
-    db.select().from(roundExtras).where(mine(roundExtras)),
   ])
   const of = <T extends { unitId: string; roundId: string }>(rows: T[]) => new Map(rows.map((r) => [`${r.unitId}/${r.roundId}`, r]))
-  const [byProgress, byPlace, byExtras] = [of(progress), of(places), of(extras)]
+  const [byProgress, byPlace] = [of(progress), of(places)]
   const out = new Map<string, LessonPlace>()
   for (const u of content.curriculum.units) {
     for (const round of u.rounds) {
       const key = `${u.id}/${round.id}`
       const [p, saved] = [byProgress.get(key), byPlace.get(key)]
       if (!p && !saved) continue
-      const ids = lessonScreens(round, (byExtras.get(key)?.problems ?? []).filter((id) => Object.hasOwn(content.problems, id)))
+      const ids = lessonScreens(round)
       out.set(key, { index: placeIndex(ids, saved ?? fromStep(round, p!)), total: ids.length, completed: !!p?.completedAt })
     }
   }

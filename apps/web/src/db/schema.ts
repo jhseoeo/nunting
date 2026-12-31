@@ -76,8 +76,10 @@ export const skill = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.language, t.kind, t.tagId] })],
 )
 
-// 회차를 열 때 스케줄러가 덧붙인 복습 문제 (설계 3.6). 새로고침·이어서 하기에서 같은 문제가 나오게 저장한다.
-// round_progress와 따로 두는 것은 고르기만 해도 "마지막 위치"(updatedAt)가 바뀌지 않게 하려는 것.
+// createdAt: 회차나 오늘 복습을 새로 연 때. 그 뒤에 낸 답만 끝 화면과 이어서 하기에 보인다.
+// problems: 오늘 복습(unitId와 roundId가 빈 문자열)의 문제. 새로고침해도 같은 문제가 나오게 저장한다.
+// 회차 줄의 problems는 전에 레슨 끝에 덧붙이던 복습이다. 이제 읽지 않는다. 있는 자료라 지우지 않고 표 이름도 그대로 둔다.
+// round_progress와 따로 두는 것은 열기만 해도 "마지막 위치"(updatedAt)가 바뀌지 않게 하려는 것.
 export const roundExtras = pgTable(
   'round_extras',
   {

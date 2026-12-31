@@ -1,11 +1,11 @@
 import { sql } from 'drizzle-orm'
-import { beforeEach, expect, test } from 'vitest'
+import { beforeEach, describe, expect, test } from 'vitest'
 import type { ContentBundle } from '@/content/build'
 import type { Round } from '@/content/schema'
 import { user } from '@/db/auth-schema'
 import type { Db } from '@/db/client'
-import { setRoundExtras } from '@/mastery/repo'
-import { getPlace, getPlaces, lessonScreens, placeIndex, savePlace, type SeenPlace } from '@/progress/place'
+import { roundExtras, roundPlace } from '@/db/schema'
+import { getPlace, getPlaces, lessonScreens, openIndex, placeIndex, savePlace, type SeenPlace } from '@/progress/place'
 import { completeRound, getHomeProgress, getLastPosition, saveStep } from '@/progress/repo'
 import { testDb } from './helpers/db.ts'
 
@@ -96,10 +96,50 @@ test('records made before places were kept open at their step', async () => {
   expect([await place(), await place(other)]).toEqual([3, 2])
 })
 
-test('getPlaces counts the review problems added to the lesson', async () => {
-  await see(1)
-  await setRoundExtras(db, uid, 'go', 'basics', 'maps', ['x1', 'removed'])
-  expect(Object.fromEntries(await getPlaces(db, uid, 'go', content))).toEqual({ 'basics/maps': { index: 1, total: 6, completed: false } })
+// 2026-12-31까지는 다른 레슨의 복습 문제가 레슨 끝에 붙었다. 그때 저장된 것은 남아 있지만 레슨의 화면으로 세지 않는다.
+describe('records from when review problems were added to a lesson', () => {
+  const added = () => db.insert(roundExtras).values({ userId: uid, language: 'go', unitId: 'basics', roundId: 'maps', problems: ['x1', 'x2'], createdAt: t(0) })
+  const wasAt = (screen: string | null, position: number) =>
+    db.insert(roundPlace).values({ userId: uid, language: 'go', unitId: 'basics', roundId: 'maps', screen, position, tab: 'a', seq: 1, seenAt: t(1), cards: {} })
+  const listed = async () => (await getPlaces(db, uid, 'go', content)).get('basics/maps')
+
+  test('the lesson counts only its own screens', async () => {
+    await added()
+    await see(1)
+    expect(await listed()).toEqual({ index: 1, total: 5, completed: false })
+  })
+
+  test.each([['x1', 6], ['x2', 7]])('someone who was on %s opens the last screen of the lesson', async (screen, position) => {
+    await added()
+    await wasAt(screen, position)
+    expect(await listed()).toEqual({ index: 4, total: 5, completed: false })
+    expect(await place()).toBe(4)
+    await see(4, { seq: 2, seenAt: t(2) }) // 다시 열면 그 화면으로 저장된다
+    expect(await getPlace(db, uid, 'go', 'basics', round)).toMatchObject({ screen: 'r1', position: 5 })
+  })
+
+  test('someone who had finished keeps the end screen and the completion', async () => {
+    await added()
+    await completeRound(db, uid, 'go', 'basics', 'maps', t(1))
+    await wasAt(null, 8)
+    expect(await listed()).toEqual({ index: 5, total: 5, completed: true })
+  })
+})
+
+// 카드 셋, 문제 둘, 선택 문제 하나. 단계 번호는 카드 셋이 1, 문제가 2와 3, 끝 화면이 4, 선택 문제가 5다.
+test('openIndex follows the address, except where it still counts added review problems', () => {
+  const at = (step: string | undefined, screen?: string | null, optional = 1) =>
+    openIndex(ids, screen === undefined ? null : { screen, position: 6 }, { step, card: undefined }, { cards: 3, optional })
+  expect([at('2'), at('4'), at('5')]).toEqual([3, 5, 6])
+  expect([at('2', 'c2'), at('4', 'c2'), at('5', null)]).toEqual([3, 5, 6])
+  expect([at('9'), at('9', 'c2'), at('x', 'c2')]).toEqual([0, 0, 0])
+  expect(openIndex(ids, null, { step: '1', card: '2' }, { cards: 3, optional: 0 })).toBe(1)
+  // 덧붙은 문제를 보던 탭을 새로고침했다. 그 번호가 이제 끝 화면이나 선택 문제를 가리켜도 레슨의 마지막 화면이다.
+  expect([at('4', 'x1'), at('5', 'x2'), at('5', 'x2', 0)]).toEqual([4, 4, 4])
+  expect(at('2', 'x1')).toBe(3) // 다른 탭에서 레슨의 화면을 보고 있었다
+  expect(at('6', null)).toBe(5) // 덧붙은 문제까지 세던 끝 화면 번호
+  // 주소에 단계가 없으면 보던 화면
+  expect([at(undefined), at(undefined, 'c2'), at(undefined, 'x1')]).toEqual([0, 1, 4])
 })
 
 test('the last place across languages follows the time it was seen', async () => {

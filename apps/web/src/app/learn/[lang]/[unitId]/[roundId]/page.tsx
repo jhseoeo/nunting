@@ -12,12 +12,11 @@ import { requireOpenLanguage } from '@/language-param'
 import { RoundSession } from '@/learn/RoundSession'
 import { roundLabel } from '@/learn/roundLabel'
 import { problemSteps } from '@/learn/steps'
-import { urlIndex } from '@/learn/stepNumber'
-import { getLearnedConcepts, getRoundAttempts, openRoundExtras, outcomesOf } from '@/mastery/repo'
+import { getLearnedConcepts, getRoundAttempts, openRound, outcomesOf } from '@/mastery/repo'
 import { missingPrereqs } from '@/mastery/schedule'
 import { languageName } from '@/languages'
 import { learnPath, roundPath } from '@/paths'
-import { cardCount, getPlace, lessonScreens, placeIndex } from '@/progress/place'
+import { cardCount, getPlace, lessonScreens, openIndex } from '@/progress/place'
 
 export default async function RoundPage({
   params,
@@ -42,26 +41,19 @@ export default async function RoundPage({
   // 주소에 자리가 없으면 보던 화면에서 연다. 끝까지 보고 끝낸 레슨은 처음부터 새로 연다.
   const place = await getPlace(db, user.id, language, unit.id, round)
   const resuming = asked || (place !== null && !(place.completed && place.screen === null))
-  // 복습 문제 (설계 3.6). 새로 열 때 고르고 저장해 두고, 이어서 할 때는 저장한 것을 그대로 쓴다.
   const learned = await getLearnedConcepts(db, user.id, language, content, round)
-  const extras = await openRoundExtras(db, user.id, language, content, unit.id, round, { resuming, learned, now: new Date() })
+  await openRound(db, user.id, language, unit.id, round.id, { resuming, now: new Date() })
   const attempts = await getRoundAttempts(db, user.id, language, unit.id, round.id)
   const before = outcomesOf(content, attempts)
   const missing = missingPrereqs(language, content, round, learned)
   const conceptName = new Map(content.concepts.map((c) => [c.id, pickText(c.name, locale)]))
 
   const cards = cardCount(round)
-  const base = lessonScreens(round)
-  const steps = [
-    ...(await problemSteps(language, base, locale, { lessonCard: round.card, attempts, ...(resuming && place && { cards: place.cards }) })),
-    ...(await problemSteps(language, extras, locale, { review: true, attempts })).map((step) => ({ ...step, extra: true })),
-  ]
+  const ids = lessonScreens(round)
+  const steps = await problemSteps(language, ids, locale, { lessonCard: round.card, attempts, ...(resuming && place && { cards: place.cards }) })
   const optional = await problemSteps(language, round.optional ?? [], locale)
-  const initialIndex = asked
-    ? urlIndex(step, typeof card === 'string' ? card : null, cards, steps.length + optional.length)
-    : resuming && place
-      ? placeIndex([...base, ...extras], place)
-      : 0
+  const url = asked ? { step, card: typeof card === 'string' ? card : undefined } : {}
+  const initialIndex = openIndex(ids, resuming ? place : null, url, { cards, optional: optional.length })
   const nr = nextRound(content.curriculum, unit.id, round.id)
 
   const heading = (

@@ -67,8 +67,8 @@ e2e는 `PROLANG_CONTENT_DIR=test/fixtures/content`로 그 안의 `go/`(승인된
 - **실행기**: `src/runner/RunnerProvider.tsx`가 탭마다 그 언어의 실행기 하나를 들고 있다 (`src/runner/factory.ts`, 지금은 `GoRunner`뿐. `/learn/[lang]` 레이아웃). 쓰기 문제가 있는 회차를 열면
   바로 받기 시작한다. 실행 제한은 실행기 기본값(5초, 출력 64 KiB).
 - **숙련도·복습** (`src/mastery/`): 시도마다 개념·함정별로 센다(`rules.ts`). 숫자(마스터 3번, 최소 간격 20시간, 복습 간격, 푼 문제를 쉬게 하는 날,
-  덧붙일 복습 문제 수)는 `MASTERY` 한 곳에 있다. 회차를 새로 열 때(처음이거나 끝낸 회차) `schedule.ts`가 복습 문제를 골라 `round_extras`에
-  저장하고, 이어서 할 때는 저장한 것을 쓴다. 도감은 `/dex/[lang]`, 콤보는 `src/learn/combo.tsx`(탭 안 `sessionStorage`).
+  한 번에 낼 복습 문제 수)는 `MASTERY` 한 곳에 있다. 복습은 `/learn/[lang]/today`에서만 하고 회차에는 그 회차의 문제만 나온다. 오늘 복습을 열 때
+  `schedule.ts`가 문제를 골라 `round_extras`에 저장하고, 새로고침하면 저장한 것을 쓴다. 회차마다 새로 연 때도 이 표의 `created_at`에 적는다. 도감은 `/dex/[lang]`, 콤보는 `src/learn/combo.tsx`(탭 안 `sessionStorage`).
 - **보던 화면** (`src/progress/place.ts`, `placeQueue.ts`): 회차마다 마지막으로 보던 화면의 id와 카드에서 고른 것을 `round_place`에 둔다. 끝낸 것은 `round_progress.completed_at`이다.
   화면을 넘기면 `/api/place`로 뒤에서 보내고, 실패하면 간격을 늘려 다시 보낸다. 주소에 `?step=`이 없으면 이 화면에서 연다.
 - **화면 언어**: URL이 아니라 쿠키 `prolang-locale` → `Accept-Language` → `en` (next-intl, i18n 라우팅 없음).
